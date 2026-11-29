@@ -57,7 +57,7 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
         )}
         {stop ? (
           <button type="button" className="hud-enter" onClick={onEnter}>
-            {stop.label} · <kbd>Enter</kbd> to go inside
+            {stop.label} · <kbd>Enter</kbd> {stop.place === 'payphone' ? 'to answer' : 'to go inside'}
           </button>
         ) : (
           <p className="hud-hint">{isTouch() ? 'Drag the stick to drive' : 'Drive with the arrow keys or W A S D'}</p>

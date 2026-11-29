@@ -7,8 +7,9 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 
 // The five real places, and the documents that answer for them.
 const ROUTES = { '/': 'index.html', '/diner': 'diner/index.html', '/motel': 'motel/index.html', '/map': 'map/index.html', '/visitors': 'visitors/index.html' }
@@ -81,7 +82,7 @@ async function precache() {
       const url = queue.shift()
       if (await cache.match(url)) continue
       // Code and styles are named by their content: an unchanged file is copied from the old cache.
-      const previous = /-[A-Za-z0-9_-]{8}\.(js|css)$/.test(url) ? await caches.match(url) : undefined
+      const previous = /-[A-Za-z0-9_-]{8}[.](js|css)$/.test(url) ? await caches.match(url) : undefined
       if (previous) {
         await cache.put(url, previous)
         continue
@@ -148,7 +149,7 @@ async function register(request) {
 // Audio elements ask for byte ranges; answer them from the cached file.
 async function ranged(hit, range) {
   const blob = await hit.blob()
-  const match = /bytes=(\d*)-(\d*)/.exec(range)
+  const match = /bytes=([0-9]*)-([0-9]*)/.exec(range)
   let start = match && match[1] ? Number(match[1]) : 0
   let end = match && match[2] ? Number(match[2]) : blob.size - 1
   if (match && !match[1] && match[2]) {

@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useState }
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { TOWN_SOUNDS } from '../world/townSounds.ts'
+import { useOfflineReady } from '../app/offline.ts'
 import { Intro, type IntroPhase } from '../intro/Intro.tsx'
 import { readMemory, writeMemory } from '../story/memory.ts'
 import { Moment } from '../story/Moment.tsx'
@@ -120,6 +121,9 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
     soundscape.leave()
     setOpen(null)
   }, [])
+
+  // Said once, quietly, the moment the whole town is saved on this device.
+  const offline = useOfflineReady(() => setNotice('Hollow Mile has settled into this device. It will still be here without a signal.'))
 
   useEffect(() => {
     if (!notice) return
@@ -276,7 +280,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         <div className="stage-overlay">
           <Minimap target={target} night={night} />
           {!open && <TouchStick input={input} />}
-          {showControls && !open && <Controls onClose={() => setShowControls(false)} />}
+          {showControls && !open && <Controls offlineReady={offline.ready} onClose={() => setShowControls(false)} />}
         </div>
       )}
 

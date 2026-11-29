@@ -7,6 +7,14 @@ import { REAL_ROUTES, isRealRoute } from './src/routing/routes.ts'
 
 const root = import.meta.dirname
 
+const API = 'http://127.0.0.1:8788'
+const apiProxy = {
+  target: API,
+  changeOrigin: true,
+  configure: (proxy: { on: (event: 'proxyReq', handler: (req: { setHeader: (name: string, value: string) => void }) => void) => void }) =>
+    proxy.on('proxyReq', (req) => req.setHeader('origin', API)),
+}
+
 // One HTML entry per real page, plus the 404 that every other road leads to.
 const pageEntries = Object.fromEntries(
   REAL_ROUTES.map((route) => {
@@ -82,6 +90,10 @@ function hollowMile404(): Plugin {
 export default defineConfig({
   appType: 'mpa',
   plugins: [react(), hollowMile404()],
+  // The register's API runs in `wrangler pages dev` (port 8788); dev and preview borrow it.
+  // In production the page and API share an origin; the proxy makes that true locally too.
+  server: { proxy: { '/api': apiProxy } },
+  preview: { proxy: { '/api': apiProxy } },
   build: {
     rollupOptions: {
       input: { ...pageEntries, notFound: resolve(root, '404.html') },

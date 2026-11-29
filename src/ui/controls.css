@@ -138,3 +138,10 @@
   outline: 3px solid var(--sun);
   outline-offset: 2px;
 }
+
+.controls__offline {
+  margin: 10px 0 0;
+  font-family: var(--font-record);
+  font-size: 0.75rem;
+  opacity: 0.75;
+}

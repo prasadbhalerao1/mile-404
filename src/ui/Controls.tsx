@@ -23,10 +23,12 @@ const TOUCH_BINDINGS: [keys: string[], action: string][] = [
 
 interface ControlsProps {
   readonly onClose: () => void
+  /** Every file the town needs is saved on this device. */
+  readonly offlineReady?: boolean
 }
 
 /** The controls card, pinned to the dashboard like a note the last driver left behind. */
-export function Controls({ onClose }: ControlsProps) {
+export function Controls({ onClose, offlineReady = false }: ControlsProps) {
   const { mode, tier } = useQuality()
   return (
     <aside className="controls" aria-labelledby="controls-title">
@@ -55,6 +57,9 @@ export function Controls({ onClose }: ControlsProps) {
           <option value="low">Low: for older phones</option>
         </select>
       </label>
+      <p className="controls__offline">
+        {offlineReady ? 'Saved on this device: Hollow Mile works without a signal.' : 'Not saved for offline yet.'}
+      </p>
       <p className="controls__note">Follow the red marker on the map. Don't stay after dark.</p>
       <button type="button" className="controls__close" onClick={onClose}>
         Got it
