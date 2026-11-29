@@ -5,6 +5,120 @@
       "uid": "e08f2486cc0c49a7a2102561fb9b3377",
       "textureSize": 2048,
       "use": "The car you drive: dusty 1953 Cadillac 75"
+    },
+    {
+      "id": "hornet_wreck",
+      "uid": "3a15481d9da9486a8f8e3b5165b66e2d",
+      "textureSize": 1024,
+      "use": "404: abandoned 1950s Hudson Hornets left in the streets"
+    },
+    {
+      "id": "abandoned_house",
+      "uid": "a0c01ce35a474545b805c0739806aace",
+      "textureSize": 1024,
+      "use": "404: the residential row, gutted"
+    },
+    {
+      "id": "carousel",
+      "uid": "f472e10e4ed54bd5a0871da3ec753fcc",
+      "textureSize": 1024,
+      "use": "404: the playground carousel that turns only unseen"
+    },
+    {
+      "id": "slide",
+      "uid": "11de2b21ec264c0a814ac024c45ab425",
+      "textureSize": 1024,
+      "use": "404: the playground slide"
+    },
+    {
+      "id": "gas_pump",
+      "uid": "4354327e7c52491f9dda58bb2fc0b375",
+      "textureSize": 1024,
+      "use": "The gas station pumps"
+    },
+    {
+      "id": "b_diner",
+      "uid": "15789955fbe642b19994da3cd9e725a8",
+      "textureSize": 1024,
+      "use": "Bell's Diner"
+    },
+    {
+      "id": "b_motel_office",
+      "uid": "ca86a44635054d9aa43f91b49694c3cc",
+      "textureSize": 1024,
+      "use": "Milepost Motel office"
+    },
+    {
+      "id": "b_gas",
+      "uid": "ad5f6816d35a4944a034b80443a62cfa",
+      "textureSize": 1024,
+      "use": "The gas station"
+    },
+    {
+      "id": "b_brick_shop",
+      "uid": "548d4a0e62b54efcab4483fb6d0c3611",
+      "textureSize": 1024,
+      "use": "Main Street brick storefronts"
+    },
+    {
+      "id": "b_two_storey",
+      "uid": "1f304c6e56324c19955a18aa79b15b9f",
+      "textureSize": 1024,
+      "use": "WHM and the laundromat"
+    },
+    {
+      "id": "b_barn",
+      "uid": "1d0b768a8e2449de990b3f69f94c5db6",
+      "textureSize": 1024,
+      "use": "The feed store"
+    },
+    {
+      "id": "b_garage",
+      "uid": "8283335b6f50430a9fec4bd665bc695b",
+      "textureSize": 1024,
+      "use": "The service garage"
+    },
+    {
+      "id": "b_house",
+      "uid": "9784bb9cec634ccb911b889ef5cb1c57",
+      "textureSize": 1024,
+      "use": "The residential row"
+    },
+    {
+      "id": "water_tower",
+      "uid": "4e98f8c8fe4e4e9fae250a026974fe99",
+      "textureSize": 1024,
+      "use": "The water tower"
+    },
+    {
+      "id": "billboard",
+      "uid": "1c9325fb02b348c3882e4f47898cf298",
+      "textureSize": 1024,
+      "use": "404: the billboard that lights up with the visitor's broken road"
+    },
+    {
+      "id": "fig_woman",
+      "uid": "6b6e94c0be114ff3acbd04e682384d2e",
+      "textureSize": 1024,
+      "use": "The townspeople (women), drawn as dark silhouettes"
+    },
+    {
+      "id": "fig_man",
+      "uid": "b6f6740f883b4749abac47af0045a9dd",
+      "textureSize": 1024,
+      "use": "The townspeople (men), drawn as dark silhouettes"
+    },
+    {
+      "id": "rubble_tiles",
+      "uid": "c7544d9183c24ed3a716f8255536afa8",
+      "textureSize": 1024,
+      "use": "404: fallen roof tiles"
+    },
+    {
+      "id": "tyre_heap",
+      "uid": "2a00a391cf0e43a3bd4a45c3ad3238aa",
+      "textureSize": 1024,
+      "use": "404: tyre dump behind the garage"
     }
   ],
   "licenseRule": "Only CC0 or CC BY. No NonCommercial (prize money makes NC unsafe)."

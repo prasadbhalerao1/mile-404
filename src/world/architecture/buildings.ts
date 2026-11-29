@@ -2,6 +2,7 @@ import { BUILDINGS, DRIVE_IN, FRONTAGE, MAST, MOTEL_ROOMS, MOTEL_SIGN, WATER_TOW
 import { CAMERA_OFFSET } from '../camera.ts'
 import { house, motelPylon, projectionBooth, snackShack, transmitterYard } from './attractions.ts'
 import { Kit, type Decay } from './kit.ts'
+import { BUILDING_MODELS } from './models.ts'
 
 /** Free-standing signs face the camera, which looks in from the south-east and never turns. */
 const TO_CAMERA = Math.atan2(CAMERA_OFFSET.x, CAMERA_OFFSET.z)
@@ -376,6 +377,7 @@ const STOREFRONTS: Record<string, Storefront> = {
 export function buildTown(decay?: Decay): Kit {
   const k = new Kit(decay)
   for (const b of BUILDINGS) {
+    k.muted = b.id in BUILDING_MODELS
     frame(k, b, (w, d) => {
       const spec = STOREFRONTS[b.id]
       if (spec) storefront(k, w, d, spec)
@@ -387,6 +389,7 @@ export function buildTown(decay?: Decay): Kit {
       else if (b.id.startsWith('house')) house(k, w, d, Number(b.id.slice(5)))
     })
   }
+  k.muted = false
   // The barber's pole: red, white and blue bands.
   k.at(-FRONTAGE + 0.3, 9.2, 0, () => {
     for (let i = 0; i < 6; i++) k.cylinder('trim', 0, 1.4 + i * 0.22, 0, 0.11, 0.22, ['#c8382f', '#f2efe6', '#2f4f9a'][i % 3])
@@ -397,7 +400,9 @@ export function buildTown(decay?: Decay): Kit {
   radioMast(k, MAST.x, MAST.z)
   transmitterYard(k, MAST.x, MAST.z)
   motelPylon(k, MOTEL_SIGN.x, MOTEL_SIGN.z)
+  k.muted = true
   waterTower(k)
+  k.muted = false
   driveIn(k)
   projectionBooth(k, -50.5, 30)
   snackShack(k, -58, 11)

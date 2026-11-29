@@ -7,6 +7,7 @@ import type { KitMaterial } from './architecture/kit.ts'
 import { registerGlow, strike } from './glow.ts'
 import { useSurface } from './materials.ts'
 import { townMaterials } from './townMaterials.ts'
+import { BuildingModels } from './BuildingModels.tsx'
 import { signTexture, type SignStyle } from './signs.ts'
 
 interface SignProps {
@@ -143,6 +144,7 @@ export function Town({ roadName, ruined = false }: { roadName: string; ruined?: 
       {kit.lights.map((light, i) => (
         <pointLight key={i} position={light.position} color={light.color} intensity={light.intensity} distance={light.distance} decay={2} />
       ))}
+      <BuildingModels ruined={ruined} />
       <RoadSigns roadName={roadName} />
     </group>
   )

@@ -78,6 +78,9 @@ export interface WorldCanvasProps {
   /** Who is out in the streets (see haunt/Residents.tsx). */
   readonly haunt: Haunt
   readonly escalation: number
+  /** The 404 only: the broken path, and every broken road this browser has found. */
+  readonly lostRoad?: string
+  readonly roads?: readonly string[]
   /** The intro film's current shot, or null once the visitor is driving. */
   readonly film: FilmShot | null
   /** The film opens at night and rewinds into golden hour for the reveal. */
@@ -88,7 +91,7 @@ export interface WorldCanvasProps {
   readonly island: boolean
 }
 
-export default function WorldCanvas({ roadName, onStop, onWrap, input, night, front, haunt, escalation, film, filmNight, anchor, island }: WorldCanvasProps) {
+export default function WorldCanvas({ roadName, onStop, onWrap, input, night, front, haunt, escalation, lostRoad = '', roads = [], film, filmNight, anchor, island }: WorldCanvasProps) {
   // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
   const duration = film ? (filmNight ? 0.01 : 5) : night ? 40 : 4
   useEffect(() => {
@@ -137,7 +140,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
           <Residents haunt={haunt} escalation={escalation} />
           {front && <Welcome />}
           <Ambient />
-          {haunt === 'back' && <BackDoor roadName={roadName} />}
+          {haunt === 'back' && <BackDoor roadName={roadName} road={lostRoad} roads={roads} />}
           {haunt === 'back' && <Scares />}
           {haunt === 'back' && (
             // The 404's own scans load on their own, so nothing waits on them.

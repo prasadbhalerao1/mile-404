@@ -63,6 +63,12 @@ export class Kit {
 
   private readonly decay?: Decay
 
+  /**
+   * While set, shapes are dropped but colliders, signs and lights still count: used where a
+   * scanned model stands in for the kit's geometry.
+   */
+  muted = false
+
   constructor(decay?: Decay) {
     this.decay = decay
   }
@@ -130,6 +136,7 @@ export class Kit {
   }
 
   private add(material: KitMaterial, geometry: BufferGeometry, color: string): void {
+    if (this.muted) return
     geometry.applyMatrix4(this.matrix)
     if (this.decay) {
       geometry.computeBoundingBox()

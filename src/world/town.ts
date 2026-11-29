@@ -13,7 +13,7 @@ export const FRONTAGE = ROAD_WIDTH / 2 + SIDEWALK
 /** Depot Street's sidewalks only run through the town centre. */
 export const CROSS_SIDEWALK_EXTENT = 48
 
-export type PlaceId = 'diner' | 'radio' | 'register' | 'room404' | 'drivein' | 'payphone' | 'disconnect'
+export type PlaceId = 'diner' | 'radio' | 'register' | 'room404' | 'drivein' | 'payphone' | 'disconnect' | 'receiver'
 
 export interface Rect {
   readonly x0: number

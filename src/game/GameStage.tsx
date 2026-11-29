@@ -44,6 +44,7 @@ const TITLES: Partial<Record<PlaceId, [kicker: string, title: string]>> = {
   register: ['Milepost Motel · Front desk', 'The visitor register'],
   disconnect: ['Milepost Motel · Service lane', 'No Vacancy'],
   payphone: ['Outside the gas station · 17:17', 'The payphone'],
+  receiver: ['The car radio · somewhere off 40.4', 'The Last Transmission'],
 }
 
 /** How often, in the 404, one more of the townspeople comes out. */
@@ -154,10 +155,13 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === 'm' || event.key === 'M') setSound(!voice.soundOn)
       if (event.key === '?') setShowControls((shown) => !shown)
+      if (lost && (event.key === 'r' || event.key === 'R') && playing && !openRef.current) {
+        setOpen('receiver')
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [setSound])
+  }, [setSound, lost, playing])
 
   // Real pages begin parked outside their place; a 404 in the lot. The film still plays first.
   useEffect(() => {
@@ -228,6 +232,8 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           front={!lost}
           haunt={haunt}
           escalation={wraps + minutes}
+          lostRoad={lost ? back.road : undefined}
+          roads={lost ? back.roads : undefined}
           film={film}
           filmNight={!playing && (lost || phase !== 'title')}
           anchor={anchor}
@@ -261,6 +267,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           soundOn={soundOn}
           onToggleSound={() => setSound(!soundOn)}
           onEnter={() => reachable && enter(reachable.place)}
+          onRadio={lost ? () => setOpen('receiver') : undefined}
         />
       )}
 

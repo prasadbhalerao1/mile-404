@@ -12,10 +12,12 @@ interface HudProps {
   readonly soundOn: boolean
   readonly onToggleSound: () => void
   readonly onEnter: () => void
+  /** The 404's car radio, when there is one. */
+  readonly onRadio?: () => void
 }
 
 /** The in-world HUD: the clipboard, the parking prompt, sound and volume. */
-export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter }: HudProps) {
+export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, onRadio }: HudProps) {
   const [volume, setVolume] = useState(() => Math.round(audio.masterVolume * 100))
   return (
     <div className="hud">
@@ -28,6 +30,11 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter }
       )}
 
       <div className="hud-controls">
+        {onRadio && (
+          <button type="button" className="hud-button hud-button--radio" onClick={onRadio}>
+            📻 Car radio <kbd>R</kbd>
+          </button>
+        )}
         <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound}>
           {soundOn ? '🔊 Sound on' : '🔇 Sound off'}
         </button>

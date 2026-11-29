@@ -1,61 +1,88 @@
-// The townspeople: faceless 1961 Sunday-best silhouettes, built from the architecture kit.
-// Feet at the origin, facing +z. Each is one merged geometry, drawn instanced.
+// The townspeople: faceless 1961 Sunday-best silhouettes, from two scanned figures (Sketchfab,
+// CC BY, docs/ASSET_CREDITS.md). Feet at the origin, facing +z. Each kind is one merged geometry,
+// drawn instanced, coloured dark cloth with a pale, blank head.
+//
+// figureGeometry() hands back its geometry at once and fills it when the model arrives, so every
+// caller (instanced crowds, film props) can be built synchronously and simply appears when ready.
 
-import type { BufferGeometry } from 'three'
-import { Kit } from '../architecture/kit.ts'
+import { BufferAttribute, BufferGeometry, Color, Mesh, type Object3D } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export type FigureKind = 'man' | 'woman' | 'child'
 
-const CLOTH = '#1b1a19'
-// Pale, so the blank faces and hands catch any light in the dark.
-const SKIN = '#d9d3c5'
-const HAT = '#121111'
+const CLOTH = new Color('#1b1a19')
+// Pale, so the blank faces catch any light in the dark.
+const SKIN = new Color('#d9d3c5')
 
-function man(k: Kit): void {
-  for (const x of [-0.1, 0.1]) k.box('trim', x, 0.43, 0, 0.15, 0.86, 0.17, CLOTH)
-  // A long overcoat, narrower at the shoulders than the hem.
-  k.cylinder('trim', 0, 1.2, 0, 0.27, 0.86, CLOTH, 10, 0.22)
-  k.box('trim', 0, 1.58, 0, 0.5, 0.14, 0.26, CLOTH)
-  // Arms hanging straight down: they never gesture.
-  for (const x of [-0.28, 0.28]) k.box('trim', x, 1.22, 0, 0.11, 0.7, 0.13, CLOTH)
-  k.cylinder('trim', 0, 1.69, 0, 0.06, 0.1, SKIN, 8)
-  // A smooth head with no face at all.
-  k.cylinder('trim', 0, 1.83, 0, 0.11, 0.24, SKIN, 10, 0.1)
-  // Fedora: brim and crown.
-  k.cylinder('trim', 0, 1.95, 0, 0.21, 0.025, HAT, 14)
-  k.cylinder('trim', 0, 2.02, 0, 0.12, 0.12, HAT, 12, 0.11)
+const SOURCE: Record<FigureKind, { model: string; height: number }> = {
+  man: { model: 'fig_man', height: 1.85 },
+  woman: { model: 'fig_woman', height: 1.7 },
+  child: { model: 'fig_woman', height: 1.15 },
 }
-
-function woman(k: Kit): void {
-  for (const x of [-0.08, 0.08]) k.box('trim', x, 0.25, 0, 0.09, 0.5, 0.1, SKIN)
-  // A 1950s full skirt and a fitted top.
-  k.cylinder('trim', 0, 0.78, 0, 0.34, 0.62, CLOTH, 14, 0.15)
-  k.cylinder('trim', 0, 1.28, 0, 0.16, 0.42, CLOTH, 10, 0.19)
-  for (const x of [-0.22, 0.22]) k.box('trim', x, 1.16, 0, 0.08, 0.58, 0.09, CLOTH)
-  k.cylinder('trim', 0, 1.55, 0, 0.05, 0.1, SKIN, 8)
-  k.cylinder('trim', 0, 1.68, 0, 0.1, 0.22, SKIN, 10, 0.09)
-  // A small cloche hat.
-  k.cylinder('trim', 0, 1.79, 0, 0.13, 0.08, HAT, 12, 0.1)
-}
-
-function child(k: Kit): void {
-  for (const x of [-0.07, 0.07]) k.box('trim', x, 0.27, 0, 0.09, 0.54, 0.1, CLOTH)
-  k.cylinder('trim', 0, 0.75, 0, 0.17, 0.44, CLOTH, 10, 0.14)
-  for (const x of [-0.18, 0.18]) k.box('trim', x, 0.74, 0, 0.07, 0.42, 0.08, CLOTH)
-  k.cylinder('trim', 0, 1.08, 0, 0.1, 0.2, SKIN, 10, 0.09)
-}
-
-const BUILD: Record<FigureKind, (k: Kit) => void> = { man, woman, child }
 
 const cache = new Map<FigureKind, BufferGeometry>()
+const loads = new Map<string, Promise<BufferGeometry>>()
+
+function load(model: string): Promise<BufferGeometry> {
+  let pending = loads.get(model)
+  if (!pending) {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    pending = loader.loadAsync(`/assets/models/${model}.glb`).then(({ scene }) => {
+      scene.updateMatrixWorld(true)
+      const parts: BufferGeometry[] = []
+      scene.traverse((o: Object3D) => {
+        if (!(o instanceof Mesh)) return
+        const g = (o.geometry as BufferGeometry).index ? (o.geometry as BufferGeometry).toNonIndexed() : (o.geometry as BufferGeometry).clone()
+        for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
+        g.morphAttributes = {}
+        parts.push(g.applyMatrix4(o.matrixWorld))
+      })
+      return mergeGeometries(parts)!
+    })
+    loads.set(model, pending)
+  }
+  return pending
+}
+
+/** Stand the merged model on the origin at `height`, and paint cloth below the neck, skin above. */
+function shape(source: BufferGeometry, height: number): BufferGeometry {
+  const g = source.clone()
+  g.computeBoundingBox()
+  const box = g.boundingBox!
+  const scale = height / (box.max.y - box.min.y)
+  g.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
+  g.scale(scale, scale, scale)
+  const position = g.getAttribute('position')
+  const colors = new Float32Array(position.count * 3)
+  for (let i = 0; i < position.count; i++) {
+    const c = position.getY(i) > height * 0.86 ? SKIN : CLOTH
+    colors.set([c.r, c.g, c.b], i * 3)
+  }
+  g.setAttribute('color', new BufferAttribute(colors, 3))
+  return g
+}
 
 export function figureGeometry(kind: FigureKind): BufferGeometry {
   let geometry = cache.get(kind)
   if (!geometry) {
-    const k = new Kit()
-    BUILD[kind](k)
-    geometry = k.merged().get('trim')!
-    cache.set(kind, geometry)
+    // A single zero-size triangle until the model arrives: valid to draw, and invisible.
+    const target = new BufferGeometry()
+    for (const name of ['position', 'normal', 'color']) target.setAttribute(name, new BufferAttribute(new Float32Array(9), 3))
+    geometry = target
+    cache.set(kind, target)
+    const { model, height } = SOURCE[kind]
+    void load(model).then((source) => {
+      const shaped = shape(source, height)
+      target.setAttribute('position', shaped.getAttribute('position'))
+      target.setAttribute('normal', shaped.getAttribute('normal'))
+      target.setAttribute('color', shaped.getAttribute('color'))
+      target.computeBoundingSphere()
+      target.computeBoundingBox()
+      // Drop any GPU buffers built for the placeholder so the renderer uploads the real figure.
+      target.dispose()
+    })
   }
   return geometry
 }

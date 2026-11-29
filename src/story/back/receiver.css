@@ -1,0 +1,147 @@
+.receiver {
+  display: grid;
+  gap: 12px;
+  padding: clamp(12px, 3vw, 20px);
+  border-radius: 10px;
+  background: linear-gradient(#1c1013, #12090c);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(241 230 214 / 0.12);
+  color: #f1e6d6;
+}
+
+.receiver__hint {
+  margin: 0;
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
+
+.receiver__face {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #12090c;
+  box-shadow: inset 0 0 0 1px rgb(241 230 214 / 0.15), inset 0 4px 18px rgb(0 0 0 / 0.6);
+}
+
+.receiver__scope {
+  width: 100%;
+  height: 72px;
+  border-radius: 4px;
+}
+
+.receiver__scale {
+  position: relative;
+  height: 28px;
+  margin: 0 8px;
+  border-top: 1px solid rgb(241 230 214 / 0.4);
+  font-family: var(--font-record);
+  font-size: 0.72rem;
+}
+
+.receiver__scale span {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+}
+
+.receiver__needle {
+  position: absolute;
+  top: -10px;
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  background: #ff5c61;
+  box-shadow: 0 0 8px #ff5c61;
+}
+
+.receiver__meter {
+  display: flex;
+  gap: 3px;
+}
+
+.receiver__meter b {
+  flex: 1;
+  height: 6px;
+  border-radius: 1px;
+  background: rgb(241 230 214 / 0.12);
+}
+
+.receiver__meter b.on {
+  background: #9dff7a;
+  box-shadow: 0 0 6px rgb(157 255 122 / 0.6);
+}
+
+.receiver__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-record);
+}
+
+.receiver__dial {
+  width: 100%;
+  accent-color: #ff5c61;
+  min-height: 32px;
+}
+
+.receiver__fine {
+  display: flex;
+  gap: 8px;
+}
+
+.receiver__fine button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid rgb(241 230 214 / 0.35);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.receiver__fine button:focus-visible,
+.receiver__home:focus-visible {
+  outline: 2px solid #9dff7a;
+  outline-offset: 2px;
+}
+
+.receiver__status {
+  min-height: 1.2em;
+  margin: 0;
+  color: #9dff7a;
+  font-family: var(--font-record);
+}
+
+.receiver__fragments {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 0.9rem;
+}
+
+.receiver__fragments li {
+  opacity: 0.45;
+}
+
+.receiver__fragments li.is-found {
+  opacity: 1;
+}
+
+.receiver__home {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #ff5c61;
+  color: #12090c;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.receiver__again {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}

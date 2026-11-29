@@ -44,3 +44,10 @@ export function pathAnswer(path: string): string | null {
   const lower = path.toLowerCase()
   return PATH_ANSWERS.find(([key]) => lower.includes(key))?.[1] ?? null
 }
+
+/** The billboard ahead of the 404's lot, by how many broken roads this browser has found. */
+export function BILLBOARD(road: string, visits: number): string[] {
+  if (visits >= 4) return ['WELCOME BACK', `${visits} ROADS AND COUNTING`]
+  if (visits === 3) return ['WE KEPT YOUR SPACE', road.toUpperCase()]
+  return ['YOU MISSED THE TURN', road.toUpperCase()]
+}
