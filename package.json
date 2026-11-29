@@ -1,0 +1,33 @@
+{
+  "name": "mile-404",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run && node scripts/check-source.mjs",
+    "typecheck": "tsc -b",
+    "verify:404": "node scripts/verify-404.mjs",
+    "film": "remotion studio src/film/index.ts"
+  },
+  "dependencies": {
+    "@remotion/player": "^4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.547",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,47 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Research and scraped material (private, never published)
+/research/
+
+# Local tooling output
+/.playwright-mcp/
+/.wrangler/
+/coverage/
+/out/
+/renders/
+.claude/settings.local.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Stray scratch files
+/dd
+
+# Remotion skill symlinks (absolute paths); real files live in .agents/skills.
+# Recreate locally with: npx remotion skills add
+/.claude/skills/remotion-*

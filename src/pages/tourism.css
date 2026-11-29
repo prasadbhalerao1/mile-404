@@ -1,0 +1,68 @@
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  padding: 8px 12px;
+  background: var(--asphalt);
+  color: var(--cream);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+.tourism-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px var(--gutter);
+  border-bottom: 2px solid var(--asphalt);
+}
+
+.tourism-header__brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--tourism-red);
+}
+
+.tourism-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tourism-nav a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tourism-nav a[aria-current='page'] {
+  color: var(--tourism-red);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.tourism-main {
+  padding: 32px var(--gutter) 64px;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.tourism-footer {
+  padding: 24px var(--gutter);
+  border-top: 2px solid var(--asphalt);
+  font-family: var(--font-record);
+  font-size: 0.875rem;
+}

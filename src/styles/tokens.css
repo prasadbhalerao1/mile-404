@@ -1,0 +1,29 @@
+/* Hollow Mile palette. The horror layer corrupts these same colours rather than replacing them. */
+:root {
+  /* Day */
+  --bone: #e8e0cf;
+  --cream: #f1e9d6;
+  --sky: #8fa6a8;
+  --tourism-red: #a52d27;
+  --sun: #d7a94a;
+  --asphalt: #2b2926;
+
+  /* Corrupted (same hues, drained and darkened) */
+  --bone-dim: #b9b3a6;
+  --red-deep: #6e1d1a;
+  --sodium: #b38a3a;
+  --sky-dead: #6f7f80;
+
+  /* Text: asphalt on cream is 12.9:1, red on cream is 6.0:1 */
+  --ink: var(--asphalt);
+  --ink-soft: #4a4640;
+  --accent: var(--tourism-red);
+
+  --font-display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Source Sans 3', system-ui, sans-serif;
+  --font-record: 'Courier Prime', 'Courier New', monospace;
+
+  --radius: 4px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --focus-ring: 3px solid var(--tourism-red);
+}

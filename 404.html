@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>404 · You are here · Hollow Mile</title>
+    <meta name="description" content="This road doesn't go anywhere anymore. But Hollow Mile does." />
+  </head>
+  <body>
+    <!--
+      HOLLOW MILE TOURISM BUREAU
+      ARCHIVE STATUS: ACTIVE
+      STATION STATUS: UNKNOWN
+    -->
+    <!-- The plain layer: readable before any script loads, and without JavaScript at all. -->
+    <header class="lost-escape">
+      <a href="/" class="lost-escape__home">Road home</a>
+    </header>
+    <main id="lost" class="lost-plain">
+      <p class="lost-plain__eyebrow">Error 404 · Page not found</p>
+      <h1 class="lost-plain__title">This road doesn't go anywhere anymore.</h1>
+      <p class="lost-plain__route">
+        Arrival route: <code id="arrival-route">unknown</code>
+      </p>
+      <p class="lost-plain__help">
+        The page you were looking for doesn't exist. Try the
+        <a href="/">Tourism Bureau</a>, the <a href="/map">visitor map</a>, or the
+        <a href="/visitors">visitor register</a>.
+      </p>
+    </main>
+    <div id="root"></div>
+    <script type="module" src="/src/entries/lost.tsx"></script>
+  </body>
+</html>
