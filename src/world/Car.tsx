@@ -6,12 +6,12 @@ import { stepCar, wrapIntoTown, type CarState } from './car.ts'
 import { carTelemetry } from './telemetry.ts'
 import { teleportRequest } from './teleport.ts'
 import type { DriveInput } from './input.ts'
-import { HALF_SIZE, OLD_RAMP, resolveCollisions, stopAt, type Stop } from './town.ts'
+import { CAR_START, HALF_SIZE, OLD_RAMP, resolveCollisions, stopAt, type Stop } from './town.ts'
 
 const CAR_RADIUS = 1.6
 const CAR_MODEL = '/assets/models/hero_car.glb'
 const CAMERA_OFFSET = { x: 11, y: 21, z: -17 } as const
-const START: CarState = { x: 2.2, z: -86, heading: 0, speed: 0 }
+const START: CarState = { ...CAR_START, heading: 0, speed: 0 }
 
 interface CarProps {
   readonly input: DriveInput

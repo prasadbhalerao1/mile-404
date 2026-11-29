@@ -2,14 +2,18 @@ import { useProgress } from '@react-three/drei'
 import { Player, type PlayerRef } from '@remotion/player'
 import { useEffect, useRef, useState } from 'react'
 import { voice } from '../audio/voice.ts'
+import { LOST_DURATION, LOST_FPS, LostSequence } from '../film/LostSequence.tsx'
 import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
-import { DialLoader } from './DialLoader.tsx'
 import './intro.css'
 
 type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'done'
 
 interface IntroProps {
   readonly roadName: string
+  /** The path the visitor typed, shown in the 404 film's address bar. */
+  readonly path?: string
+  /** Returning visitors skip the film: the gate only unlocks sound. */
+  readonly returning?: boolean
   /** 'town' for the homepage; 'lost' when the visitor came in on a road that doesn't exist. */
   readonly variant: 'town' | 'lost'
   readonly onSound: (on: boolean) => void
@@ -18,13 +22,25 @@ interface IntroProps {
   readonly onPhase: (phase: Phase) => void
 }
 
+const PLAYER_SETTINGS = {
+  compositionWidth: 1920,
+  compositionHeight: 1080,
+  autoPlay: true,
+  controls: false,
+  clickToPlay: false,
+  acknowledgeRemotionLicense: true,
+  // The films layer up to six sounds at once (Remotion's default allows five).
+  numberOfSharedAudioTags: 8,
+  style: { width: '100%', height: '100%' },
+} as const
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms))
 
 /**
  * The opening transmission. A single gate (TUNE IN) unlocks sound, then a fixed sequence:
  * the 1961 newsreel, two seconds of silence, June, the title, and the handover.
  */
-export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProps) {
+export function Intro({ roadName, path = '/', variant, returning = false, onSound, onDone, onPhase }: IntroProps) {
   const [phase, setPhase] = useState<Phase>('gate')
   const cancelled = useRef(false)
   const tuneIn = useRef<HTMLButtonElement>(null)
@@ -64,6 +80,10 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
   const start = async (sound: boolean): Promise<void> => {
     onSound(sound)
     setWithSound(sound)
+    if (returning) {
+      finish()
+      return
+    }
     const step = async (next: Phase, action: () => Promise<void>): Promise<boolean> => {
       if (cancelled.current) return false
       setPhase(next)
@@ -71,10 +91,10 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
       return !cancelled.current
     }
     if (variant === 'lost') {
-      // Somewhere nobody was meant to reach: a warning, silence, June, then the graves.
-      if (!(await step('newsreel', () => wait(4200)))) return
-      if (!(await step('silence', () => wait(2000)))) return
-      if (!(await step('june', () => voice.play('J3')))) return
+      // Somewhere nobody was meant to reach: the visitor's own URL, a road off the map, then the graves.
+      if (!(await step('film', () => new Promise<void>((resolve) => {
+        filmEnded.current = resolve
+      })))) return
       if (!(await step('title', async () => {
         await wait(2500)
         await voice.play('N2')
@@ -114,28 +134,32 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
               </p>
             </>
           ) : (
-            <DialLoader />
+            <p className="intro__tuning" role="status">Tuning in…</p>
           )}
         </div>
       )}
       {phase === 'film' && (
         <div className="intro__film">
-          <Player
-            ref={player}
-            component={TitleSequence}
-            durationInFrames={DURATION}
-            fps={FPS}
-            compositionWidth={1920}
-            compositionHeight={1080}
-            autoPlay
-            initiallyMuted={!withSound}
-            controls={false}
-            clickToPlay={false}
-            acknowledgeRemotionLicense
-            // The film layers six sounds at its busiest moment (Remotion's default allows five).
-            numberOfSharedAudioTags={8}
-            style={{ width: '100%', height: '100%' }}
-          />
+          {variant === 'lost' ? (
+            <Player
+              ref={player}
+              component={LostSequence}
+              inputProps={{ path, road: roadName }}
+              durationInFrames={LOST_DURATION}
+              fps={LOST_FPS}
+              {...PLAYER_SETTINGS}
+              initiallyMuted={!withSound}
+            />
+          ) : (
+            <Player
+              ref={player}
+              component={TitleSequence}
+              durationInFrames={DURATION}
+              fps={FPS}
+              {...PLAYER_SETTINGS}
+              initiallyMuted={!withSound}
+            />
+          )}
         </div>
       )}
       {phase === 'newsreel' &&

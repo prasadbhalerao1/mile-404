@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { Vector3 } from 'three'
 import { carTelemetry } from './telemetry.ts'
 
-export type FilmShot = 'close' | 'crane'
+export type FilmShot = 'gate' | 'close' | 'crane'
 
 const smooth = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10)
 
@@ -28,7 +28,12 @@ export function IntroCamera({ shot }: { shot: FilmShot }) {
     const elapsed = (performance.now() - started.current) / 1000
     const { position, target } = scratch.current
 
-    if (shot === 'close') {
+    if (shot === 'gate') {
+      // High over the lamp-lit island, drifting slowly round it, like a diorama on a table.
+      const angle = 0.6 + elapsed * 0.03
+      position.set(x + Math.sin(angle) * 13, 12.5, z - Math.cos(angle) * 13)
+      target.set(x, 0, z)
+    } else if (shot === 'close') {
       const t = Math.min(elapsed / 24, 1)
       position.set(x + 5.2 - t * 1.6, 2.4 - t * 0.4, z - 7.5 + t * 2.2)
       target.set(x, 1.0, z + 2.5)

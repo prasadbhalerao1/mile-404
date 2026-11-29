@@ -9,6 +9,7 @@ import { Cinematic } from './Cinematic.tsx'
 import { Graveyard } from './Graveyard.tsx'
 import { Ground } from './Ground.tsx'
 import { IntroCamera, type FilmShot } from './IntroCamera.tsx'
+import { LoadingIsland } from './LoadingIsland.tsx'
 import { Night, SUN_NAME } from './Night.tsx'
 import { DriveInput } from './input.ts'
 import { Props } from './Props.tsx'
@@ -26,7 +27,6 @@ const HAZE = '#b8a47f'
 function Lighting({ night, duration }: { night: boolean; duration: number }) {
   return (
     <>
-      <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
       <directionalLight
         name={SUN_NAME}
         position={SUN}
@@ -60,9 +60,13 @@ export interface WorldCanvasProps {
   readonly film: FilmShot | null
   /** The film opens at night and rewinds into golden hour for the reveal. */
   readonly filmNight: boolean
+  /** Where the car starts: the loading island is drawn around it. */
+  readonly anchor: { x: number; z: number }
+  /** Show the lamp-lit loading island (the gate before the film). */
+  readonly island: boolean
 }
 
-export default function WorldCanvas({ roadName, onStop, onWrap, input, night, onExit, film, filmNight }: WorldCanvasProps) {
+export default function WorldCanvas({ roadName, onStop, onWrap, input, night, onExit, film, filmNight, anchor, island }: WorldCanvasProps) {
   // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
   const duration = film ? (filmNight ? 0.01 : 5) : 40
   useEffect(() => {
@@ -92,19 +96,23 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
       }}
       aria-hidden="true"
     >
-      <Suspense fallback={null}>
         <color attach="background" args={[HAZE]} />
         <Lighting night={night || filmNight} duration={duration} />
-        <Ground />
-        <Town roadName={roadName} />
-        <Props />
-        <Billboards />
-        <Graveyard roadName={roadName} />
-        {!night && <StopMarkers />}
-        <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={night} onExit={onExit} cinematic={film !== null} />
+        <LoadingIsland at={anchor} visible={island} />
+        <Suspense fallback={null}>
+          <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
+          <Ground />
+          <Town roadName={roadName} />
+          <Props />
+          <Billboards />
+          <Graveyard roadName={roadName} />
+          {!night && <StopMarkers />}
+        </Suspense>
+        <Suspense fallback={null}>
+          <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={night} onExit={onExit} cinematic={film !== null} />
+        </Suspense>
         {film && <IntroCamera shot={film} />}
         <Cinematic />
-      </Suspense>
     </Canvas>
   )
 }

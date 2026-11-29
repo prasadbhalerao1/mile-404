@@ -1,4 +1,3 @@
-import { useProgress } from '@react-three/drei'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { voice } from '../audio/voice.ts'
 import { Intro, type IntroPhase } from '../intro/Intro.tsx'
@@ -17,7 +16,7 @@ import { DriveInput } from '../world/input.ts'
 import type { FilmShot } from '../world/IntroCamera.tsx'
 import { teleport } from '../world/teleport.ts'
 import { carTelemetry } from '../world/telemetry.ts'
-import { FORBIDDEN, OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
+import { CAR_START, FORBIDDEN, OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
 import './stage.css'
 
 // Three.js and the town load only when the visitor gets a 3D-capable device.
@@ -29,17 +28,6 @@ function canRender3D(): boolean {
   } catch {
     return false
   }
-}
-
-function Loading() {
-  const { progress, active } = useProgress()
-  if (!active && progress === 100) return null
-  return (
-    <div className="stage-loading" role="status">
-      <p className="stage-loading__title">Approaching Mile 404</p>
-      <p className="stage-loading__meter">{Math.round(progress)}%</p>
-    </div>
-  )
 }
 
 const TOWN_CENTRE = { x: 0, z: -24 }
@@ -58,22 +46,23 @@ interface GameStageProps {
   readonly startAt?: Place
   /** A broken URL: the visitor arrives in the forbidden lot, where missing pages end up. */
   readonly lost?: boolean
+  /** The path they typed, for the 404 film. */
+  readonly arrivalPath?: string
 }
 
 /** The haunted town: the whole game, shared by the homepage, the real pages and every 404. */
-export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
+export function GameStage({ roadName, startAt, lost = false, arrivalPath }: GameStageProps) {
   const memory = useMemo(() => writeMemory((m) => ({ ...m, visits: m.visits + 1 })), [])
   const returning = memory.visits > 1
   const [arrivedAt] = useState(() => new Date())
   const input = useMemo(() => new DriveInput(), [])
   const supported = useMemo(() => canRender3D(), [])
 
-  const [story, dispatch] = useReducer(storyReducer, INITIAL_STORY, (initial) =>
-    returning ? storyReducer(initial, { type: 'introDone' }) : initial,
-  )
+  // Everyone passes the gate (it unlocks sound); only first-time visitors get the film.
+  const [story, dispatch] = useReducer(storyReducer, INITIAL_STORY)
   const [stop, setStop] = useState<Stop | null>(null)
   const [open, setOpen] = useState<Place | null>(null)
-  const [notice, setNotice] = useState<string | null>(returning ? 'Welcome back to Hollow Mile.' : null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [soundOn, setSoundOn] = useState(false)
   const [phase, setPhase] = useState<IntroPhase | null>(null)
   const [leaving, setLeaving] = useState(false)
@@ -82,6 +71,14 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const [haze, setHaze] = useState(0)
   // Lost visitors start in the forbidden lot; driving out of it returns the town's daylight.
   const [inForbidden, setInForbidden] = useState(lost)
+  // Where the car starts; the loading island and the film camera are placed around it.
+  const [anchor] = useState(() => {
+    const parked = STOPS.find((s) => s.place === startAt)
+    const spot = lost ? { x: FORBIDDEN.x, z: FORBIDDEN.z - 14 } : parked ? { x: parked.x, z: parked.z - 6 } : CAR_START
+    carTelemetry.x = spot.x
+    carTelemetry.z = spot.z
+    return spot
+  })
 
   useEffect(() => {
     input.setPaused(open !== null || story.act === 'intro' || leaving)
@@ -195,7 +192,13 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const target = escaping ? TOWN_CENTRE : guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
   const night = story.act === 'night' || story.act === 'escaped' || escaping
   const film: FilmShot | null =
-    story.act !== 'intro' ? null : phase === 'title' || phase === 'film' ? 'crane' : 'close'
+    story.act !== 'intro'
+      ? null
+      : phase === null || phase === 'gate'
+        ? 'gate'
+        : phase === 'title' || phase === 'film'
+          ? 'crane'
+          : 'close'
 
   if (!supported) {
     return <p className="stage-fallback">Your browser can't draw Hollow Mile in 3D, but the road home above still works.</p>
@@ -206,7 +209,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
       className={`stage${!lost && story.act === 'intro' && phase === 'newsreel' ? ' stage--newsreel' : ''}${leaving ? ' stage--leaving' : ''}`}
       aria-label="Hollow Mile, a town you can drive around"
     >
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<div className="stage-void" />}>
         <WorldCanvas
           roadName={roadName}
           input={input}
@@ -219,19 +222,23 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           onExit={onExit}
           film={film}
           filmNight={story.act === 'intro' && (lost || phase !== 'title')}
+          anchor={anchor}
+          island={story.act === 'intro' && (phase === null || phase === 'gate')}
         />
-        <Loading />
       </Suspense>
 
       {story.act === 'intro' ? (
         <Intro
           roadName={roadName}
           variant={lost ? 'lost' : 'town'}
+          returning={returning}
+          path={arrivalPath}
           onSound={setSound}
           onPhase={setPhase}
           onDone={() => {
             dispatch({ type: 'introDone' })
-            setShowControls(true)
+            setShowControls(!returning)
+            if (returning) setNotice('Welcome back to Hollow Mile.')
           }}
         />
       ) : (

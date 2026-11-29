@@ -1,6 +1,8 @@
 // Hollow Mile's layout, in metres. Main Street runs along z; the town wraps at HALF_SIZE.
 
 export const HALF_SIZE = 90
+/** Where the car waits on the homepage: on the road in, before the welcome sign. */
+export const CAR_START = { x: 2.2, z: -86 } as const
 export const ROAD_WIDTH = 9
 
 export type PlaceId = 'diner' | 'radio' | 'register' | 'room404'

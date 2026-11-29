@@ -104,3 +104,10 @@
     animation-duration: 0.01ms;
   }
 }
+
+/* Before the 3D code arrives: plain darkness, the same as the island's surroundings. */
+.stage-void {
+  position: absolute;
+  inset: 0;
+  background: #0a0908;
+}

@@ -16,9 +16,19 @@
 }
 
 /* The gate: one sodium lamp's worth of light in the dark. */
+/* The gate sits over the lamp-lit island in the canvas; only a soft vignette is added. */
 .intro--gate {
-  background: radial-gradient(circle at 50% 46%, rgb(255 170 80 / 0.16) 0, rgb(10 9 8 / 0.9) 26%, #070605 60%);
+  background: radial-gradient(ellipse at center, transparent 35%, rgb(0 0 0 / 0.55) 100%);
   pointer-events: auto;
+}
+
+.intro__tuning {
+  margin: 0;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: #ffd9a8;
+  animation: tune-glow 2.6s ease-in-out infinite;
 }
 
 .intro__gate {
