@@ -78,7 +78,8 @@ export function Night({ night, duration = 40 }: NightProps) {
           intensity={0}
         />
       ))}
-      {night && (
+      {/* Always mounted: adding or removing a light recompiles every material in the town. */}
+      <group visible={night}>
         <>
           <mesh geometry={redLine}>
             <meshStandardMaterial color="#8a1410" emissive="#ff2a1a" emissiveIntensity={2.2} />
@@ -88,9 +89,9 @@ export function Night({ night, duration = 40 }: NightProps) {
             <cylinderGeometry args={[0.6, 2.4, 60, 24, 1, true]} />
             <meshBasicMaterial color="#ff3a24" transparent opacity={0.22} depthWrite={false} />
           </mesh>
-          <pointLight position={[OLD_RAMP.x, 3, OLD_RAMP.z]} color="#ff3020" intensity={80} distance={30} />
         </>
-      )}
+      </group>
+      <pointLight position={[OLD_RAMP.x, 3, OLD_RAMP.z]} color="#ff3020" intensity={night ? 80 : 0} distance={30} />
     </group>
   )
 }

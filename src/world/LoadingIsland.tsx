@@ -68,14 +68,17 @@ export function LoadingIsland({ at, visible }: LoadingIslandProps) {
     if (bulb.current) {
       // Old sodium lamps hum and catch; once the town is ready it holds steady.
       const flicker = !ready && Math.sin(t * 37) * Math.sin(t * 13) > 0.92 ? 0.55 : 1
-      bulb.current.intensity = 70 * flicker
+      bulb.current.intensity = visible ? 70 * flicker : 0
     }
   })
 
-  if (!visible) return null
-
+  // Hidden rather than removed: its lamp is a light, and the light count must never change.
   return (
     <group position={[at.x, 0, at.z]}>
+      {/* The lamp's light stays in the scene at zero (a light in a hidden group would drop out of the
+          light list and recompile every material). No shadow: a point shadow is six extra passes a frame. */}
+      <pointLight ref={bulb} position={[3.4 - 1.25, 5.6, 2.6]} color="#ffae55" distance={16} decay={2} intensity={0} />
+      <group visible={visible}>
       {/* Stand-in asphalt until the real road arrives. */}
       <mesh ref={stand} rotation-x={-Math.PI / 2} position-y={0.004} receiveShadow>
         <circleGeometry args={[9, 64]} />
@@ -105,7 +108,7 @@ export function LoadingIsland({ at, visible }: LoadingIslandProps) {
           <sphereGeometry args={[0.2, 16, 12]} />
           <meshBasicMaterial color="#ffc06a" toneMapped={false} />
         </mesh>
-        <pointLight ref={bulb} position={[-1.25, 5.6, 0]} color="#ffae55" distance={16} decay={2} intensity={70} castShadow />
+      </group>
       </group>
     </group>
   )

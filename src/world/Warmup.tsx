@@ -1,0 +1,65 @@
+import { useProgress } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
+import { useEffect } from 'react'
+import type { Material, Mesh, Object3D, Texture } from 'three'
+import type { WebGPURenderer } from 'three/webgpu'
+import { PARTS, useAllArrived, warmup } from './warmState.ts'
+
+// Everything the town will ever draw is compiled and uploaded once, behind the gate, so no shot of
+// the film and no moment of play is the first time the GPU sees something. A shader compiled
+// mid-film is a visible stall; here it happens while the visitor is still reading the gate.
+
+function textures(material: Material): Texture[] {
+  return Object.values(material).filter((value): value is Texture => Boolean(value && (value as Texture).isTexture))
+}
+
+/** Placed at the end of each Suspense boundary: it mounts only once that part has loaded. */
+export function Arrived({ part }: { part: (typeof PARTS)[number] }) {
+  useEffect(() => warmup.arrive(part), [part])
+  return null
+}
+
+/** Mount inside the Canvas. It waits for every part to arrive and every loader to go quiet. */
+export function Warmup() {
+  const { gl, scene, camera } = useThree()
+  const { active } = useProgress()
+  const ready = useAllArrived()
+
+  useEffect(() => {
+    if (warmup.done || warmup.running || active || !ready) return
+    warmup.running = true
+    const renderer = gl as unknown as WebGPURenderer
+    void (async () => {
+      // Objects hidden until later (night pieces, the red line) are compiled too.
+      const hidden: Object3D[] = []
+      scene.traverse((object) => {
+        if (!object.visible) {
+          hidden.push(object)
+          object.visible = true
+        }
+      })
+      try {
+        await renderer.compileAsync(scene, camera)
+        const seen = new Set<Texture>()
+        scene.traverse((object) => {
+          const mesh = object as Mesh
+          if (!mesh.material) return
+          for (const material of [mesh.material].flat()) {
+            for (const texture of textures(material)) {
+              if (seen.has(texture)) continue
+              seen.add(texture)
+              renderer.initTexture(texture)
+            }
+          }
+        })
+      } catch {
+        // A renderer that cannot precompile still draws; it just compiles as it goes.
+      } finally {
+        for (const object of hidden) object.visible = false
+        warmup.finish()
+      }
+    })()
+  }, [active, ready, gl, scene, camera])
+
+  return null
+}

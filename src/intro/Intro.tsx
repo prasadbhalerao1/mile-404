@@ -1,4 +1,5 @@
 import { useProgress } from '@react-three/drei'
+import { useWarm } from '../world/warmState.ts'
 import { Player, type PlayerRef } from '@remotion/player'
 import { useEffect, useRef, useState } from 'react'
 import { audio } from '../audio/engine.ts'
@@ -53,7 +54,9 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
   // The hand-over: the letterbox opens and the title fades before the game takes the screen.
   const [leaving, setLeaving] = useState(false)
   const { progress } = useProgress()
-  const loaded = progress >= 100
+  // Loaded and compiled: nothing the film shows will be the GPU's first sight of it.
+  const warm = useWarm()
+  const loaded = progress >= 100 && warm
 
   useEffect(() => {
     // Reset on every mount: StrictMode mounts twice, and the first cleanup must not cancel the real run.

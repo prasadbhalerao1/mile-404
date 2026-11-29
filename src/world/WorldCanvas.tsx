@@ -23,6 +23,7 @@ import { loadSimulation } from './simulation.ts'
 import { carTelemetry } from './telemetry.ts'
 import { teleport } from './teleport.ts'
 import { Town } from './Town.tsx'
+import { Arrived, Warmup } from './Warmup.tsx'
 import { HALF_SIZE, type Stop } from './town.ts'
 
 const HDRI = '/assets/hdri/goegap_road'
@@ -98,9 +99,10 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
       dpr={Math.min(window.devicePixelRatio || 1, dpr)}
       camera={camera}
       gl={async (props) => {
-        // WebGPU where available; three.js falls back to its WebGL2 backend on its own.
-        // `?webgl` forces the WebGL2 backend, to check both paths look the same.
-        const forceWebGL = new URLSearchParams(window.location.search).has('webgl')
+        // The same node materials and post-processing run on either backend. WebGL2 is the default:
+        // on Windows, WebGPU's shader compiler made the first load about three times slower (22 s
+        // against 8 s, measured), and a smooth first minute matters more. `?webgpu` opts in.
+        const forceWebGL = !new URLSearchParams(window.location.search).has('webgpu')
         const renderer = new WebGPURenderer({ ...(props as object), antialias: false, forceWebGL })
         renderer.toneMapping = ACESFilmicToneMapping
         renderer.toneMappingExposure = 0.9
@@ -119,13 +121,16 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
           <Props />
           <Billboards />
           <Graveyard roadName={roadName} />
-          {!night && <Entrances />}
+          <Entrances night={night} />
           <Ambient />
+          <Arrived part="town" />
         </Suspense>
         <Suspense fallback={null}>
           <PhysicalProps />
           <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={night} onExit={onExit} cinematic={film !== null} />
+          <Arrived part="car" />
         </Suspense>
+        <Warmup />
         {film && <IntroCamera shot={film} />}
         <Cinematic />
     </Canvas>

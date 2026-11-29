@@ -154,6 +154,8 @@ type Listener = () => void
 /** The page's quality setting: a manual choice, or Auto driven by the adaptive controller. */
 class Quality {
   mode: QualityMode = readMode()
+  /** While a film plays the tier never changes: a pipeline rebuild mid-shot is a visible stall. */
+  hold = false
   private adaptive = new Adaptive(guessTier(hardware()))
   private listeners = new Set<Listener>()
 
@@ -177,7 +179,7 @@ class Quality {
 
   /** Called every rendered frame. */
   frame(delta: number): void {
-    if (this.mode !== 'auto') return
+    if (this.mode !== 'auto' || this.hold) return
     if (this.adaptive.frame(delta, document.visibilityState === 'visible')) this.emit()
   }
 

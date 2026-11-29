@@ -24,7 +24,7 @@ function poolTexture(): CanvasTexture {
  * Where you can go in: a porch light over each door and a warm pool of light where the car
  * stops. Both brighten as the car comes near, so nothing needs a marker painted on the road.
  */
-export function Entrances() {
+export function Entrances({ night }: { night: boolean }) {
   const texture = useMemo(() => poolTexture(), [])
   const pools = useRef<(MeshBasicMaterial | null)[]>([])
   const bulbs = useRef<(PointLight | null)[]>([])
@@ -34,9 +34,10 @@ export function Entrances() {
       const distance = Math.hypot(carTelemetry.x - stop.x, carTelemetry.z - stop.z)
       const near = Math.max(0, Math.min(1, 1 - (distance - stop.radius) / (stop.radius * 3)))
       const pool = pools.current[i]
-      if (pool) pool.opacity = 0.18 + near * 0.55
+      // After dark the doors stop answering: the pools go out, but the lights stay in the scene at zero.
+      if (pool) pool.opacity = night ? 0 : 0.18 + near * 0.55
       const bulb = bulbs.current[i]
-      if (bulb) bulb.intensity = 6 + near * 22
+      if (bulb) bulb.intensity = night ? 0 : 6 + near * 22
     })
   })
 

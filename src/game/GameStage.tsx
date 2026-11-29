@@ -19,6 +19,7 @@ import { Hud } from '../ui/Hud.tsx'
 import { Minimap } from '../ui/Minimap.tsx'
 import { TouchStick } from '../ui/TouchStick.tsx'
 import { DriveInput } from '../world/input.ts'
+import { quality } from '../world/quality.ts'
 import type { FilmShot } from '../world/IntroCamera.tsx'
 import { teleport } from '../world/teleport.ts'
 import { carTelemetry } from '../world/telemetry.ts'
@@ -100,6 +101,10 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   }, [])
   const phoneWaiting = ringing && nightNow && !story.visited.includes('payphone')
   const reachable = stop && (stop.place === 'payphone' ? canEnter(story, 'payphone') : !nightNow) ? stop : null
+
+  useEffect(() => {
+    quality.hold = story.act === 'intro' || leaving
+  }, [story.act, leaving])
 
   useEffect(() => {
     input.setPaused(open !== null || story.act === 'intro' || leaving)
