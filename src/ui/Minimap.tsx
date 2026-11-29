@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { carTelemetry } from '../world/telemetry.ts'
-import { BUILDINGS, HALF_SIZE, OLD_RAMP, ROAD_WIDTH, STOPS } from '../world/town.ts'
+import { BUILDINGS, LOTS, OLD_RAMP, ROADS, STOPS, type Rect } from '../world/town.ts'
 import './minimap.css'
 
 const SIZE = 180
@@ -49,10 +49,13 @@ export function Minimap({ target, night }: MinimapProps) {
       ctx.scale(-SCALE, SCALE)
       ctx.translate(-x, -z)
 
+      const fill = (r: Rect): void => ctx.fillRect(r.x0, r.z0, r.x1 - r.x0, r.z1 - r.z0)
+      ctx.fillStyle = dark ? '#23282f' : '#8e7d5e'
+      LOTS.forEach(fill)
       ctx.fillStyle = dark ? '#2d333d' : '#3a3733'
-      ctx.fillRect(-ROAD_WIDTH / 2, -HALF_SIZE - 40, ROAD_WIDTH, HALF_SIZE * 2 + 80)
+      ROADS.forEach(fill)
       ctx.fillStyle = dark ? '#565c66' : '#d8cfb8'
-      for (const b of BUILDINGS) ctx.fillRect(b.x - b.width / 2, b.z - b.depth / 2, b.width, b.depth)
+      BUILDINGS.forEach(fill)
 
       for (const stop of STOPS) {
         ctx.fillStyle = '#ffcf7a'

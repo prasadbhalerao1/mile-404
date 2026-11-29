@@ -46,10 +46,10 @@ class VoicePlayer {
   }
 
   /** A one-shot sound effect from /audio/sfx, respecting the visitor's sound choice. */
-  playEffect(name: string): void {
+  playEffect(name: string, volume = 0.8): void {
     if (!this.enabled) return
     const effect = new Audio(`/audio/sfx/${name}.mp3`)
-    effect.volume = 0.8
+    effect.volume = Math.min(1, Math.max(0, volume))
     void effect.play().catch(() => undefined)
   }
 

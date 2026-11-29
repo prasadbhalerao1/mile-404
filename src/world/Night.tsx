@@ -1,14 +1,14 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { CatmullRomCurve3, Color, DirectionalLight, Fog, TubeGeometry, Vector3, type PointLight } from 'three'
+import { LAMPS } from './furniture.ts'
+import { applyGlow } from './glow.ts'
 import { OLD_RAMP, RED_LINE } from './town.ts'
 
-const DAY = { fog: new Color('#b8a47f'), sun: 2.6, env: 0.75, lamps: 0 }
+const DAY = { fog: new Color('#b8a47f'), sun: 2.6, env: 0.75, lamps: 0, light: new Color('#ffdcae') }
 // Moonlight: dark enough to be night, bright enough to read the shapes of the graves.
-const NIGHT = { fog: new Color('#1b2230'), sun: 0.32, env: 0.2, lamps: 30 }
-const LAMP_POSITIONS: [number, number, number][] = [
-  [-5.1, 5.2, -36], [5.1, 5.2, -25], [-5.1, 5.2, -14], [5.1, 5.2, -3], [-5.1, 5.2, 8], [5.1, 5.2, 19], [-5.1, 5.2, 30],
-]
+const NIGHT = { fog: new Color('#141b28'), sun: 0.42, env: 0.16, lamps: 34, light: new Color('#7d97c8') }
+const LAMP_POSITIONS: [number, number, number][] = LAMPS.map((l) => [l.x, 5.2, l.z])
 
 interface NightProps {
   readonly night: boolean
@@ -28,6 +28,7 @@ export function Night({ night, duration = 40 }: NightProps) {
   const progress = useRef(night ? 1 : 0)
   const lamps = useRef<(PointLight | null)[]>([])
   const fogColor = useMemo(() => new Color(), [])
+  const sunColor = useMemo(() => new Color(), [])
   const redLine = useMemo(
     () =>
       new TubeGeometry(
@@ -41,7 +42,7 @@ export function Night({ night, duration = 40 }: NightProps) {
   )
 
   // The frame loop adjusts lights and fog in place, as three.js expects, rather than re-rendering React.
-  useFrame(({ scene }, delta) => {
+  useFrame(({ scene, clock }, delta) => {
     const target = night ? 1 : 0
     progress.current += Math.sign(target - progress.current) * Math.min(Math.abs(target - progress.current), delta / duration)
     const t = progress.current
@@ -50,10 +51,15 @@ export function Night({ night, duration = 40 }: NightProps) {
     if (scene.background instanceof Color) scene.background.copy(fogColor)
     scene.environmentIntensity = DAY.env + (NIGHT.env - DAY.env) * t
     const sun = scene.getObjectByName(SUN_NAME)
-    if (sun instanceof DirectionalLight) sun.intensity = DAY.sun + (NIGHT.sun - DAY.sun) * t
+    if (sun instanceof DirectionalLight) {
+      // The low sun drains into cold moonlight.
+      sun.intensity = DAY.sun + (NIGHT.sun - DAY.sun) * t
+      sun.color.copy(sunColor.copy(DAY.light).lerp(NIGHT.light, t))
+    }
+    applyGlow(t, clock.elapsedTime)
     // Lamps come on one by one as the light goes.
     lamps.current.forEach((lamp, index) => {
-      if (lamp) lamp.intensity = t > 0.3 + index * 0.08 ? NIGHT.lamps : 0
+      if (lamp) lamp.intensity = t > 0.45 + index * 0.04 ? NIGHT.lamps : 0
     })
   })
 

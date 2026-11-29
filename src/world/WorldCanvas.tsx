@@ -3,17 +3,21 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo } from 'react'
 import { ACESFilmicToneMapping } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
+import { Ambient } from './Ambient.tsx'
 import { Billboards } from './Billboards.tsx'
 import { Car } from './Car.tsx'
 import { Cinematic } from './Cinematic.tsx'
+import { Entrances } from './Entrances.tsx'
 import { Graveyard } from './Graveyard.tsx'
 import { Ground } from './Ground.tsx'
 import { IntroCamera, type FilmShot } from './IntroCamera.tsx'
 import { LoadingIsland } from './LoadingIsland.tsx'
 import { Night, SUN_NAME } from './Night.tsx'
+import { PhysicalProps } from './PhysicalProps.tsx'
 import { DriveInput } from './input.ts'
 import { Props } from './Props.tsx'
-import { StopMarkers } from './StopMarkers.tsx'
+import { loadSimulation } from './simulation.ts'
+import { carTelemetry } from './telemetry.ts'
 import { teleport } from './teleport.ts'
 import { Town } from './Town.tsx'
 import { HALF_SIZE, type Stop } from './town.ts'
@@ -68,7 +72,7 @@ export interface WorldCanvasProps {
 
 export default function WorldCanvas({ roadName, onStop, onWrap, input, night, onExit, film, filmNight, anchor, island }: WorldCanvasProps) {
   // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
-  const duration = film ? (filmNight ? 0.01 : 5) : 40
+  const duration = film ? (filmNight ? 0.01 : 5) : night ? 40 : 4
   useEffect(() => {
     input.attach()
     return () => input.detach()
@@ -76,7 +80,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
 
   useEffect(() => {
     if (!import.meta.env.DEV) return
-    Object.assign(window, { hollowMile: { teleport } })
+    Object.assign(window, { hollowMile: { teleport, telemetry: carTelemetry, simulation: loadSimulation } })
   }, [])
 
   const camera = useMemo(() => ({ fov: 34, near: 0.1, far: 600, position: [12, 22, -104] as [number, number, number] }), [])
@@ -88,7 +92,9 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
       camera={camera}
       gl={async (props) => {
         // WebGPU where available; three.js falls back to its WebGL2 backend on its own.
-        const renderer = new WebGPURenderer({ ...(props as object), antialias: false })
+        // `?webgl` forces the WebGL2 backend, to check both paths look the same.
+        const forceWebGL = new URLSearchParams(window.location.search).has('webgl')
+        const renderer = new WebGPURenderer({ ...(props as object), antialias: false, forceWebGL })
         renderer.toneMapping = ACESFilmicToneMapping
         renderer.toneMappingExposure = 0.9
         await renderer.init()
@@ -106,9 +112,11 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
           <Props />
           <Billboards />
           <Graveyard roadName={roadName} />
-          {!night && <StopMarkers />}
+          {!night && <Entrances />}
+          <Ambient />
         </Suspense>
         <Suspense fallback={null}>
+          <PhysicalProps />
           <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={night} onExit={onExit} cinematic={film !== null} />
         </Suspense>
         {film && <IntroCamera shot={film} />}

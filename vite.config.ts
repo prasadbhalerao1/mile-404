@@ -46,6 +46,11 @@ function hollowMile404(): Plugin {
   // Real pages live at /diner/index.html; serve "/diner" from it in place (no redirect).
   const realRouteRewrite: Connect.NextHandleFunction = (req, _res, next) => {
     const url = new URL(req.url ?? '/', 'http://local')
+    // The 404 page's own file is not a page either: send it to the 404 handler, not the static server.
+    if (url.pathname === '/404.html') {
+      req.url = '/__not-a-page__'
+      return next()
+    }
     if (isDocumentRequest(req) && isRealRoute(url.pathname) && !url.pathname.endsWith('/')) {
       req.url = `${url.pathname}/${url.search}`
     }

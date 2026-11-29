@@ -4,6 +4,7 @@ import { Intro, type IntroPhase } from '../intro/Intro.tsx'
 import { readMemory, writeMemory } from '../story/memory.ts'
 import { Moment } from '../story/Moment.tsx'
 import { Diner } from '../story/moments/Diner.tsx'
+import { DriveIn } from '../story/moments/DriveIn.tsx'
 import { Radio } from '../story/moments/Radio.tsx'
 import { Register } from '../story/moments/Register.tsx'
 import { Room404 } from '../story/moments/Room404.tsx'
@@ -37,6 +38,7 @@ const TITLES: Record<Place, [kicker: string, title: string]> = {
   radio: ['Forty point four', 'WHM Radio'],
   register: ['Milepost Motel · Front desk', 'The visitor register'],
   room404: ['Milepost Motel', 'Room 404'],
+  drivein: ['Starlight Drive-In · Tonight', 'The Last Transmission'],
 }
 
 interface GameStageProps {
@@ -256,6 +258,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       {open && (
         <Moment kicker={TITLES[open][0]} title={TITLES[open][1]} onClose={close}>
           {open === 'diner' && <Diner />}
+          {open === 'drivein' && <DriveIn roadName={roadName} />}
           {open === 'radio' && (
             <Radio roadName={roadName} returning={returning} onHeardJune={() => dispatch({ type: 'heardJune' })} />
           )}

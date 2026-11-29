@@ -2,7 +2,7 @@
 // Rendering and audio react to it; nothing in here touches the DOM.
 
 export type Act = 'intro' | 'arrival' | 'night' | 'escaped'
-export type Place = 'diner' | 'radio' | 'register' | 'room404'
+export type Place = 'diner' | 'radio' | 'register' | 'room404' | 'drivein'
 
 export interface StoryState {
   readonly act: Act
