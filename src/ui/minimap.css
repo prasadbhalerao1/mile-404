@@ -30,10 +30,10 @@
 }
 
 @media (max-width: 640px) {
+  /* Scale the whole radar (canvas, rim and label) rather than squeezing its box. */
   .minimap {
-    width: 120px;
-    height: 120px;
     transform: scale(0.67);
     transform-origin: bottom left;
+    bottom: max(24px, env(safe-area-inset-bottom, 0px));
   }
 }

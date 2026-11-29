@@ -1,14 +1,23 @@
+import { isTouch } from './pointer.ts'
 import './controls.css'
 
 const BINDINGS: [keys: string[], action: string][] = [
   [['W', '↑'], 'Drive'],
   [['S', '↓'], 'Brake · reverse'],
   [['A', 'D', '←', '→'], 'Steer'],
-  [['Enter', 'E'], 'Go inside when parked on a ring'],
+  [['Enter', 'E'], 'Go inside when parked in a pool of light'],
   [['T'], 'Tune the car radio'],
   [['M'], 'Sound on or off'],
   [['Esc'], 'Back to the car'],
   [['?'], 'Show these controls'],
+]
+
+/** The same card on a phone or tablet, in the language of thumbs. */
+const TOUCH_BINDINGS: [keys: string[], action: string][] = [
+  [['Stick'], 'Drag up to drive, down to brake, sideways to steer'],
+  [['Tap'], "The place's name to go inside"],
+  [['📻'], 'Tune the car radio'],
+  [['🔊'], 'Sound on or off'],
 ]
 
 interface ControlsProps {
@@ -24,7 +33,7 @@ export function Controls({ onClose }: ControlsProps) {
         How to drive out of here
       </h2>
       <dl className="controls__list">
-        {BINDINGS.map(([keys, action]) => (
+        {(isTouch() ? TOUCH_BINDINGS : BINDINGS).map(([keys, action]) => (
           <div key={action} className="controls__row">
             <dt>
               {keys.map((key) => (

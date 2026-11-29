@@ -1,0 +1,25 @@
+/* The thumb stick sits bottom right, clear of the minimap and the phone's home bar. */
+.touch-stick {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 136px;
+  height: 136px;
+  border: 2px solid rgb(241 233 214 / 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(28 26 24 / 0.35), rgb(28 26 24 / 0.7));
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.touch-stick__knob {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgb(241 233 214 / 0.85);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}

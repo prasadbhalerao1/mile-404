@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { audio } from '../audio/engine.ts'
+import { isTouch } from './pointer.ts'
 import type { Stop } from '../world/town.ts'
 import './hud.css'
 
@@ -59,7 +60,7 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
             {stop.label} · <kbd>Enter</kbd> to go inside
           </button>
         ) : (
-          <p className="hud-hint">Drive with the arrow keys or W A S D</p>
+          <p className="hud-hint">{isTouch() ? 'Drag the stick to drive' : 'Drive with the arrow keys or W A S D'}</p>
         )}
       </div>
     </div>

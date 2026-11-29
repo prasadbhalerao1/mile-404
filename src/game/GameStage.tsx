@@ -15,12 +15,14 @@ import { Captions } from '../ui/Captions.tsx'
 import { Controls } from '../ui/Controls.tsx'
 import { Hud } from '../ui/Hud.tsx'
 import { Minimap } from '../ui/Minimap.tsx'
+import { TouchStick } from '../ui/TouchStick.tsx'
 import { DriveInput } from '../world/input.ts'
 import type { FilmShot } from '../world/IntroCamera.tsx'
 import { teleport } from '../world/teleport.ts'
 import { carTelemetry } from '../world/telemetry.ts'
 import { CAR_START, FORBIDDEN, OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
 import './stage.css'
+import '../ui/responsive.css'
 
 // Three.js and the town load only when the visitor gets a 3D-capable device.
 const WorldCanvas = lazy(() => import('../world/WorldCanvas.tsx'))
@@ -267,6 +269,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       {story.act !== 'intro' && !leaving && (
         <div className="stage-overlay">
           <Minimap target={target} night={night} />
+          {!open && <TouchStick input={input} />}
           {showControls && !open && <Controls onClose={() => setShowControls(false)} />}
         </div>
       )}

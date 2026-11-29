@@ -138,11 +138,16 @@
   }
 }
 
+/* Small screens: the clipboard stays top left, beside the radio and sound buttons. */
 @media (max-width: 640px) {
   .hud-clipboard {
-    top: auto;
-    bottom: 150px;
+    top: 64px;
     transform: none;
+  }
+
+  .hud-controls {
+    flex-direction: column;
+    align-items: flex-end;
   }
 }
 

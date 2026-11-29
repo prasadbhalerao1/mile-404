@@ -1,0 +1,107 @@
+/* The HUD across screens: phones held either way, tablets, laptops and big monitors. */
+
+/* Dragging the thumb stick or the minimap must never select text on the page. */
+.stage {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stage input,
+.stage textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Phones in landscape and other short screens: everything smaller and tucked into corners. */
+@media (max-height: 520px) {
+  .town-bar p {
+    display: none;
+  }
+
+  .hud-clipboard {
+    top: 48px;
+    width: min(220px, 40vw);
+    padding: 14px 12px 8px;
+    font-size: 0.8rem;
+  }
+
+  .hud-clipboard__objective {
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .minimap {
+    transform: scale(0.6);
+    transform-origin: bottom left;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    bottom: 16px;
+  }
+
+  .touch-stick {
+    width: 112px;
+    height: 112px;
+    bottom: 12px;
+  }
+
+  .hud-controls {
+    top: 48px;
+  }
+
+  .hud-volume {
+    display: none;
+  }
+
+  .hud-bottom {
+    bottom: 16px;
+  }
+
+  .controls {
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    font-size: 0.85rem;
+  }
+}
+
+/* Phones held upright: the clipboard stays small and the hint never sits under the thumb. */
+@media (max-width: 480px) {
+  /* One line of header: the town's name, without the description under it. */
+  .town-bar p {
+    display: none;
+  }
+
+  .hud-clipboard {
+    width: min(200px, calc(100vw - 180px));
+    font-size: 0.85rem;
+  }
+
+  .hud-volume {
+    display: none;
+  }
+
+  .hud-bottom {
+    bottom: 176px;
+  }
+
+  .controls {
+    max-height: calc(100dvh - 200px);
+    overflow-y: auto;
+  }
+}
+
+/* Big monitors: scale the whole HUD up so it reads at the same physical size. */
+@media (min-width: 1800px) {
+  .hud,
+  .stage-overlay,
+  .captions {
+    zoom: 1.35;
+  }
+}
+
+@media (min-width: 2400px) {
+  .hud,
+  .stage-overlay,
+  .captions {
+    zoom: 1.7;
+  }
+}
