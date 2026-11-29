@@ -24,7 +24,8 @@ export const SUN_NAME = 'sun'
  * streetlights come on, and the red line appears behind the motel.
  */
 export function Night({ night, duration = 40 }: NightProps) {
-  const progress = useRef(0)
+  // Start in the right light, so the first frame never flashes daylight before night settles.
+  const progress = useRef(night ? 1 : 0)
   const lamps = useRef<(PointLight | null)[]>([])
   const fogColor = useMemo(() => new Color(), [])
   const redLine = useMemo(

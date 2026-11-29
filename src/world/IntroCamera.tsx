@@ -1,22 +1,30 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Vector3 } from 'three'
+import { CAMERA_OFFSET, LOOK_HEIGHT } from './camera.ts'
 import { carTelemetry } from './telemetry.ts'
 
-export type FilmShot = 'gate' | 'close' | 'crane'
+export type FilmShot = 'gate' | 'crane' | 'settle'
 
 const smooth = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10)
 
-/**
- * The intro film's camera. "close": low beside the parked car under the lamp, a slow push in.
- * "crane": one unbroken rise up and over the whole town for the title.
- */
+// Every shot looks at the car from the driving camera's own bearing, only nearer or farther,
+// so the film never cuts to a new angle and lands exactly where play begins.
+const SHOTS: Record<FilmShot, { distance: (elapsed: number) => number; blend: number }> = {
+  // Close over the lamp-lit car, breathing very slightly while the town streams in.
+  gate: { distance: (s) => 0.58 + Math.sin(s * 0.35) * 0.015, blend: 0.01 },
+  // Behind the film: one slow rise until the whole town is under the camera.
+  crane: { distance: (s) => 0.6 + 1.3 * smooth(Math.min(s / 28, 1)), blend: 1.5 },
+  // The title: the camera comes down to the driving position, and the game starts there.
+  settle: { distance: () => 1, blend: 6 },
+}
+
+/** The intro film's camera, from the loading gate to the hand-over to the driving camera. */
 export function IntroCamera({ shot }: { shot: FilmShot }) {
   const camera = useThree((state) => state.camera)
   const started = useRef(0)
   const from = useRef(new Vector3())
-  const look = useRef(new Vector3())
-  const scratch = useRef({ position: new Vector3(), target: new Vector3() })
+  const scratch = useRef({ pose: new Vector3(), look: new Vector3() })
 
   useEffect(() => {
     started.current = performance.now()
@@ -26,25 +34,13 @@ export function IntroCamera({ shot }: { shot: FilmShot }) {
   useFrame(() => {
     const { x, z } = carTelemetry
     const elapsed = (performance.now() - started.current) / 1000
-    const { position, target } = scratch.current
-
-    if (shot === 'gate') {
-      // High over the lamp-lit island, drifting slowly round it, like a diorama on a table.
-      const angle = 0.6 + elapsed * 0.03
-      position.set(x + Math.sin(angle) * 13, 12.5, z - Math.cos(angle) * 13)
-      target.set(x, 0, z)
-    } else if (shot === 'close') {
-      const t = Math.min(elapsed / 24, 1)
-      position.set(x + 5.2 - t * 1.6, 2.4 - t * 0.4, z - 7.5 + t * 2.2)
-      target.set(x, 1.0, z + 2.5)
-    } else {
-      const t = smooth(Math.min(elapsed / 8, 1))
-      position.lerpVectors(from.current, new Vector3(x + 34, 64, z - 30), t)
-      target.set(x * (1 - t), 0, (z + 2.5) * (1 - t) + -10 * t)
-    }
-    camera.position.copy(position)
-    look.current.lerp(target, 0.08)
-    camera.lookAt(look.current)
+    const { pose, look } = scratch.current
+    const { distance, blend } = SHOTS[shot]
+    const k = distance(elapsed)
+    pose.set(x + CAMERA_OFFSET.x * k, CAMERA_OFFSET.y * k, z + CAMERA_OFFSET.z * k)
+    // Ease out of wherever the last shot left the camera, so no shot change is ever a cut.
+    camera.position.lerpVectors(from.current, pose, smooth(Math.min(elapsed / blend, 1)))
+    camera.lookAt(look.set(x, LOOK_HEIGHT, z))
   })
 
   return null

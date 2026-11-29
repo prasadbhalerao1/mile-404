@@ -83,13 +83,47 @@
   cursor: pointer;
 }
 
-/* The 1961 newsreel: letterboxed, grain over everything. */
-.intro--newsreel,
-.intro--silence,
-.intro--june,
-.intro--title {
-  background:
-    linear-gradient(#000 0 11vh, transparent 11vh calc(100% - 11vh), #000 calc(100% - 11vh));
+/* Letterbox bars: already in place under the film, so the film dissolves straight into a
+   letterboxed town; at the hand-over they slide away and the game takes the full screen. */
+.intro--film::before,
+.intro--film::after,
+.intro--newsreel::before,
+.intro--newsreel::after,
+.intro--silence::before,
+.intro--silence::after,
+.intro--june::before,
+.intro--june::after,
+.intro--title::before,
+.intro--title::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #000;
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.intro::before {
+  top: 0;
+}
+
+.intro::after {
+  bottom: 0;
+}
+
+.intro--leaving::before {
+  transform: translateY(-100%);
+}
+
+.intro--leaving::after {
+  transform: translateY(100%);
+}
+
+.intro--leaving .intro__title,
+.intro--leaving .intro__film {
+  opacity: 0;
+  transition: opacity 0.9s ease;
 }
 
 .intro--silence {
@@ -164,6 +198,11 @@
   .intro__title p {
     animation: none;
   }
+
+  .intro::before,
+  .intro::after {
+    transition: none;
+  }
 }
 
 /* The 404 warning: typed out letter by letter, the only red in the frame. */
@@ -210,6 +249,19 @@
   z-index: 13;
   background: transparent;
   pointer-events: none;
+  animation: film-in 0.9s ease both;
+}
+
+@keyframes film-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__film {
+    animation: none;
+  }
 }
 
 .intro--film {

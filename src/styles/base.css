@@ -10,8 +10,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--cream);
-  color: var(--ink);
+  /* Every page is the night-time town: the page is dark before the first frame is drawn. */
+  background: #0a0908;
+  color: var(--cream);
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.55;

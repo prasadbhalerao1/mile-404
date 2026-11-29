@@ -58,7 +58,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   const input = useMemo(() => new DriveInput(), [])
   const supported = useMemo(() => canRender3D(), [])
 
-  // Everyone passes the gate (it unlocks sound); only first-time visitors get the film.
+  // Everyone passes the gate (it unlocks sound) and sees the film; it can always be skipped.
   const [story, dispatch] = useReducer(storyReducer, INITIAL_STORY)
   const [stop, setStop] = useState<Stop | null>(null)
   const [open, setOpen] = useState<Place | null>(null)
@@ -192,13 +192,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   const target = escaping ? TOWN_CENTRE : guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
   const night = story.act === 'night' || story.act === 'escaped' || escaping
   const film: FilmShot | null =
-    story.act !== 'intro'
-      ? null
-      : phase === null || phase === 'gate'
-        ? 'gate'
-        : phase === 'title' || phase === 'film'
-          ? 'crane'
-          : 'close'
+    story.act !== 'intro' ? null : phase === null || phase === 'gate' ? 'gate' : phase === 'title' ? 'settle' : 'crane'
 
   if (!supported) {
     return <p className="stage-fallback">Your browser can't draw Hollow Mile in 3D, but the road home above still works.</p>
@@ -231,7 +225,6 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         <Intro
           roadName={roadName}
           variant={lost ? 'lost' : 'town'}
-          returning={returning}
           path={arrivalPath}
           onSound={setSound}
           onPhase={setPhase}

@@ -12,8 +12,6 @@ interface IntroProps {
   readonly roadName: string
   /** The path the visitor typed, shown in the 404 film's address bar. */
   readonly path?: string
-  /** Returning visitors skip the film: the gate only unlocks sound. */
-  readonly returning?: boolean
   /** 'town' for the homepage; 'lost' when the visitor came in on a road that doesn't exist. */
   readonly variant: 'town' | 'lost'
   readonly onSound: (on: boolean) => void
@@ -34,19 +32,24 @@ const PLAYER_SETTINGS = {
   style: { width: '100%', height: '100%' },
 } as const
 
+// Matches the letterbox-opening animation in intro.css.
+const HANDOVER_MS = 1400
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms))
 
 /**
  * The opening transmission. A single gate (TUNE IN) unlocks sound, then a fixed sequence:
  * the 1961 newsreel, two seconds of silence, June, the title, and the handover.
  */
-export function Intro({ roadName, path = '/', variant, returning = false, onSound, onDone, onPhase }: IntroProps) {
+export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase }: IntroProps) {
   const [phase, setPhase] = useState<Phase>('gate')
   const cancelled = useRef(false)
   const tuneIn = useRef<HTMLButtonElement>(null)
   const player = useRef<PlayerRef>(null)
   const filmEnded = useRef<(() => void) | null>(null)
   const [withSound, setWithSound] = useState(true)
+  // The hand-over: the letterbox opens and the title fades before the game takes the screen.
+  const [leaving, setLeaving] = useState(false)
   const { progress } = useProgress()
   const loaded = progress >= 100
 
@@ -71,19 +74,19 @@ export function Intro({ roadName, path = '/', variant, returning = false, onSoun
   }, [phase])
 
   const finish = (): void => {
+    if (cancelled.current) return
     cancelled.current = true
     voice.stop()
-    setPhase('done')
-    onDone()
+    setLeaving(true)
+    window.setTimeout(() => {
+      setPhase('done')
+      onDone()
+    }, HANDOVER_MS)
   }
 
   const start = async (sound: boolean): Promise<void> => {
     onSound(sound)
     setWithSound(sound)
-    if (returning) {
-      finish()
-      return
-    }
     const step = async (next: Phase, action: () => Promise<void>): Promise<boolean> => {
       if (cancelled.current) return false
       setPhase(next)
@@ -118,7 +121,7 @@ export function Intro({ roadName, path = '/', variant, returning = false, onSoun
   if (phase === 'done') return null
 
   return (
-    <div className={`intro intro--${phase}`}>
+    <div className={`intro intro--${phase}${leaving ? ' intro--leaving' : ''}`}>
       {phase === 'gate' && (
         <div className="intro__gate">
           <p className="intro__kicker">
@@ -180,7 +183,7 @@ export function Intro({ roadName, path = '/', variant, returning = false, onSoun
             <p className="intro__pop">Pop. 1,214 · You are here</p>
           </div>
         ))}
-      {phase !== 'gate' && (
+      {phase !== 'gate' && !leaving && (
         <button type="button" className="intro__skip" onClick={finish}>
           Skip intro
         </button>

@@ -3,6 +3,7 @@ import { Clone, useGLTF } from '@react-three/drei'
 import { useRef } from 'react'
 import { Vector3, type Group, type SpotLight } from 'three'
 import { stepCar, wrapIntoTown, type CarState } from './car.ts'
+import { CAMERA_OFFSET, LOOK_HEIGHT } from './camera.ts'
 import { carTelemetry } from './telemetry.ts'
 import { teleportRequest } from './teleport.ts'
 import type { DriveInput } from './input.ts'
@@ -10,7 +11,6 @@ import { CAR_START, HALF_SIZE, OLD_RAMP, resolveCollisions, stopAt, type Stop } 
 
 const CAR_RADIUS = 1.6
 const CAR_MODEL = '/assets/models/hero_car.glb'
-const CAMERA_OFFSET = { x: 11, y: 21, z: -17 } as const
 const START: CarState = { ...CAR_START, heading: 0, speed: 0 }
 
 interface CarProps {
@@ -76,12 +76,16 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
 
     // Overhead camera at a fixed three-quarter angle, like a diorama. It never rotates with
     // the car, so the town always reads the same way; it only eases along behind it.
-    if (cinematic) return
+    if (cinematic) {
+      // The film hands the camera over already in place; from here it only eases, never snaps.
+      snap.current = false
+      return
+    }
     const { desired, lookAt } = scratch.current
     desired.set(wrappedCar.x + CAMERA_OFFSET.x, CAMERA_OFFSET.y, wrappedCar.z + CAMERA_OFFSET.z)
     camera.position.lerp(desired, snap.current ? 1 : 1 - Math.exp(-dt * 3))
     snap.current = false
-    lookAt.set(camera.position.x - CAMERA_OFFSET.x, 0.8, camera.position.z - CAMERA_OFFSET.z)
+    lookAt.set(camera.position.x - CAMERA_OFFSET.x, LOOK_HEIGHT, camera.position.z - CAMERA_OFFSET.z)
     camera.lookAt(lookAt)
   })
 

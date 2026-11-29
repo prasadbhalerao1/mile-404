@@ -1,7 +1,7 @@
 import { useProgress } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { RingGeometry, type Mesh, type PointLight } from 'three'
+import { BufferGeometry, Float32BufferAttribute, type Mesh, type MeshBasicMaterial, type PointLight } from 'three'
 
 interface LoadingIslandProps {
   /** Where the car will be: the island is drawn around it. */
@@ -9,45 +9,87 @@ interface LoadingIslandProps {
   readonly visible: boolean
 }
 
+const TICKS = 72
+const RADIUS = 5.4
+
+/** A radio dial laid flat on the asphalt: short ticks, every sixth one longer, in order from 12 o'clock. */
+function dialGeometry(): BufferGeometry {
+  const positions: number[] = []
+  for (let i = 0; i < TICKS; i++) {
+    const angle = Math.PI / 2 - (i / TICKS) * Math.PI * 2
+    const long = i % 6 === 0
+    const inner = RADIUS - (long ? 0.55 : 0.28)
+    const half = long ? 0.045 : 0.028
+    const [c, s] = [Math.cos(angle), Math.sin(angle)]
+    const [px, py] = [-s * half, c * half]
+    const a = [c * inner + px, s * inner + py]
+    const b = [c * inner - px, s * inner - py]
+    const d = [c * RADIUS + px, s * RADIUS + py]
+    const e = [c * RADIUS - px, s * RADIUS - py]
+    for (const [x, y] of [a, b, d, b, e, d]) positions.push(x ?? 0, y ?? 0, 0)
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  return geometry
+}
+
 /**
  * The first thing anyone sees, drawn with no downloaded assets at all: a single sodium street
- * lamp in the dark, a pool of light on the asphalt, and a ring on the ground that closes as the
- * town streams in. Like Bruno Simon's loading ring, the progress bar is part of the world.
+ * lamp in the dark, a pool of light on the asphalt, and a radio dial on the ground whose ticks
+ * light up as the town streams in. When it is ready the dial fades and the lamp steadies.
  */
 export function LoadingIsland({ at, visible }: LoadingIslandProps) {
-  const { progress } = useProgress()
-  const ready = progress >= 100
   const bulb = useRef<PointLight>(null)
-  const ring = useRef<Mesh>(null)
-  const geometry = useMemo(
-    () => new RingGeometry(4.6, 4.78, 128, 1, Math.PI / 2, Math.max(0.001, (progress / 100) * Math.PI * 2)),
-    [progress],
-  )
+  const stand = useRef<Mesh>(null)
+  const ticks = useRef<Mesh>(null)
+  const lit = useRef<MeshBasicMaterial>(null)
+  const dim = useRef<MeshBasicMaterial>(null)
+  const shown = useRef(0)
+  const fade = useRef(1)
+  const geometry = useMemo(() => dialGeometry(), [])
+  const litGeometry = useMemo(() => geometry.clone(), [geometry])
 
-  // The lamp hums and flickers a little, the way old sodium lamps do.
-  useFrame(({ clock }) => {
-    if (!bulb.current) return
+  // Progress is read in the frame loop, not subscribed to: the scene never re-renders while the
+  // town is still streaming in (which React would flag as an update during another render).
+  useFrame(({ clock }, delta) => {
+    const { progress } = useProgress.getState()
+    const ready = progress >= 100
     const t = clock.elapsedTime
-    const flicker = Math.sin(t * 37) * Math.sin(t * 13) > 0.92 ? 0.55 : 1
-    bulb.current.intensity = 70 * flicker
-    if (ring.current) ring.current.scale.setScalar(ready ? 1 + Math.sin(t * 2.4) * 0.015 : 1)
+    // The displayed progress glides toward the real one, so the dial never jumps.
+    shown.current += (progress - shown.current) * Math.min(1, delta * 4)
+    const count = Math.round((shown.current / 100) * TICKS)
+    litGeometry.setDrawRange(0, count * 6)
+    if (ticks.current) ticks.current.visible = count > 0
+    // The stand-in asphalt steps aside once the real road has arrived.
+    if (stand.current) stand.current.visible = !ready
+    if (ready && shown.current > 99) fade.current = Math.max(0, fade.current - delta / 1.4)
+    if (lit.current) lit.current.opacity = 0.85 * fade.current
+    if (dim.current) dim.current.opacity = 0.14 * fade.current
+    if (bulb.current) {
+      // Old sodium lamps hum and catch; once the town is ready it holds steady.
+      const flicker = !ready && Math.sin(t * 37) * Math.sin(t * 13) > 0.92 ? 0.55 : 1
+      bulb.current.intensity = 70 * flicker
+    }
   })
 
   if (!visible) return null
 
   return (
     <group position={[at.x, 0, at.z]}>
-      {/* Stand-in asphalt until the real road arrives, then it steps aside. */}
-      {!ready && (
-        <mesh rotation-x={-Math.PI / 2} position-y={0.004} receiveShadow>
-          <circleGeometry args={[7.5, 64]} />
-          <meshStandardMaterial color="#2b2926" roughness={0.95} />
-        </mesh>
-      )}
-      {/* Above kerb height, so the sidewalk never cuts through the ring. */}
-      <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.2} geometry={geometry}>
-        <meshBasicMaterial color={ready ? '#ffd9a0' : '#ffb35c'} toneMapped={false} />
+      {/* Stand-in asphalt until the real road arrives. */}
+      <mesh ref={stand} rotation-x={-Math.PI / 2} position-y={0.004} receiveShadow>
+        <circleGeometry args={[9, 64]} />
+        <meshStandardMaterial color="#2b2926" roughness={0.95} />
       </mesh>
+      {/* Above kerb height, so the sidewalk never cuts through the dial. */}
+      <group rotation-x={-Math.PI / 2} position-y={0.2}>
+        <mesh geometry={geometry}>
+          <meshBasicMaterial ref={dim} color="#ffcf96" transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+        <mesh ref={ticks} geometry={litGeometry} visible={false}>
+          <meshBasicMaterial ref={lit} color="#ffb35c" transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+      </group>
 
       {/* The lamp post, beside where the car waits. */}
       <group position={[3.4, 0, 2.6]}>
