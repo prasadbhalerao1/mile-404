@@ -1,0 +1,26 @@
+// Spoken line captions, generated from tools/voice/script.py (delivery tags removed).
+// Regenerate after editing the script; the audio files share these ids.
+
+export const LINE_TEXT = {
+  R1: "Interstate Forty, opening today, will carry the motorist from Barstow to Oklahoma City... without a single stop!",
+  R2: "And the old roads? Why, they'll simply... fade away.",
+  J1: "WHM, forty point four. Road report. ...All roads open.",
+  J2: "WHM, forty point four. If you're hearing this, you took the wrong exit. Don't panic. The town will tell you you're welcome. Be polite. Don't stay. The way out is the old ramp. It's marked in red. ...I'll keep the station on.",
+  J3: "You're not supposed to be listening to this.",
+  J4: "If you found this room... you already know what the town is. It doesn't keep people. It keeps places. That's why you're here.",
+  J5: "The clock's moving. Go. Now.",
+  J6: "You again. ...Good.",
+  J7: "WHM, forty point four, signing off. All roads open.",
+  H1: "WHM, forty point four… all roads are open. (Hindi)",
+  H2: "WHM, forty point four… all roads are open. (Japanese)",
+  N1: "Welcome to Hollow Mile... America's little place to stop.",
+  N2: "We hope you'll stay... a little longer.",
+  N3: "Sunny skies today. Sunny skies tomorrow.",
+  N4: "Good afternoon, folks! The diner is now serving breakfast.",
+  N5: "Your table is ready.",
+  N6: "We have a room for everyone.",
+  N7: "And the sun is setting on another beautiful day in Hollow Mile!",
+  N8: "Two hundred? Oh, no, dear. Still four-oh-four.",
+} as const
+
+export type LineId = keyof typeof LINE_TEXT

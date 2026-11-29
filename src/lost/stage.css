@@ -35,32 +35,36 @@
   font-size: 2rem;
 }
 
-.stage-hud {
-  position: absolute;
-  left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
-  text-align: center;
-  font-family: var(--font-record);
-  color: var(--cream);
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
-  pointer-events: none;
-}
-
-.stage-hud p {
-  margin: 4px 0;
-}
-
-.stage-hud__prompt {
-  font-size: 1.25rem;
-  letter-spacing: 0.08em;
-}
-
-.stage-hud__prompt span {
-  opacity: 0.8;
-  font-size: 0.95rem;
-}
-
 .stage-fallback {
   padding: 24px var(--gutter);
+}
+
+/* The 1961 newsreel grades the live town in black and white. */
+.stage canvas {
+  transition: filter 1.2s ease;
+}
+
+.stage--newsreel canvas {
+  filter: grayscale(1) contrast(1.25) brightness(0.92);
+}
+
+.stage-exit {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  background: #fffaf0;
+  color: var(--asphalt);
+  font-family: var(--font-record);
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: exit-white 3s ease both;
+}
+
+@keyframes exit-white {
+  from {
+    opacity: 0;
+  }
 }

@@ -1,0 +1,147 @@
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--font-record);
+  color: var(--cream);
+}
+
+.hud button {
+  pointer-events: auto;
+  font: inherit;
+}
+
+.hud kbd {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 0.8em;
+}
+
+/* June's clipboard, pinned at the top left under the help bar. */
+.hud-clipboard {
+  position: absolute;
+  top: 76px;
+  left: 16px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 22px 16px 14px;
+  color: var(--asphalt);
+  background: linear-gradient(#f6efda, #ebe0c2);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 6px #8a6a42,
+    0 12px 28px rgb(0 0 0 / 0.45);
+  transform: rotate(-1.2deg);
+}
+
+.hud-clipboard__clip {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 70px;
+  height: 22px;
+  margin-left: -35px;
+  border-radius: 4px;
+  background: linear-gradient(#d9d9d9, #8f8f8f);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+}
+
+.hud-clipboard__title {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--tourism-red);
+}
+
+.hud-clipboard__objective {
+  margin: 0;
+  font-family: 'Homemade Apple', cursive;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #1f2d5a;
+}
+
+.hud-controls {
+  position: absolute;
+  top: 76px;
+  right: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hud-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgb(241 233 214 / 0.6);
+  border-radius: 3px;
+  background: rgb(28 26 24 / 0.78);
+  color: var(--cream);
+  cursor: pointer;
+}
+
+.hud-button:focus-visible,
+.hud-enter:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.hud-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: calc(clamp(24px, 6vh, 64px) + 56px);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(760px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.hud-enter {
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 2px solid var(--cream);
+  border-radius: 3px;
+  background: rgb(165 45 39 / 0.92);
+  color: var(--cream);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  animation: hud-pulse 2.4s ease-in-out infinite;
+}
+
+.hud-hint,
+.hud-notice {
+  margin: 0;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+}
+
+.hud-notice {
+  padding: 8px 14px;
+  background: rgb(28 26 24 / 0.85);
+  border-radius: 3px;
+}
+
+@keyframes hud-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgb(165 45 39 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-enter {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-clipboard {
+    top: auto;
+    bottom: 150px;
+    transform: none;
+  }
+}

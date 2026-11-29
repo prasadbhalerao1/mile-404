@@ -1,0 +1,80 @@
+.radio {
+  display: grid;
+  gap: 12px;
+}
+
+.radio__scale {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 10px 26px;
+  border-radius: 6px;
+  background: linear-gradient(#e9dcb8, #d6c595);
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.35);
+  font-family: var(--font-record);
+  font-size: 0.72rem;
+  color: #5a4a2a;
+}
+
+.radio__mark {
+  position: relative;
+  width: 1px;
+  height: 14px;
+  background: #5a4a2a;
+}
+
+/* Labels hang centred below their tick. */
+.radio__mark {
+  display: flex;
+  justify-content: center;
+  padding-top: 18px;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+.radio__mark--worn {
+  /* The scale is worn smooth at one frequency. */
+  background: transparent;
+  box-shadow: 0 0 10px 6px rgb(255 255 255 / 0.45);
+}
+
+.radio__needle {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--tourism-red);
+  box-shadow: 0 0 6px rgb(165 45 39 / 0.6);
+  transition: left 0.18s ease-out;
+}
+
+.radio__label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-record);
+}
+
+.radio__label span {
+  color: var(--tourism-red);
+}
+
+.radio__dial {
+  width: 100%;
+  accent-color: var(--tourism-red);
+  min-height: 44px;
+}
+
+.radio__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radio__presets .action {
+  padding: 6px 12px;
+  min-height: 40px;
+}

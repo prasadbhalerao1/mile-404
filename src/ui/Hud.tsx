@@ -1,0 +1,49 @@
+import type { Stop } from '../world/town.ts'
+import './hud.css'
+
+interface HudProps {
+  readonly objective: string
+  readonly stop: Stop | null
+  readonly notice: string | null
+  readonly soundOn: boolean
+  readonly onToggleSound: () => void
+  readonly onEnter: () => void
+  readonly onRadio: () => void
+}
+
+/** The in-world HUD: June's clipboard, the parking prompt, captions and the radio. */
+export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, onRadio }: HudProps) {
+  return (
+    <div className="hud">
+      <aside className="hud-clipboard" aria-label="What to do next">
+        <span className="hud-clipboard__clip" aria-hidden="true" />
+        <p className="hud-clipboard__title">To do</p>
+        <p className="hud-clipboard__objective">{objective}</p>
+      </aside>
+
+      <div className="hud-controls">
+        <button type="button" className="hud-button" onClick={onRadio}>
+          📻 Radio <kbd>R</kbd>
+        </button>
+        <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound}>
+          {soundOn ? '🔊 Sound on' : '🔇 Sound off'}
+        </button>
+      </div>
+
+      <div className="hud-bottom">
+        {notice && (
+          <p className="hud-notice" role="status">
+            {notice}
+          </p>
+        )}
+        {stop ? (
+          <button type="button" className="hud-enter" onClick={onEnter}>
+            {stop.label} · <kbd>Enter</kbd> to go inside
+          </button>
+        ) : (
+          <p className="hud-hint">Drive with the arrow keys or W A S D</p>
+        )}
+      </div>
+    </div>
+  )
+}

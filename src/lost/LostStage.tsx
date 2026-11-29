@@ -1,7 +1,18 @@
 import { useProgress } from '@react-three/drei'
-import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { voice } from '../audio/voice.ts'
+import { Intro, type IntroPhase } from '../intro/Intro.tsx'
+import { readMemory, writeMemory } from '../story/memory.ts'
+import { Moment } from '../story/Moment.tsx'
+import { Diner } from '../story/moments/Diner.tsx'
+import { Radio } from '../story/moments/Radio.tsx'
+import { Register } from '../story/moments/Register.tsx'
+import { Room404 } from '../story/moments/Room404.tsx'
+import { INITIAL_STORY, canEnter, objective, objectiveTarget, storyReducer, type Place } from '../story/story.ts'
+import { Captions } from '../ui/Captions.tsx'
+import { Hud } from '../ui/Hud.tsx'
 import { DriveInput } from '../world/input.ts'
-import type { Stop } from '../world/town.ts'
+import { OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
 import './stage.css'
 
 // Three.js and the town load only when the visitor gets a 3D-capable device.
@@ -9,8 +20,7 @@ const WorldCanvas = lazy(() => import('../world/WorldCanvas.tsx'))
 
 function canRender3D(): boolean {
   try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2'))
+    return Boolean(document.createElement('canvas').getContext('webgl2'))
   } catch {
     return false
   }
@@ -27,38 +37,171 @@ function Loading() {
   )
 }
 
+const TITLES: Record<Place, [kicker: string, title: string]> = {
+  diner: ['Main Street · Open 24 hours', "Bell's Diner"],
+  radio: ['Forty point four', 'WHM Radio'],
+  register: ['Milepost Motel · Front desk', 'The visitor register'],
+  room404: ['Milepost Motel', 'Room 404'],
+}
+
 interface LostStageProps {
   readonly roadName: string
 }
 
 export function LostStage({ roadName }: LostStageProps) {
+  const memory = useMemo(() => writeMemory((m) => ({ ...m, visits: m.visits + 1 })), [])
+  const returning = memory.visits > 1
+  const [arrivedAt] = useState(() => new Date())
   const input = useMemo(() => new DriveInput(), [])
-  const [stop, setStop] = useState<Stop | null>(null)
-  const [wraps, setWraps] = useState(0)
   const supported = useMemo(() => canRender3D(), [])
-  const onStop = useCallback((next: Stop | null) => setStop(next), [])
-  const onWrap = useCallback((count: number) => setWraps(count), [])
+
+  const [story, dispatch] = useReducer(storyReducer, INITIAL_STORY, (initial) =>
+    returning ? storyReducer(initial, { type: 'introDone' }) : initial,
+  )
+  const [stop, setStop] = useState<Stop | null>(null)
+  const [open, setOpen] = useState<Place | null>(null)
+  const [notice, setNotice] = useState<string | null>(returning ? 'Welcome back to Hollow Mile.' : null)
+  const [soundOn, setSoundOn] = useState(false)
+  const [phase, setPhase] = useState<IntroPhase | null>(null)
+  const [leaving, setLeaving] = useState(false)
+
+  useEffect(() => {
+    input.setPaused(open !== null || story.act === 'intro' || leaving)
+  }, [input, open, story.act, leaving])
+
+  const setSound = useCallback((on: boolean) => {
+    voice.setSound(on)
+    setSoundOn(on)
+  }, [])
+
+  const enter = useCallback(
+    (place: Place) => {
+      if (!canEnter(story, place)) {
+        setNotice('The door is locked. Please sign the register at the front desk first.')
+        return
+      }
+      setNotice(null)
+      setOpen(place)
+      dispatch({ type: 'visited', place })
+    },
+    [story],
+  )
+
+  const close = useCallback(() => {
+    voice.stop()
+    setOpen(null)
+  }, [])
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (open || story.act === 'intro' || leaving) return
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+      if ((event.key === 'Enter' || event.key === 'e') && stop) {
+        event.preventDefault()
+        enter(stop.place)
+      }
+      if (event.key === 'r' || event.key === 'R') {
+        event.preventDefault()
+        enter('radio')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [enter, leaving, open, stop, story.act])
+
+  // Act III: the clock moves. June warns, the town keeps smiling.
+  useEffect(() => {
+    if (story.act !== 'night') return
+    void (async () => {
+      await voice.play('J5')
+      await voice.play('N7')
+    })()
+  }, [story.act])
+
+  const onExit = useCallback(() => {
+    dispatch({ type: 'escaped' })
+    writeMemory((m) => ({ ...m, escaped: true }))
+    setLeaving(true)
+    window.setTimeout(() => window.location.assign('/'), 3200)
+  }, [])
+
+  const onSign = useCallback((note: string) => {
+    dispatch({ type: 'signed', note })
+    if (note.trim()) writeMemory((m) => ({ ...m, notes: [...m.notes, note.trim()].slice(-5) }))
+  }, [])
+
+  const guide = objectiveTarget(story)
+  const target = guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
+  const night = story.act === 'night' || story.act === 'escaped'
 
   if (!supported) {
     return <p className="stage-fallback">Your browser can't draw Hollow Mile in 3D, but the road home above still works.</p>
   }
 
   return (
-    <section className="stage" aria-label="Hollow Mile, a town you can drive around">
+    <section
+      className={`stage${story.act === 'intro' && phase === 'newsreel' ? ' stage--newsreel' : ''}${leaving ? ' stage--leaving' : ''}`}
+      aria-label="Hollow Mile, a town you can drive around"
+    >
       <Suspense fallback={<Loading />}>
-        <WorldCanvas roadName={roadName} input={input} onStop={onStop} onWrap={onWrap} />
+        <WorldCanvas
+          roadName={roadName}
+          input={input}
+          onStop={setStop}
+          onWrap={() => setNotice('The road brought you back into town.')}
+          night={night}
+          onExit={onExit}
+          target={target}
+        />
         <Loading />
       </Suspense>
-      <div className="stage-hud" aria-live="polite">
-        {stop ? (
-          <p className="stage-hud__prompt">
-            {stop.label} <span>· Enter to go inside</span>
-          </p>
-        ) : (
-          <p className="stage-hud__hint">Drive with the arrow keys or W A S D</p>
-        )}
-        {wraps > 0 && <p className="stage-hud__wrap">The road brought you back. ({wraps})</p>}
-      </div>
+
+      {story.act === 'intro' ? (
+        <Intro roadName={roadName} onSound={setSound} onPhase={setPhase} onDone={() => dispatch({ type: 'introDone' })} />
+      ) : (
+        <Hud
+          objective={objective(story)}
+          stop={night || open ? null : stop}
+          notice={notice}
+          soundOn={soundOn}
+          onToggleSound={() => setSound(!soundOn)}
+          onEnter={() => stop && enter(stop.place)}
+          onRadio={() => enter('radio')}
+        />
+      )}
+
+      {open && (
+        <Moment kicker={TITLES[open][0]} title={TITLES[open][1]} onClose={close}>
+          {open === 'diner' && <Diner />}
+          {open === 'radio' && (
+            <Radio roadName={roadName} returning={returning} onHeardJune={() => dispatch({ type: 'heardJune' })} />
+          )}
+          {open === 'register' && (
+            <Register signed={story.signed} previousNotes={readMemory().notes} onSign={onSign} />
+          )}
+          {open === 'room404' && (
+            <Room404
+              roadName={roadName}
+              note={story.note}
+              arrivedAt={arrivedAt}
+              onTwist={() => {
+                close()
+                dispatch({ type: 'twistSeen' })
+              }}
+            />
+          )}
+        </Moment>
+      )}
+
+      <Captions />
+
+      {leaving && <div className="stage-exit" aria-live="polite">All roads open.</div>}
     </section>
   )
 }

@@ -12,8 +12,11 @@ const KEYS = {
 export class DriveInput {
   private readonly held = new Set<string>()
   private touch: CarInput = { throttle: 0, steer: 0 }
+  /** While a story moment is open the car stays parked. */
+  private paused = false
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (this.paused) return
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
     if (Object.values(KEYS).some((codes) => (codes as readonly string[]).includes(event.code))) {
       event.preventDefault()
@@ -42,11 +45,17 @@ export class DriveInput {
     this.held.clear()
   }
 
+  setPaused(paused: boolean): void {
+    this.paused = paused
+    if (paused) this.held.clear()
+  }
+
   setTouch(input: CarInput): void {
     this.touch = input
   }
 
   read(): CarInput {
+    if (this.paused) return { throttle: 0, steer: 0 }
     const pressed = (codes: readonly string[]): number => (codes.some((code) => this.held.has(code)) ? 1 : 0)
     const throttle = pressed(KEYS.up) - pressed(KEYS.down) || this.touch.throttle
     const steer = pressed(KEYS.right) - pressed(KEYS.left) || this.touch.steer

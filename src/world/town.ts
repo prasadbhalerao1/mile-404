@@ -3,7 +3,7 @@
 export const HALF_SIZE = 90
 export const ROAD_WIDTH = 9
 
-export type PlaceId = 'diner' | 'radio' | 'motel' | 'register' | 'room404'
+export type PlaceId = 'diner' | 'radio' | 'register' | 'room404'
 
 export interface Building {
   readonly id: string
@@ -66,6 +66,16 @@ export function resolveCollisions(position: Circle, radius: number): boolean {
   }
   return hit
 }
+
+/** The old Exit 404 ramp behind the motel: the way out, revealed after Room 404. */
+export const OLD_RAMP = { x: 44, z: 34, radius: 7 } as const
+/** The red line June drew from the motel's back lot to the old ramp. */
+export const RED_LINE: readonly [number, number][] = [
+  [24, 10],
+  [30, 18],
+  [36, 26],
+  [44, 34],
+]
 
 export function stopAt(x: number, z: number): Stop | null {
   return STOPS.find((stop) => Math.hypot(stop.x - x, stop.z - z) <= stop.radius) ?? null

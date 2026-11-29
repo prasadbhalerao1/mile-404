@@ -1,0 +1,23 @@
+.captions {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(24px, 6vh, 64px);
+  z-index: 25;
+  width: max-content;
+  max-width: min(62ch, calc(100vw - 32px));
+  margin: 0;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-align: center;
+  background: rgb(0 0 0 / 0.72);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.captions:empty {
+  visibility: hidden;
+}
