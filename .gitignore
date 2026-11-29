@@ -53,3 +53,6 @@ dist-ssr
 /.playwright-mcp/
 __pycache__/
 /public/casting.html
+
+# Wrangler local state
+/.wrangler/

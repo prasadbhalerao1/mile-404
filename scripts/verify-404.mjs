@@ -9,6 +9,8 @@ const invented = [
   `/this-does-not-exist-${Date.now()}`,
   '/deep/path/that/does/not/exist',
   '/404',
+  '/404.html',
+  '/404/',
   '/200',
   '/home/home',
   '/diner/menu-1961',
@@ -22,7 +24,8 @@ async function check(path, expected) {
   for (const method of ['GET', 'HEAD']) {
     const response = await fetch(base + path, {
       method,
-      redirect: 'manual',
+      // Real pages may take a trailing-slash redirect; a missing page must answer 404 directly.
+      redirect: expected === 200 ? 'follow' : 'manual',
       headers: { Accept: 'text/html' },
     })
     const ok = response.status === expected

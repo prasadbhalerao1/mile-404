@@ -11,7 +11,8 @@
     "test": "vitest run && node scripts/check-source.mjs",
     "typecheck": "tsc -b",
     "verify:404": "node scripts/verify-404.mjs",
-    "film": "remotion studio src/film/index.ts"
+    "film": "remotion studio src/film/index.ts",
+    "deploy": "npm run build && npx wrangler@4 pages deploy dist --project-name mile-404 --branch main"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "^5.3.0",

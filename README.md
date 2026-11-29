@@ -28,6 +28,17 @@ npm run verify:404 -- http://localhost:4173
 npm test                                    # unit tests
 ```
 
+## Deploy
+
+Hosted on Cloudflare Pages: **https://mile-404.pages.dev**
+
+```bash
+npm run deploy                                    # build and upload (needs wrangler login)
+npm run verify:404 -- https://mile-404.pages.dev  # the bench test, live
+```
+
+`functions/_middleware.ts` makes `/404`, `/404/` and `/404.html` answer 404 too (Pages would otherwise serve the 404 page at `/404` with status 200). `public/_headers` sets a strict Content-Security-Policy and other security headers.
+
 ## How it works
 
 - Vite multi-page build: `index.html`, `diner/`, `motel/`, `map/`, `visitors/` are real pages; `404.html` is served by the host with status 404 for every other path.
