@@ -58,12 +58,10 @@ interface GameStageProps {
   readonly startAt?: Place
   /** A broken URL: the visitor arrives in the forbidden lot, where missing pages end up. */
   readonly lost?: boolean
-  /** The path they typed, for the 404 film. */
-  readonly arrivalPath?: string
 }
 
 /** The haunted town: the whole game, shared by the homepage, the real pages and every 404. */
-export function GameStage({ roadName, startAt, lost = false, arrivalPath }: GameStageProps) {
+export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const memory = useMemo(() => writeMemory((m) => ({ ...m, visits: m.visits + 1 })), [])
   const returning = memory.visits > 1
   const [arrivedAt] = useState(() => new Date())
@@ -242,7 +240,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
 
   // The town's sound comes up under the title card, as the film hands the screen to the world.
   useEffect(() => {
-    if (phase === 'title' || story.act !== 'intro') soundscape.enterTown(TOWN_SOUNDS, lost)
+    if (phase === 'title' || phase === 'drive' || story.act !== 'intro') soundscape.enterTown(TOWN_SOUNDS, lost)
   }, [phase, story.act, lost])
 
   const guide = objectiveTarget(story)
@@ -256,7 +254,15 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   // The more the visitor has done, and the more times the road has brought them back, the more are out.
   const escalation = wraps + story.visited.length + (story.signed ? 1 : 0)
   const film: FilmShot | null =
-    story.act !== 'intro' ? null : phase === null || phase === 'gate' ? 'gate' : phase === 'title' ? 'settle' : 'crane'
+    story.act !== 'intro'
+      ? null
+      : phase === null || phase === 'gate'
+        ? 'gate'
+        : lost
+          ? 'telegram'
+          : phase === 'title'
+            ? 'settle'
+            : 'crane'
 
   if (!supported) {
     return <p className="stage-fallback">Your browser can't draw Hollow Mile in 3D, but the road home above still works.</p>
@@ -293,13 +299,14 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         <Intro
           roadName={roadName}
           variant={lost ? 'lost' : 'town'}
-          path={arrivalPath}
           onSound={setSound}
           onPhase={setPhase}
           onDone={() => {
             dispatch({ type: 'introDone' })
+            // Far off, on a loudspeaker, to someone who isn't the visitor.
+            if (lost) void voice.play('N1')
             setShowControls(!returning)
-            if (returning) setNotice('Welcome back to Hollow Mile.')
+            if (returning && !lost) setNotice('Welcome back to Hollow Mile.')
           }}
         />
       ) : (

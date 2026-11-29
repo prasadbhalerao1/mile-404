@@ -4,13 +4,14 @@ import { Vector3 } from 'three'
 import { CAMERA_OFFSET, LOOK_HEIGHT } from './camera.ts'
 import { carTelemetry } from './telemetry.ts'
 
-export type FilmShot = 'gate' | 'crane' | 'settle'
+/** 'telegram' hands the camera to the 404 film's own shot list (film/FilmCamera.tsx). */
+export type FilmShot = 'gate' | 'crane' | 'settle' | 'telegram'
 
 const smooth = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10)
 
 // Every shot looks at the car from the driving camera's own bearing, only nearer or farther,
 // so the film never cuts to a new angle and lands exactly where play begins.
-const SHOTS: Record<FilmShot, { distance: (elapsed: number) => number; blend: number }> = {
+const SHOTS: Record<Exclude<FilmShot, 'telegram'>, { distance: (elapsed: number) => number; blend: number }> = {
   // Close over the lamp-lit car, breathing very slightly while the town streams in.
   gate: { distance: (s) => 0.58 + Math.sin(s * 0.35) * 0.015, blend: 0.01 },
   // Behind the film: one slow rise until the whole town is under the camera.
@@ -20,7 +21,7 @@ const SHOTS: Record<FilmShot, { distance: (elapsed: number) => number; blend: nu
 }
 
 /** The intro film's camera, from the loading gate to the hand-over to the driving camera. */
-export function IntroCamera({ shot }: { shot: FilmShot }) {
+export function IntroCamera({ shot }: { shot: Exclude<FilmShot, 'telegram'> }) {
   const camera = useThree((state) => state.camera)
   const started = useRef(0)
   const from = useRef(new Vector3())

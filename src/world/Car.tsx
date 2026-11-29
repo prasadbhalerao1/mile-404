@@ -12,6 +12,7 @@ import { STEP, yawOf } from './step.ts'
 import { loadSimulation } from './simulation.ts'
 import { carTelemetry } from './telemetry.ts'
 import { teleportRequest } from './teleport.ts'
+import { film, poseAt } from './film/drive.ts'
 import { CAR_START, HALF_SIZE, OLD_RAMP, stopAt, surfaceAt, type Stop, type SurfaceKind } from './town.ts'
 
 const START: CarState = { ...CAR_START, heading: 0, speed: 0 }
@@ -73,8 +74,17 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
       s.placed = true
     }
 
+    // During "The Telegram" the car follows the script, not the controls or the physics.
+    if (film.active) {
+      const pose = poseAt(film.t)
+      physics.place(pose.x, pose.z, pose.heading)
+      s.car = s.previous = pose
+      s.accumulator = 0
+      s.throttle = pose.speed > 1 ? 0.5 : 0
+    }
+
     // Fixed-step simulation; the picture is interpolated between the last two steps.
-    s.accumulator = Math.min(s.accumulator + delta, STEP * 6)
+    if (!film.active) s.accumulator = Math.min(s.accumulator + delta, STEP * 6)
     while (s.accumulator >= STEP) {
       s.accumulator -= STEP
       s.previous = s.car
@@ -243,6 +253,8 @@ function Headlights() {
     if (target.current && left.current && right.current) {
       left.current.target = target.current
       right.current.target = target.current
+      // The film kills and flickers the lights on cue; otherwise they burn steady.
+      left.current.intensity = right.current.intensity = 60 * (film.active ? film.headlights : 1)
     }
   })
   return (

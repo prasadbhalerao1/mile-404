@@ -5,16 +5,18 @@ import { useEffect, useRef, useState } from 'react'
 import { audio } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
-import { LOST_DURATION, LOST_FPS, LostSequence } from '../film/LostSequence.tsx'
+import { TELEGRAM_TIMES as T, firstTelegram, secondTelegram } from '../lore/telegram.ts'
+import { END, film } from '../world/film/drive.ts'
+import { teleport } from '../world/teleport.ts'
+import { Telegram } from './Telegram.tsx'
 import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
 import './intro.css'
 
-type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'done'
+// The homepage plays 'film' then 'title'; a 404 plays The Telegram: 'telegram' → 'drive' → 'ending' → 'window' → 'blink'.
+type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'telegram' | 'drive' | 'ending' | 'window' | 'blink' | 'done'
 
 interface IntroProps {
   readonly roadName: string
-  /** The path the visitor typed, shown in the 404 film's address bar. */
-  readonly path?: string
   /** 'town' for the homepage; 'lost' when the visitor came in on a road that doesn't exist. */
   readonly variant: 'town' | 'lost'
   readonly onSound: (on: boolean) => void
@@ -44,13 +46,15 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setT
  * The opening transmission. A single gate (TUNE IN) unlocks sound, then a fixed sequence:
  * the 1961 newsreel, two seconds of silence, June, the title, and the handover.
  */
-export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase }: IntroProps) {
+export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProps) {
   const [phase, setPhase] = useState<Phase>('gate')
   const cancelled = useRef(false)
   const tuneIn = useRef<HTMLButtonElement>(null)
   const player = useRef<PlayerRef>(null)
   const filmEnded = useRef<(() => void) | null>(null)
   const [withSound, setWithSound] = useState(true)
+  // The dashboard radio in The Telegram: hidden, showing, or drifted to 40.4.
+  const [dial, setDial] = useState<'off' | 'on' | 'tuned'>('off')
   // The hand-over: the letterbox opens and the title fades before the game takes the screen.
   const [leaving, setLeaving] = useState(false)
   const { progress } = useProgress()
@@ -94,6 +98,13 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
     if (cancelled.current) return
     cancelled.current = true
     voice.stop()
+    if (film.active) {
+      // Skipped or finished: the car is left exactly where play begins, in the lot.
+      film.active = false
+      film.figure = null
+      film.headlights = 1
+      teleport(END.x, END.z, END.heading)
+    }
     setLeaving(true)
     window.setTimeout(() => {
       setPhase('done')
@@ -114,15 +125,7 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
       return !cancelled.current
     }
     if (variant === 'lost') {
-      // Somewhere nobody was meant to reach: the visitor's own URL, a road off the map, then the graves.
-      if (!(await step('film', () => new Promise<void>((resolve) => {
-        filmEnded.current = resolve
-      })))) return
-      if (!(await step('title', async () => {
-        await wait(2500)
-        await voice.play('N2')
-      }))) return
-      finish()
+      await playTelegram()
       return
     }
     // The homepage: the title sequence film, then the live town and its name.
@@ -134,6 +137,61 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
       await wait(1800)
       await voice.play('N1')
       await voice.play('N2')
+    }))) return
+    finish()
+  }
+
+  /**
+   * The Telegram, cue by cue. Every cue is timed from the film's one clock (film.startedAt), the
+   * same clock the car, the camera and the set read, so picture and sound never drift apart.
+   */
+  const playTelegram = async (): Promise<void> => {
+    film.startedAt = performance.now()
+    film.active = true
+    film.headlights = 1
+    film.figure = null
+    const telegraph = (level: number): void => void audio.play('/audio/world/telegraph.mp3', 'effects', level)
+    const cue = async (seconds: number, action: () => void): Promise<boolean> => {
+      await wait(Math.max(0, film.startedAt + seconds * 1000 - performance.now()))
+      if (cancelled.current) return false
+      action()
+      return true
+    }
+    // Ahead of the stopped car, at the edge of the headlights, facing the town; then at the window.
+    const ahead = { x: END.x - 11, z: END.z + 1.5, yaw: -Math.PI / 2 }
+    const window_ = { x: END.x, z: END.z + 1.7, yaw: Math.PI }
+    setPhase('telegram')
+    telegraph(0.6)
+    if (!(await cue(T.drive, () => setPhase('drive')))) return
+    if (!(await cue(T.radio - 0.6, () => setDial('on')))) return
+    if (!(await cue(T.radio, () => {
+      setDial('tuned')
+      void voice.play('J1')
+    }))) return
+    if (!(await cue(T.stopped, () => {
+      film.headlights = 0
+      setDial('off')
+    }))) return
+    if (!(await cue(T.figure, () => {
+      film.headlights = 1
+      film.figure = ahead
+    }))) return
+    if (!(await cue(T.figure + 0.9, () => {
+      film.headlights = 0
+      film.figure = null
+    }))) return
+    if (!(await cue(T.ending, () => {
+      setPhase('ending')
+      telegraph(0.45)
+    }))) return
+    if (!(await cue(T.window, () => {
+      film.headlights = 1
+      film.figure = window_
+      setPhase('window')
+    }))) return
+    if (!(await cue(T.done - 0.35, () => setPhase('blink')))) return
+    if (!(await cue(T.done, () => {
+      film.figure = null
     }))) return
     finish()
   }
@@ -163,26 +221,22 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
       )}
       {phase === 'film' && (
         <div className="intro__film">
-          {variant === 'lost' ? (
-            <Player
-              ref={player}
-              component={LostSequence}
-              inputProps={{ path, road: roadName }}
-              durationInFrames={LOST_DURATION}
-              fps={LOST_FPS}
-              {...PLAYER_SETTINGS}
-              initiallyMuted={!withSound}
-            />
-          ) : (
-            <Player
-              ref={player}
-              component={TitleSequence}
-              durationInFrames={DURATION}
-              fps={FPS}
-              {...PLAYER_SETTINGS}
-              initiallyMuted={!withSound}
-            />
-          )}
+          <Player
+            ref={player}
+            component={TitleSequence}
+            durationInFrames={DURATION}
+            fps={FPS}
+            {...PLAYER_SETTINGS}
+            initiallyMuted={!withSound}
+          />
+        </div>
+      )}
+      {phase === 'telegram' && <Telegram lines={firstTelegram()} />}
+      {phase === 'ending' && <Telegram lines={secondTelegram(roadName)} />}
+      {phase === 'drive' && dial !== 'off' && (
+        <div className="film-dial" data-tuned={dial === 'tuned'} aria-hidden="true">
+          <span className="film-dial__needle" />
+          <p className="film-dial__label">WHM 40.4</p>
         </div>
       )}
       {phase === 'newsreel' &&

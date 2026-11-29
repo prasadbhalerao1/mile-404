@@ -26,6 +26,8 @@ import { Town } from './Town.tsx'
 import { Arrived, Warmup } from './Warmup.tsx'
 import { Residents, type Haunt } from './haunt/Residents.tsx'
 import { BackDoor } from './haunt/BackDoor.tsx'
+import { FilmCamera } from './film/FilmCamera.tsx'
+import { FilmSet } from './film/FilmSet.tsx'
 import { HALF_SIZE, type Stop } from './town.ts'
 
 const HDRI = '/assets/hdri/goegap_road'
@@ -133,6 +135,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ra
           <Residents haunt={haunt} escalation={escalation} leaving={ramp} />
           <Ambient />
           {haunt === 'back' && <BackDoor roadName={roadName} />}
+          {haunt === 'back' && <FilmSet road={roadName} />}
           <Arrived part="town" />
         </Suspense>
         <Suspense fallback={null}>
@@ -141,7 +144,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ra
           <Arrived part="car" />
         </Suspense>
         <Warmup />
-        {film && <IntroCamera shot={film} />}
+        {film === 'telegram' ? <FilmCamera /> : film && <IntroCamera shot={film} />}
         <Cinematic />
     </Canvas>
   )

@@ -28,7 +28,7 @@ export function LostApp({ arrival }: LostAppProps) {
   return (
     <>
       {slot && createPortal(<Suggestion arrival={arrival} />, slot)}
-      <GameStage roadName={roadName(arrival.segments)} arrivalPath={arrival.display} lost />
+      <GameStage roadName={roadName(arrival.segments)} lost />
     </>
   )
 }

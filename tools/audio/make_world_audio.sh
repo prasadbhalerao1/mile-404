@@ -134,5 +134,11 @@ q -f lavfi -i "aevalsrc='0.9*sin(2*PI*95*t)*exp(-t*40)+0.3*(random(0)-0.5)*exp(-
   -filter_complex "[1]adelay=500,afade=t=out:st=2.8:d=0.7[d];[0][d]amix=inputs=2:duration=longest:normalize=0,highpass=f=200,lowpass=f=3400" -ac 1 "$TMP/hangup.wav"
 encode hangup 1 64
 
+# The telegraph sounder in "The Telegram": a brass clack at irregular intervals, the gaps chosen by
+# a hash of the slot number, so it sounds keyed by a hand rather than a machine.
+q -f lavfi -i "aevalsrc='0.9*sin(2*PI*1650*t)*exp(-mod(t\,0.075)*160)*gt(mod(sin(floor(t/0.075)*12.9898)*43758.5453\,1)\,0.38)+0.4*(random(0)-0.5)*exp(-mod(t\,0.075)*400)*gt(mod(sin(floor(t/0.075)*12.9898)*43758.5453\,1)\,0.38)':d=7:s=44100" \
+  -af "highpass=f=400,lowpass=f=6000,aecho=0.6:0.3:12:0.25" -ac 1 "$TMP/telegraph.wav"
+encode telegraph 1 64
+
 rm -r "$TMP"
 ls -la "$OUT" | awk '{s+=$5; print $5, $9} END {print "total", s}'
