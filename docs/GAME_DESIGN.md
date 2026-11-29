@@ -4,6 +4,15 @@
 
 Story canon lives in `STORY_BIBLE.md`. This document is how it plays.
 
+## 0. Structure (current)
+| URL | What happens | Status |
+|---|---|---|
+| `/` | **The haunted town is the homepage.** First visit plays the intro film (1961 newsreel, silence, June, the crane reveal as night rewinds into golden hour), then free roaming and the full story | 200 |
+| `/diner`, `/motel`, `/map`, `/visitors` | The same town, starting parked at that place | 200 |
+| **any other path** | **The part of town nobody was supposed to reach**: a night-time graveyard of road signs where missing pages end up, the visitor's own road freshly planted and lit. Opening: *YOU WERE NEVER SUPPOSED TO SEE THIS.* → June: *"You're not supposed to be listening to this."* → *404 · [ROAD] does not exist. It never did.* Drive out of the lot and the town's golden hour snaps back; the story continues | **404** |
+
+HUD: June's clipboard (objective), GTA-style rotating radar with the objective marker, captions, the controls card (`?`), sound (`M`), radio (`R`). No ground arrow. Roadside billboards carry the 1958 tourism posters. Crossing the town edge passes through a heat-haze dissolve and brings you back in.
+
 ## 1. Pillars
 1. **Dense, not big.** Every square metre has something to see, touch or knock over. A small map packed with detail beats a large empty one.
 2. **Real, then wrong.** The town looks photographically real at golden hour. Horror is the same real place behaving slightly wrong, never a different art style.

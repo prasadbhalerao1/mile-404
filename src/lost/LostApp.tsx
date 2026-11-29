@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { roadName } from '../lore/road.ts'
 import type { ArrivalRoute } from '../routing/arrival.ts'
 import { suggestRoute } from '../routing/suggest.ts'
-import { LostStage } from './LostStage.tsx'
+import { GameStage } from '../game/GameStage.tsx'
 
 interface LostAppProps {
   readonly arrival: ArrivalRoute
@@ -28,7 +28,7 @@ export function LostApp({ arrival }: LostAppProps) {
   return (
     <>
       {slot && createPortal(<Suggestion arrival={arrival} />, slot)}
-      <LostStage roadName={roadName(arrival.segments)} />
+      <GameStage roadName={roadName(arrival.segments)} lost />
     </>
   )
 }

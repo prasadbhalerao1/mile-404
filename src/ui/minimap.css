@@ -1,0 +1,39 @@
+.minimap {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px rgb(20 18 16 / 0.85),
+    0 0 0 6px rgb(241 233 214 / 0.35),
+    0 12px 30px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+
+.minimap canvas {
+  display: block;
+  border-radius: 50%;
+}
+
+.minimap__north {
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  transform: translateX(-50%);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  white-space: nowrap;
+  color: rgb(241 233 214 / 0.8);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}
+
+@media (max-width: 640px) {
+  .minimap {
+    width: 120px;
+    height: 120px;
+    transform: scale(0.67);
+    transform-origin: bottom left;
+  }
+}

@@ -1,9 +1,3 @@
-import { mount } from '../app/mount.tsx'
-import { TourismLayout } from '../pages/TourismLayout.tsx'
-import { DinerPage } from '../pages/pages.tsx'
+import { mountTown } from '../game/mountTown.tsx'
 
-mount(
-  <TourismLayout>
-    <DinerPage />
-  </TourismLayout>,
-)
+mountTown('diner')

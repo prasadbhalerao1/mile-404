@@ -10,9 +10,14 @@ import { Register } from '../story/moments/Register.tsx'
 import { Room404 } from '../story/moments/Room404.tsx'
 import { INITIAL_STORY, canEnter, objective, objectiveTarget, storyReducer, type Place } from '../story/story.ts'
 import { Captions } from '../ui/Captions.tsx'
+import { Controls } from '../ui/Controls.tsx'
 import { Hud } from '../ui/Hud.tsx'
+import { Minimap } from '../ui/Minimap.tsx'
 import { DriveInput } from '../world/input.ts'
-import { OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
+import type { FilmShot } from '../world/IntroCamera.tsx'
+import { teleport } from '../world/teleport.ts'
+import { carTelemetry } from '../world/telemetry.ts'
+import { FORBIDDEN, OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
 import './stage.css'
 
 // Three.js and the town load only when the visitor gets a 3D-capable device.
@@ -37,6 +42,8 @@ function Loading() {
   )
 }
 
+const TOWN_CENTRE = { x: 0, z: -24 }
+
 const TITLES: Record<Place, [kicker: string, title: string]> = {
   diner: ['Main Street · Open 24 hours', "Bell's Diner"],
   radio: ['Forty point four', 'WHM Radio'],
@@ -44,11 +51,17 @@ const TITLES: Record<Place, [kicker: string, title: string]> = {
   room404: ['Milepost Motel', 'Room 404'],
 }
 
-interface LostStageProps {
+interface GameStageProps {
+  /** The road the visitor came in on: their broken URL, or the town's own exit on the homepage. */
   readonly roadName: string
+  /** Real pages start the car parked at their place in town. */
+  readonly startAt?: Place
+  /** A broken URL: the visitor arrives in the forbidden lot, where missing pages end up. */
+  readonly lost?: boolean
 }
 
-export function LostStage({ roadName }: LostStageProps) {
+/** The haunted town: the whole game, shared by the homepage, the real pages and every 404. */
+export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const memory = useMemo(() => writeMemory((m) => ({ ...m, visits: m.visits + 1 })), [])
   const returning = memory.visits > 1
   const [arrivedAt] = useState(() => new Date())
@@ -64,6 +77,11 @@ export function LostStage({ roadName }: LostStageProps) {
   const [soundOn, setSoundOn] = useState(false)
   const [phase, setPhase] = useState<IntroPhase | null>(null)
   const [leaving, setLeaving] = useState(false)
+  const [showControls, setShowControls] = useState(false)
+  // Each crossing of the town edge replays a short heat-haze dissolve.
+  const [haze, setHaze] = useState(0)
+  // Lost visitors start in the forbidden lot; driving out of it returns the town's daylight.
+  const [inForbidden, setInForbidden] = useState(lost)
 
   useEffect(() => {
     input.setPaused(open !== null || story.act === 'intro' || leaving)
@@ -124,6 +142,39 @@ export function LostStage({ roadName }: LostStageProps) {
     })()
   }, [story.act])
 
+  // Real pages begin parked outside their place; the film still plays first.
+  useEffect(() => {
+    if (lost) {
+      teleport(FORBIDDEN.x, FORBIDDEN.z - 14, 0)
+      return
+    }
+    const stopAt = STOPS.find((s) => s.place === startAt)
+    if (stopAt) teleport(stopAt.x, stopAt.z - 6)
+  }, [lost, startAt])
+
+  useEffect(() => {
+    if (!inForbidden || story.act === 'intro') return
+    const timer = window.setInterval(() => {
+      const outside = Math.hypot(carTelemetry.x - FORBIDDEN.x, carTelemetry.z - FORBIDDEN.z) > FORBIDDEN.radius
+      if (outside) {
+        setInForbidden(false)
+        setNotice('Hollow Mile. It is 17:17. It is always 17:17.')
+      }
+    }, 400)
+    return () => window.clearInterval(timer)
+  }, [inForbidden, story.act])
+
+  // Global keys: sound and the controls card work everywhere except while typing.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+      if (event.key === 'm' || event.key === 'M') setSound(!voice.soundOn)
+      if (event.key === '?') setShowControls((shown) => !shown)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setSound])
+
   const onExit = useCallback(() => {
     dispatch({ type: 'escaped' })
     writeMemory((m) => ({ ...m, escaped: true }))
@@ -137,8 +188,10 @@ export function LostStage({ roadName }: LostStageProps) {
   }, [])
 
   const guide = objectiveTarget(story)
-  const target = guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
-  const night = story.act === 'night' || story.act === 'escaped'
+  const escaping = inForbidden && story.act === 'arrival'
+  const target = escaping ? TOWN_CENTRE : guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
+  const night = story.act === 'night' || story.act === 'escaped' || escaping
+  const film: FilmShot | null = story.act !== 'intro' ? null : phase === 'title' ? 'crane' : 'close'
 
   if (!supported) {
     return <p className="stage-fallback">Your browser can't draw Hollow Mile in 3D, but the road home above still works.</p>
@@ -146,7 +199,7 @@ export function LostStage({ roadName }: LostStageProps) {
 
   return (
     <section
-      className={`stage${story.act === 'intro' && phase === 'newsreel' ? ' stage--newsreel' : ''}${leaving ? ' stage--leaving' : ''}`}
+      className={`stage${!lost && story.act === 'intro' && phase === 'newsreel' ? ' stage--newsreel' : ''}${leaving ? ' stage--leaving' : ''}`}
       aria-label="Hollow Mile, a town you can drive around"
     >
       <Suspense fallback={<Loading />}>
@@ -154,19 +207,32 @@ export function LostStage({ roadName }: LostStageProps) {
           roadName={roadName}
           input={input}
           onStop={setStop}
-          onWrap={() => setNotice('The road brought you back into town.')}
+          onWrap={() => {
+            setHaze((count) => count + 1)
+            setNotice('The road brought you back into town.')
+          }}
           night={night}
           onExit={onExit}
-          target={target}
+          film={film}
+          filmNight={story.act === 'intro' && (lost || phase !== 'title')}
         />
         <Loading />
       </Suspense>
 
       {story.act === 'intro' ? (
-        <Intro roadName={roadName} onSound={setSound} onPhase={setPhase} onDone={() => dispatch({ type: 'introDone' })} />
+        <Intro
+          roadName={roadName}
+          variant={lost ? 'lost' : 'town'}
+          onSound={setSound}
+          onPhase={setPhase}
+          onDone={() => {
+            dispatch({ type: 'introDone' })
+            setShowControls(true)
+          }}
+        />
       ) : (
         <Hud
-          objective={objective(story)}
+          objective={escaping ? 'You are somewhere nobody was supposed to reach. Drive back into town.' : objective(story)}
           stop={night || open ? null : stop}
           notice={notice}
           soundOn={soundOn}
@@ -174,6 +240,13 @@ export function LostStage({ roadName }: LostStageProps) {
           onEnter={() => stop && enter(stop.place)}
           onRadio={() => enter('radio')}
         />
+      )}
+
+      {story.act !== 'intro' && !leaving && (
+        <div className="stage-overlay">
+          <Minimap target={target} night={night} />
+          {showControls && !open && <Controls onClose={() => setShowControls(false)} />}
+        </div>
       )}
 
       {open && (
@@ -198,6 +271,8 @@ export function LostStage({ roadName }: LostStageProps) {
           )}
         </Moment>
       )}
+
+      {haze > 0 && <div key={haze} className="stage-haze" aria-hidden="true" />}
 
       <Captions />
 

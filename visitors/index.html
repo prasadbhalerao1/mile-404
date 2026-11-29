@@ -3,13 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Visitor Register · Hollow Mile</title>
-    <meta name="description" content="Everyone who has ever stopped at Hollow Mile." />
+    <meta name="description" content="Everyone who has ever stopped at Hollow Mile signed the register." />
+    <style>
+      body { margin: 0; background: #0d0c0b; color: #f1e9d6; font-family: system-ui, sans-serif; }
+      .town-bar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center;
+        gap: 6px 18px; padding: 10px 16px; background: rgb(28 26 24 / 0.86); backdrop-filter: blur(6px); font-size: 0.95rem; }
+      .town-bar h1 { margin: 0; font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; }
+      .town-bar p { margin: 0; opacity: 0.85; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      HOLLOW MILE TOURISM BUREAU
+      ARCHIVE STATUS: ACTIVE
+      STATION STATUS: UNKNOWN
+    -->
+    <header class="town-bar">
+      <h1>Hollow Mile</h1>
+      <p>Everyone who has ever stopped at Hollow Mile signed the register.</p>
+    </header>
+    <main id="root"></main>
     <script type="module" src="/src/entries/visitors.tsx"></script>
   </body>
 </html>

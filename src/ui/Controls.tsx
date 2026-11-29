@@ -1,0 +1,44 @@
+import './controls.css'
+
+const BINDINGS: [keys: string[], action: string][] = [
+  [['W', '↑'], 'Drive'],
+  [['S', '↓'], 'Brake · reverse'],
+  [['A', 'D', '←', '→'], 'Steer'],
+  [['Enter', 'E'], 'Go inside when parked on a ring'],
+  [['R'], 'Car radio'],
+  [['M'], 'Sound on or off'],
+  [['Esc'], 'Back to the car'],
+  [['?'], 'Show these controls'],
+]
+
+interface ControlsProps {
+  readonly onClose: () => void
+}
+
+/** The controls card, pinned to the dashboard like a note the last driver left behind. */
+export function Controls({ onClose }: ControlsProps) {
+  return (
+    <aside className="controls" aria-labelledby="controls-title">
+      <p className="controls__kicker">Left on the dashboard</p>
+      <h2 id="controls-title" className="controls__title">
+        How to drive out of here
+      </h2>
+      <dl className="controls__list">
+        {BINDINGS.map(([keys, action]) => (
+          <div key={action} className="controls__row">
+            <dt>
+              {keys.map((key) => (
+                <kbd key={key}>{key}</kbd>
+              ))}
+            </dt>
+            <dd>{action}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="controls__note">Follow the red marker on the map. Don't stay after dark.</p>
+      <button type="button" className="controls__close" onClick={onClose}>
+        Got it
+      </button>
+    </aside>
+  )
+}

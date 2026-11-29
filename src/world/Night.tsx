@@ -4,13 +4,16 @@ import { CatmullRomCurve3, Color, DirectionalLight, Fog, TubeGeometry, Vector3, 
 import { OLD_RAMP, RED_LINE } from './town.ts'
 
 const DAY = { fog: new Color('#b8a47f'), sun: 2.6, env: 0.75, lamps: 0 }
-const NIGHT = { fog: new Color('#1b2230'), sun: 0.05, env: 0.12, lamps: 30 }
+// Moonlight: dark enough to be night, bright enough to read the shapes of the graves.
+const NIGHT = { fog: new Color('#1b2230'), sun: 0.32, env: 0.2, lamps: 30 }
 const LAMP_POSITIONS: [number, number, number][] = [
   [-5.1, 5.2, -36], [5.1, 5.2, -25], [-5.1, 5.2, -14], [5.1, 5.2, -3], [-5.1, 5.2, 8], [5.1, 5.2, 19], [-5.1, 5.2, 30],
 ]
 
 interface NightProps {
   readonly night: boolean
+  /** Seconds for a full day-to-night (or back) transition. */
+  readonly duration?: number
 }
 
 /** The directional light named here is dimmed as night falls. */
@@ -20,7 +23,7 @@ export const SUN_NAME = 'sun'
  * The clock moves past 17:17: over about forty seconds the light drains to night,
  * streetlights come on, and the red line appears behind the motel.
  */
-export function Night({ night }: NightProps) {
+export function Night({ night, duration = 40 }: NightProps) {
   const progress = useRef(0)
   const lamps = useRef<(PointLight | null)[]>([])
   const fogColor = useMemo(() => new Color(), [])
@@ -39,7 +42,7 @@ export function Night({ night }: NightProps) {
   // The frame loop adjusts lights and fog in place, as three.js expects, rather than re-rendering React.
   useFrame(({ scene }, delta) => {
     const target = night ? 1 : 0
-    progress.current += Math.sign(target - progress.current) * Math.min(Math.abs(target - progress.current), delta / 40)
+    progress.current += Math.sign(target - progress.current) * Math.min(Math.abs(target - progress.current), delta / duration)
     const t = progress.current
     fogColor.copy(DAY.fog).lerp(NIGHT.fog, t)
     if (scene.fog instanceof Fog) scene.fog.color.copy(fogColor)

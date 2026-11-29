@@ -3,9 +3,12 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo } from 'react'
 import { ACESFilmicToneMapping } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
+import { Billboards } from './Billboards.tsx'
 import { Car } from './Car.tsx'
 import { Cinematic } from './Cinematic.tsx'
+import { Graveyard } from './Graveyard.tsx'
 import { Ground } from './Ground.tsx'
+import { IntroCamera, type FilmShot } from './IntroCamera.tsx'
 import { Night, SUN_NAME } from './Night.tsx'
 import { DriveInput } from './input.ts'
 import { Props } from './Props.tsx'
@@ -20,7 +23,7 @@ const HDRI = '/assets/hdri/goegap_road'
 const SUN: [number, number, number] = [81, 20, 54]
 const HAZE = '#b8a47f'
 
-function Lighting({ night }: { night: boolean }) {
+function Lighting({ night, duration }: { night: boolean; duration: number }) {
   return (
     <>
       <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
@@ -40,7 +43,7 @@ function Lighting({ night }: { night: boolean }) {
         shadow-camera-far={300}
       />
       <fog attach="fog" args={[HAZE, 35, HALF_SIZE + 10]} />
-      <Night night={night} />
+      <Night night={night} duration={duration} />
     </>
   )
 }
@@ -53,10 +56,15 @@ export interface WorldCanvasProps {
   /** Act III: the sun sets and the old ramp opens. */
   readonly night: boolean
   readonly onExit: () => void
-  readonly target: { x: number; z: number } | null
+  /** The intro film's current shot, or null once the visitor is driving. */
+  readonly film: FilmShot | null
+  /** The film opens at night and rewinds into golden hour for the reveal. */
+  readonly filmNight: boolean
 }
 
-export default function WorldCanvas({ roadName, onStop, onWrap, input, night, onExit, target }: WorldCanvasProps) {
+export default function WorldCanvas({ roadName, onStop, onWrap, input, night, onExit, film, filmNight }: WorldCanvasProps) {
+  // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
+  const duration = film ? (filmNight ? 0.01 : 5) : 40
   useEffect(() => {
     input.attach()
     return () => input.detach()
@@ -86,12 +94,15 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
     >
       <Suspense fallback={null}>
         <color attach="background" args={[HAZE]} />
-        <Lighting night={night} />
+        <Lighting night={night || filmNight} duration={duration} />
         <Ground />
         <Town roadName={roadName} />
         <Props />
+        <Billboards />
+        <Graveyard roadName={roadName} />
         {!night && <StopMarkers />}
-        <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={night} onExit={onExit} target={target} />
+        <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={night} onExit={onExit} cinematic={film !== null} />
+        {film && <IntroCamera shot={film} />}
         <Cinematic />
       </Suspense>
     </Canvas>
