@@ -16,6 +16,7 @@ import { INITIAL_STORY, canEnter, objective, objectiveTarget, storyReducer, type
 import { Captions } from '../ui/Captions.tsx'
 import { Controls } from '../ui/Controls.tsx'
 import { Hud } from '../ui/Hud.tsx'
+import { Guide } from '../ui/Guide.tsx'
 import { Minimap } from '../ui/Minimap.tsx'
 import { TouchStick } from '../ui/TouchStick.tsx'
 import { DriveInput } from '../world/input.ts'
@@ -310,6 +311,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       {story.act !== 'intro' && !leaving && (
         <div className="stage-overlay">
           <Minimap target={target} night={night} />
+          {!open && <Guide target={target && { ...target, label: escaping ? 'Hollow Mile' : guide === 'ramp' ? 'The old road' : ((target as Stop).label ?? '') }} />}
           {!open && <TouchStick input={input} />}
           {showControls && !open && <Controls offlineReady={offline.ready} onClose={() => setShowControls(false)} />}
         </div>

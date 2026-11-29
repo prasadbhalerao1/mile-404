@@ -74,11 +74,11 @@ export const roomDoorZ = (index: number): number => 18.5 + index * 4.4
 const motelFront = FRONTAGE + 7.5
 
 export const STOPS: readonly Stop[] = [
-  { place: 'diner', label: "Bell's Diner", x: -10.8, z: -18, radius: 4.5, door: { x: -FRONTAGE - 6.5, z: -18 } },
-  { place: 'radio', label: 'WHM 40.4', x: -10.8, z: 37, radius: 4.5, door: { x: -FRONTAGE - 6.5, z: 37 } },
-  { place: 'register', label: 'Milepost Motel · front desk', x: 11.6, z: 11.5, radius: 4, door: { x: motelFront, z: 11.5 } },
-  { place: 'room404', label: 'Room 404', x: 11.6, z: roomDoorZ(3), radius: 3.6, door: { x: motelFront, z: roomDoorZ(3) } },
-  { place: 'drivein', label: 'Starlight Drive-In', x: -67.5, z: 28.8, radius: 3.2, door: { x: -65, z: 28.8 }, porch: false },
+  { place: 'diner', label: "Bell's Diner", x: -10.8, z: -18, radius: 6, door: { x: -FRONTAGE - 6.5, z: -18 } },
+  { place: 'radio', label: 'WHM 40.4', x: -10.8, z: 37, radius: 6, door: { x: -FRONTAGE - 6.5, z: 37 } },
+  { place: 'register', label: 'Milepost Motel · front desk', x: 11.6, z: 11.5, radius: 5, door: { x: motelFront, z: 11.5 } },
+  { place: 'room404', label: 'Room 404', x: 11.6, z: roomDoorZ(3), radius: 3.8, door: { x: motelFront, z: roomDoorZ(3) } },
+  { place: 'drivein', label: 'Starlight Drive-In', x: -67.5, z: 28.8, radius: 4.5, door: { x: -65, z: 28.8 }, porch: false },
 ]
 
 export const ROADS: readonly Rect[] = [

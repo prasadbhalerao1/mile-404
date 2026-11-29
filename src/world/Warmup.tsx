@@ -1,6 +1,6 @@
 import { useProgress } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { Material, Mesh, Object3D, Texture } from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 import { PARTS, useAllArrived, warmup } from './warmState.ts'
@@ -22,11 +22,16 @@ export function Arrived({ part }: { part: (typeof PARTS)[number] }) {
 /** Mount inside the Canvas. It waits for every part to arrive and every loader to go quiet. */
 export function Warmup() {
   const { gl, scene, camera } = useThree()
-  const { active } = useProgress()
   const ready = useAllArrived()
+  // Polled rather than subscribed: the loader's store updates while other components render.
+  const [quiet, setQuiet] = useState(false)
+  useEffect(() => {
+    const timer = window.setInterval(() => setQuiet(!useProgress.getState().active), 250)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
-    if (warmup.done || warmup.running || active || !ready) return
+    if (warmup.done || warmup.running || !quiet || !ready) return
     warmup.running = true
     const renderer = gl as unknown as WebGPURenderer
     void (async () => {
@@ -59,7 +64,7 @@ export function Warmup() {
         warmup.finish()
       }
     })()
-  }, [active, ready, gl, scene, camera])
+  }, [quiet, ready, gl, scene, camera])
 
   return null
 }
