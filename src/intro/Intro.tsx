@@ -1,8 +1,12 @@
+import { useProgress } from '@react-three/drei'
+import { Player, type PlayerRef } from '@remotion/player'
 import { useEffect, useRef, useState } from 'react'
 import { voice } from '../audio/voice.ts'
+import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
+import { DialLoader } from './DialLoader.tsx'
 import './intro.css'
 
-type Phase = 'gate' | 'newsreel' | 'silence' | 'june' | 'title' | 'done'
+type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'done'
 
 interface IntroProps {
   readonly roadName: string
@@ -24,6 +28,11 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
   const [phase, setPhase] = useState<Phase>('gate')
   const cancelled = useRef(false)
   const tuneIn = useRef<HTMLButtonElement>(null)
+  const player = useRef<PlayerRef>(null)
+  const filmEnded = useRef<(() => void) | null>(null)
+  const [withSound, setWithSound] = useState(true)
+  const { progress } = useProgress()
+  const loaded = progress >= 100
 
   useEffect(() => {
     // Reset on every mount: StrictMode mounts twice, and the first cleanup must not cancel the real run.
@@ -37,6 +46,14 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
 
   useEffect(() => onPhase(phase), [phase, onPhase])
 
+  useEffect(() => {
+    const current = player.current
+    if (phase !== 'film' || !current) return
+    const ended = (): void => filmEnded.current?.()
+    current.addEventListener('ended', ended)
+    return () => current.removeEventListener('ended', ended)
+  }, [phase])
+
   const finish = (): void => {
     cancelled.current = true
     voice.stop()
@@ -44,8 +61,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
     onDone()
   }
 
-  const start = async (withSound: boolean): Promise<void> => {
-    onSound(withSound)
+  const start = async (sound: boolean): Promise<void> => {
+    onSound(sound)
+    setWithSound(sound)
     const step = async (next: Phase, action: () => Promise<void>): Promise<boolean> => {
       if (cancelled.current) return false
       setPhase(next)
@@ -64,13 +82,13 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
       finish()
       return
     }
-    if (!(await step('newsreel', async () => {
-      await voice.play('R1')
-      await voice.play('R2')
-    }))) return
-    if (!(await step('silence', () => wait(2000)))) return
-    if (!(await step('june', () => voice.play('J1')))) return
+    // The homepage: the title sequence film, then the live town and its name.
+    if (!(await step('film', () => new Promise<void>((resolve) => {
+      filmEnded.current = resolve
+    })))) return
     if (!(await step('title', async () => {
+      voice.playEffect('jingle')
+      await wait(1800)
       await voice.play('N1')
       await voice.play('N2')
     }))) return
@@ -84,12 +102,40 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
       {phase === 'gate' && (
         <div className="intro__gate">
           <p className="intro__kicker">
-            {variant === 'lost' ? `404 · ${roadName} does not exist` : `Exit 404 · ${roadName} · Closed`}
+            {variant === 'lost' ? `404 · ${roadName} does not exist` : 'Mile 404 · Interstate 40 · Closed since 1961'}
           </p>
-          <button ref={tuneIn} type="button" className="intro__tune" onClick={() => void start(true)}>
-            <span aria-hidden="true">📻</span> Tune in
-          </button>
-          <p className="intro__small">Sound on. Or <button type="button" onClick={() => void start(false)}>watch silently</button> with captions.</p>
+          {loaded ? (
+            <>
+              <button ref={tuneIn} type="button" className="intro__tune" onClick={() => void start(true)}>
+                <span aria-hidden="true">📻</span> Tune in
+              </button>
+              <p className="intro__small">
+                Sound on. Or <button type="button" onClick={() => void start(false)}>watch silently</button> with captions.
+              </p>
+            </>
+          ) : (
+            <DialLoader />
+          )}
+        </div>
+      )}
+      {phase === 'film' && (
+        <div className="intro__film">
+          <Player
+            ref={player}
+            component={TitleSequence}
+            durationInFrames={DURATION}
+            fps={FPS}
+            compositionWidth={1920}
+            compositionHeight={1080}
+            autoPlay
+            initiallyMuted={!withSound}
+            controls={false}
+            clickToPlay={false}
+            acknowledgeRemotionLicense
+            // The film layers six sounds at its busiest moment (Remotion's default allows five).
+            numberOfSharedAudioTags={8}
+            style={{ width: '100%', height: '100%' }}
+          />
         </div>
       )}
       {phase === 'newsreel' &&

@@ -59,10 +59,10 @@ export function objectiveTarget(state: StoryState): Place | 'ramp' | null {
 }
 
 export function objective(state: StoryState): string {
-  if (state.act === 'night') return 'Find the old ramp behind the motel. Follow the red.'
+  if (state.act === 'night') return 'Find the old road behind the motel. Follow the red.'
   if (state.act === 'escaped') return 'You got out.'
   if (!state.visited.includes('diner')) return "Find out why the town is empty. Start at Bell's Diner."
-  if (!state.heardJune) return 'Tune the radio to 40.4. Press R in the car, or visit the WHM station.'
+  if (!state.heardJune) return 'Tune the radio to 40.4. Press T in the car, or visit the WHM station.'
   if (!state.signed) return 'Sign the visitor register at the Milepost Motel front desk.'
   return 'Your key is waiting. Find Room 404.'
 }

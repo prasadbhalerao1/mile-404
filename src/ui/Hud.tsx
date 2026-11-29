@@ -23,7 +23,7 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
 
       <div className="hud-controls">
         <button type="button" className="hud-button" onClick={onRadio}>
-          📻 Radio <kbd>R</kbd>
+          📻 Radio <kbd>T</kbd>
         </button>
         <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound}>
           {soundOn ? '🔊 Sound on' : '🔇 Sound off'}

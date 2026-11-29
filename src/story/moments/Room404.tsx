@@ -52,7 +52,7 @@ export function Room404({ roadName, note, arrivedAt, onTwist }: Room404Props) {
             </p>
           )}
           <p className="handwriting">I'll keep the station on. Someone has to. — J.B.</p>
-          <p className="handwriting">P.S. The old ramp is behind the motel. Follow the red.</p>
+          <p className="handwriting">P.S. The old road starts behind the motel. Follow the red.</p>
           <button type="button" className="action" onClick={onTwist}>
             Close the logbook
           </button>

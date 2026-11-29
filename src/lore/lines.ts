@@ -5,7 +5,7 @@ export const LINE_TEXT = {
   R1: "Interstate Forty, opening today, will carry the motorist from Barstow to Oklahoma City... without a single stop!",
   R2: "And the old roads? Why, they'll simply... fade away.",
   J1: "WHM, forty point four. Road report. ...All roads open.",
-  J2: "WHM, forty point four. If you're hearing this, you took the wrong exit. Don't panic. The town will tell you you're welcome. Be polite. Don't stay. The way out is the old ramp. It's marked in red. ...I'll keep the station on.",
+  J2: "WHM, forty point four. If you're hearing this, you took the wrong turn. Don't panic. The town will tell you you're welcome. Be polite. Don't stay. The way out is the old road behind the motel. It's marked in red. ...I'll keep the station on.",
   J3: "You're not supposed to be listening to this.",
   J4: "If you found this room... you already know what the town is. It doesn't keep people. It keeps places. That's why you're here.",
   J5: "The clock's moving. Go. Now.",

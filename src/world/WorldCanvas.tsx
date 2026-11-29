@@ -53,7 +53,7 @@ export interface WorldCanvasProps {
   readonly onStop: (stop: Stop | null) => void
   readonly onWrap: (count: number) => void
   readonly input: DriveInput
-  /** Act III: the sun sets and the old ramp opens. */
+  /** Act III: the sun sets and the old road opens. */
   readonly night: boolean
   readonly onExit: () => void
   /** The intro film's current shot, or null once the visitor is driving. */

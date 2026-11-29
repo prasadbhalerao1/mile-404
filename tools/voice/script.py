@@ -52,7 +52,7 @@ LINES: dict[str, Line] = {
 
     # June Bell: quiet, tired, dry, close to the mic. A real person at 3 a.m., never a narrator.
     "J1": Line("june", "[tired] WHM, forty point four. Road report. [pause] ...All roads open.", "radio", "Intro 0:20, after the silence"),
-    "J2": Line("june", "WHM, forty point four. [pause] If you're hearing this, you took the wrong exit. [pause] Don't panic. [long pause] The town will tell you you're welcome. Be polite. [pause] Don't stay. [pause] The way out is the old ramp. It's marked in red. [breathes] ...I'll keep the station on.", "radio", "Radio 40.4, her last transmission"),
+    "J2": Line("june", "WHM, forty point four. [pause] If you're hearing this, you took the wrong turn. [pause] Don't panic. [long pause] The town will tell you you're welcome. Be polite. [pause] Don't stay. [pause] The way out is the old road behind the motel. It's marked in red. [breathes] ...I'll keep the station on.", "radio", "Radio 40.4, her last transmission"),
     "J3": Line("june", "[quietly] You're not supposed to be listening to this.", "radio", "Secret: tune slowly 39.9 to 40.4"),
     "J4": Line("june", "[tired] If you found this room... you already know what the town is. [pause] It doesn't keep people. [pause] It keeps places. [long pause] That's why you're here.", "tape", "Room 404, the tape"),
     "J5": Line("june", "[whispers] The clock's moving. [pause] Go. Now.", "radio", "Act III, as the sun starts to set"),

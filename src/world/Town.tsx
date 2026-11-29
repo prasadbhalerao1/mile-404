@@ -232,7 +232,7 @@ export function Town({ roadName }: { roadName: string }) {
         size={[12, 4]}
       />
       <Sign
-        lines={[roadName, 'NEXT EXIT']}
+        lines={[roadName, 'NEXT TURN']}
         style={{ background: '#2f5d4a', ink: '#f1e9d6', font: '"Overpass Variable", sans-serif', border: '#f1e9d6' }}
         position={[-7.6, 4, -84]}
         rotation={Math.PI}

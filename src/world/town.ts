@@ -70,9 +70,9 @@ export function resolveCollisions(position: Circle, radius: number): boolean {
 /** The forbidden lot outside town where missing pages end up. Broken URLs arrive here. */
 export const FORBIDDEN = { x: 62, z: -64, radius: 28 } as const
 
-/** The old Exit 404 ramp behind the motel: the way out, revealed after Room 404. */
+/** The old road out at Mile 404, behind the motel: the way out, revealed after Room 404. */
 export const OLD_RAMP = { x: 44, z: 34, radius: 7 } as const
-/** The red line June drew from the motel's back lot to the old ramp. */
+/** The red line June drew from the motel's back lot to the old road. */
 export const RED_LINE: readonly [number, number][] = [
   [24, 10],
   [30, 18],

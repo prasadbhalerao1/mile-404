@@ -5,5 +5,5 @@ import { GameStage } from './GameStage.tsx'
 
 /** Real pages are the same haunted town; the homepage arrives by the town's own closed exit. */
 export function mountTown(startAt?: Place): void {
-  void signFontsReady().finally(() => mount(<GameStage roadName="EXIT 404" startAt={startAt} />))
+  void signFontsReady().finally(() => mount(<GameStage roadName="MILE 404" startAt={startAt} />))
 }

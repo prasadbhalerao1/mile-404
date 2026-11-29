@@ -17,7 +17,7 @@ interface CarProps {
   readonly input: DriveInput
   readonly onStop: (stop: Stop | null) => void
   readonly onWrap: (count: number) => void
-  /** Once true, driving onto the old ramp ends the story. */
+  /** Once true, driving onto the old road ends the story. */
   readonly rampOpen: boolean
   readonly onExit: () => void
   /** While the intro film runs, the film owns the camera. */

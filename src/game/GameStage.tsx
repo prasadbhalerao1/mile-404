@@ -36,7 +36,7 @@ function Loading() {
   if (!active && progress === 100) return null
   return (
     <div className="stage-loading" role="status">
-      <p className="stage-loading__title">Approaching Exit 404</p>
+      <p className="stage-loading__title">Approaching Mile 404</p>
       <p className="stage-loading__meter">{Math.round(progress)}%</p>
     </div>
   )
@@ -119,12 +119,14 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (open || story.act === 'intro' || leaving) return
+      // Never steal browser shortcuts such as Ctrl+R or Cmd+R.
+      if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
       if ((event.key === 'Enter' || event.key === 'e') && stop) {
         event.preventDefault()
         enter(stop.place)
       }
-      if (event.key === 'r' || event.key === 'R') {
+      if (event.key === 't' || event.key === 'T') {
         event.preventDefault()
         enter('radio')
       }
@@ -168,6 +170,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+      if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === 'm' || event.key === 'M') setSound(!voice.soundOn)
       if (event.key === '?') setShowControls((shown) => !shown)
     }
@@ -191,7 +194,8 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const escaping = inForbidden && story.act === 'arrival'
   const target = escaping ? TOWN_CENTRE : guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
   const night = story.act === 'night' || story.act === 'escaped' || escaping
-  const film: FilmShot | null = story.act !== 'intro' ? null : phase === 'title' ? 'crane' : 'close'
+  const film: FilmShot | null =
+    story.act !== 'intro' ? null : phase === 'title' || phase === 'film' ? 'crane' : 'close'
 
   if (!supported) {
     return <p className="stage-fallback">Your browser can't draw Hollow Mile in 3D, but the road home above still works.</p>

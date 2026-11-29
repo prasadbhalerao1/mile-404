@@ -5,7 +5,7 @@ const BINDINGS: [keys: string[], action: string][] = [
   [['S', '↓'], 'Brake · reverse'],
   [['A', 'D', '←', '→'], 'Steer'],
   [['Enter', 'E'], 'Go inside when parked on a ring'],
-  [['R'], 'Car radio'],
+  [['T'], 'Tune the car radio'],
   [['M'], 'Sound on or off'],
   [['Esc'], 'Back to the car'],
   [['?'], 'Show these controls'],

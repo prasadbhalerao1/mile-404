@@ -76,7 +76,7 @@ export function Night({ night, duration = 40 }: NightProps) {
           <mesh geometry={redLine}>
             <meshStandardMaterial color="#8a1410" emissive="#ff2a1a" emissiveIntensity={2.2} />
           </mesh>
-          {/* A column of red light over the old ramp, visible from anywhere in town. */}
+          {/* A column of red light over the old road, visible from anywhere in town. */}
           <mesh position={[OLD_RAMP.x, 30, OLD_RAMP.z]}>
             <cylinderGeometry args={[0.6, 2.4, 60, 24, 1, true]} />
             <meshBasicMaterial color="#ff3a24" transparent opacity={0.22} depthWrite={false} />
