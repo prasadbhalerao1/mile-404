@@ -45,3 +45,10 @@ dist-ssr
 # Remotion skill symlinks (absolute paths); real files live in .agents/skills.
 # Recreate locally with: npx remotion skills add
 /.claude/skills/remotion-*
+
+# Raw downloaded assets (optimised copies live in public/assets)
+/.asset-cache/
+
+# Playwright MCP screenshots and logs
+/.playwright-mcp/
+__pycache__/

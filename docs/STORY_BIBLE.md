@@ -1,75 +1,100 @@
-# MILE 404 — Story bible
+# EXIT 404 — Story bible and storyboard
 
-> **Do not try to scare the visitor. Make the visitor notice something is wrong.** Then let their imagination do the rest.
-
-## Premise
-A broken link becomes a physical road into **Hollow Mile**, a beautiful roadside town frozen around 1958. The tourism website believes everything is normal. There are no people. Hollow Mile isn't a town people visit: **it's the place broken destinations go.** The visitor is simply the newest signal.
+> **Do not try to scare the visitor. Make the visitor notice something is wrong.**
+> References: *The Boat* (SBS) for scroll-driven illustrated storytelling; Bruno Simon's portfolio for the drivable finale; Radio Garden for the tuning dial.
 
 ## Canon
-- **Hollow Mile**, est. 1958, **pop. 1,214**. Campaign: *"Stop at Hollow Mile. You're already here."* Tagline: *"Visit Hollow Mile. You'll never want to leave."*
-- **Places:** Bell's Diner (open 24 hours) · Milepost Motel (*"We have a room for everyone."*) · Bell's Service Station · Tourism Bureau · radio station **WHM-404, 40.4** · County Visitor Centre.
-- **June Bell**, 27 in 1961, night operator and radio technician. Observant, practical, dry. Exhausted by something she can't explain. Quiet, close-mic voice, no theatrical whispering.
-- **The Tourism Announcer:** unnamed, warm, perfect diction. Never acknowledges anything is wrong.
-- **The Motel Manager:** never seen, only documents.
-- **The entity:** never named, never shown. Inferred only through duplicated voices, impossible reflections, changed photos, signals, altered maps, absence.
+- **Real-world root:** in the 1960s Interstate 40 bypassed the old Route 66 towns. Exits closed, maps were reprinted, and towns that still existed became unreachable: a 404 in the physical world.
+- **Hollow Mile**, est. 1958, **Exit 404 off I-40**. The exit closed on **17 November 1961 at 17:17**. Every clock in town stopped at **17:17**. The town never accepted it: the tourism bureau still advertises, the diner keeps the coffee on.
+- **WHM 40.4** (Interstate 40, exit 4): the town radio station. Still broadcasting road reports for a road no one drives.
+- **June Bell**, 27, night operator at WHM. Every night for 65 years she has done what a 404 page does: given lost people directions home. Quiet, tired, dry. Never explains the town.
+- **The Announcer:** the tourism voice. Warm, perfect, smiling. Never admits anything is wrong.
+- **The rule of the town:** lost roads find forgotten places. Every broken link is a bypassed road, and it ends at Exit 404.
+- **Never shown, never explained:** what the town is, what happened to the people, whether June is alive.
 
-## What happened (never told outright)
-1961: a storm. WHM receives a transmission from a road that doesn't exist, carrying voices of people who disappeared: *"We're still on the road."* · *"We can see the town."* · *"Don't let them know you've arrived."* Every radio switches on at once. Clocks stop (3:17). The highway vanishes from maps. Cars that leave come back from the other direction. The tourism bureau never closes.
+## Structure (the same for everyone)
+- **Homepage = the lie.** A sunny, believable 1958 tourism site with real pages: `/diner`, `/motel`, `/map`, `/visitors`. The 1958 promotional reel is an artifact in its hero.
+- **Any broken link = the truth.** One continuous scroll-driven journey in six chapters, then a drivable exit.
+- **Always on screen, from the first byte:** *Page not found. The address you followed doesn't exist.* · *Did you mean …* · **Road home →** · sound toggle (off by default) · skip to the end.
 
-June realises WHM is receiving **other versions of Hollow Mile**. A missing address is a doorway; the destination itself loops. The town doesn't want to hurt visitors. It wants them to **stay**, because visitors give it **continuity**. *"You'll never want to leave"* isn't marketing. It's a warning.
+`[ROAD]` = the visitor's missing path as a road name: `/asdfgh` → **ASDFGH ROAD**, `/blog/my-cat` → **BLOG ROAD · MY CAT LANE**. The raw path appears once, plainly, in the help bar.
 
-## June's last transmission (canon text)
-> If you're hearing this, you found the wrong road. *[static]* Don't panic. *[pause]* That's what they want. *[static]* The town will tell you that you're welcome. It isn't true. The diner will tell you where to go. The motel will tell you who came before you. The map will tell you how to leave. But don't follow the road you came in on. *[long silence]* Find the red line. And whatever you do… *[breath]* don't answer the phone.
->
-> TRANSMISSION LOST
+---
 
-Motel ledger, final entry: **June Bell · Room 404** — *"I finally found the way out. It sounded like me calling from the other side."* Status: CHECKED OUT, with a handwritten **NO** underneath.
+## Chapter 1 · The wrong exit
+*Scroll = the car driving. Night, rain-dark asphalt, headlights.*
 
-## The welcome film (one cut, ~60 s)
-| Time | Picture | Sound / words |
+| # | Picture | Sound | Text / interaction |
+|---|---|---|---|
+| 1.1 | Black. A newsreel card fades in: **INTERSTATE 40 · GRAND OPENING · 17 NOV 1961**. Scratched film. | Crowd cheering, a brass band, ribbon *snip*. | Scroll prompt: a small blinking road arrow. |
+| 1.2 | Night interstate from the driver's seat. Dashed lines stream toward you as you scroll. Mile markers count down: 407, 406, 405. | The band fades into tyre hum. | — |
+| 1.3 | A green sign glides overhead: **[ROAD] · NEXT EXIT**. | A soft indicator *tick… tick…* | — |
+| 1.4 | **EXIT 404 · HOLLOW MILE**, with a plank bolted across it: **CLOSED**. The headlights swing toward it anyway. | The tick stops. Silence. | — |
+| 1.5 | The ramp. Weeds through the concrete. The radio needle on the dash drifts by itself to **40.4**. | June, very close: *"WHM, forty point four. Road report. All roads open."* | Caption shows every spoken line. |
+
+Reduced motion: 1.1–1.5 become five still frames that crossfade on scroll.
+
+## Chapter 2 · Hollow Mile, 17:17
+*The road opens into impossible golden daylight. Horror here is stillness.*
+
+| # | Picture | Sound | Text / interaction |
+|---|---|---|---|
+| 2.1 | Night snaps to warm afternoon light. **WELCOME TO HOLLOW MILE · POP. 1,214**. Screen-print poster style. | The jingle *"There's always room in Hollow Mile"* (4-note motif) from a loudspeaker on a pole. | — |
+| 2.2 | Main Street, wide. Bunting moving in the wind. Every window lit. Nobody. | Announcer: *"Welcome to Hollow Mile, America's little place to stop."* | — |
+| 2.3 | Bell's Diner. Coffee pouring with no hand on the pot. Six cups on the counter, six stools. | Announcer: *"Your table is ready."* | Hover or focus a cup: it is warm. |
+| 2.4 | Milepost Motel. VACANCY. Room 404's number flickers to 403 and back. | The jingle repeats slower, **its 4th note missing**. | — |
+| 2.5 | The town clock at **17:17**. The bunting **stops moving**. Everything freezes. | The music stops. Wind stops. A rising Shepard tone, very quiet. | — |
+| 2.6 | The menu board in the diner window: *Breakfast · Lunch · Dinner · TODAY'S SPECIAL: VISITOR*. | Silence. | — |
+
+## Chapter 3 · WHM 40.4
+*The scroll pauses on the radio. The visitor tunes it by hand.*
+
+| Dial | Heard | Caption |
 |---|---|---|
-| 0–5 | Black, projector start, dust, sprockets. *HOLLOW MILE TOURISM BUREAU PRESENTS* | Warm piano, brushed drums, harmony |
-| 5–12 | Sunny road, classic car, town sign, bicycles, diner, motel, station | *"Welcome to Hollow Mile, America's little place to stop."* |
-| 12–20 | Diner: coffee pours, pie, a family laughs. Cut: same room empty, coffee still steaming | *"Whether you're staying for the afternoon… or a little longer…"* |
-| 20–28 | Motel, VACANCY, a curtain moves. Room 404 reads 404 → 403 → 404 | *"Our comfortable rooms are always ready for guests."* |
-| 28–36 | Empty street, clock at 3:17. The same diner shot repeats exactly | *"And our friendly staff are always here to help."* Music repeats with one instrument missing |
-| 36–44 | Physical film decay (frame tear, flutter, dust). Not VHS | *"So if you're passing through Hollow Mile… please remember…"* Long silence |
-| 44–52 | Radio close-up, 40.4, the needle moves | Music gone. June: *"If you're hearing this… you're already here."* |
-| 52–60 | Black, one mechanical click. Road sign with **the visitor's real path** | *"We hope you'll stay a little longer."* |
+| 39.9 | Announcer | *"Sunny skies today. Sunny skies tomorrow."* |
+| 40.1 | Announcer | *"The diner is now serving breakfast."* (It's 17:17. It's always 17:17.) |
+| 40.3 | Static, then a road report reading **[ROAD]** | text only, typed out letter by letter |
+| **40.4** | **June's last transmission** | below |
+| 40.7 | June, in Hindi, then Japanese: other Hollow Miles | translated captions |
+| 41.0 | Nothing. The needle trembles. | *[silence]* |
 
-Hidden: one sub-second frame of Room 404 (for scrubbers). Skippable from frame 1; auto-skipped on return visits and with reduced motion. Captions always available.
+June on 40.4: *"WHM, forty point four. If you're hearing this, you took the wrong exit. Don't panic. The town will tell you you're welcome. Be polite. Don't stay. The way out is the old ramp. It's marked in red. … I'll keep the station on."*
+Secret: tune slowly 39.9 → 40.1 → 40.3 → 40.4 without skipping, and June adds: *"You're not supposed to be listening to this."*
+Controls: drag, arrow keys, or preset buttons. A *Continue* arrow appears once 40.4 has played (or after 20 seconds).
 
-## After the film
-**YOU ARE HERE.** · `ARRIVAL ROUTE: /the/visitors/path` · *This destination no longer exists. But Hollow Mile does.*
-Guided exploration (hotspots, no free roaming): **Diner · Motel · Radio · Map · Road.** A visible **Road home** is always present.
+## Chapter 4 · The register
+| # | Picture | Interaction |
+|---|---|---|
+| 4.1 | A leather visitor register on the motel desk. Fountain-pen entries: *"We were here." · "Don't take Route 6." · "There is no Route 6." · "She knows when you come back."* plus real notes left by earlier visitors (moderated). | Read. |
+| 4.2 | A fresh line. *"Leave a note for the next traveller who gets lost."* | Type a note (optional, 140 characters) or **Sign without a note**. Stored for future visitors and remembered locally. |
+| 4.3 | The key rack. Key **404** swings on its hook. | *"Your room is ready."* |
 
-## Destinations and clues
-- **Diner:** menu ends with *TODAY'S SPECIAL: VISITOR*. The jukebox plays the jingle, then *TRACK NOT FOUND*, then June. Coffee appears with no hand pouring it. A wall of names: *"We were here." · "Don't take Route 6." · "There is no Route 6." · "She knows when you come back." · "June said the map lies."* Return after leaving: one chair has moved. Six cups, six chairs, no people; the radio says *"Your table is ready."*
-- **Radio (WHM 40.4):** 39.9 weather (*"Sunny skies today."*) · 40.1 *"The diner is now serving breakfast."* · 40.3 breathing · **40.4 June** (*"You're not supposed to be listening to this."*) · 40.5 a distorted version of the visitor's own arrival · 40.7 a different Hollow Mile · 41.0 silence. Tuning slowly 39.9 → 40.1 → 40.3 → 40.4 unlocks a hidden message.
-- **Motel:** reception, bell, key rack, ledger (*M. Carter — 1961: "Stayed one night." / "Stayed again." / "Stopped remembering why."*), then June's entry. Key 404 needs a clue first.
-- **Room 404:** an ordinary room: bed, desk, radio, tape recorder, map, one chair facing the window and a second chair opposite. PLAY: *"If you found this room, you already know what the town is. It doesn't keep people. It keeps places. That's why you're here."*
-- **Mirror (optional):** the reflection lags ~400 ms, stops, slowly turns, then returns to normal.
-- **Payphone:** rings only after Room 404. Answer: silence, *"Hello?"*, then the visitor's own path read back (*"/blog/my-cat?"*), *"You shouldn't have taken that road."* It rings again; it can't be answered twice.
-- **Map:** every road is a circle except a tiny unlabelled **red line** behind the motel.
+## Chapter 5 · Room 404
+| # | Picture | Sound |
+|---|---|---|
+| 5.1 | Scroll pushes in through the door. An ordinary room: made bed, desk, reel-to-reel, a chair facing the window and **a second chair facing the first**. | Room tone only. |
+| 5.2 | Press PLAY on the tape. | June, on tape: *"If you found this room, you already know what the town is. It doesn't keep people. It keeps places. That's why you're here."* |
+| 5.3 | The 1961 WHM logbook. Pages turn with the scroll: weather, road reports, *"No cars again tonight."* | Paper. |
+| 5.4 | **The last page.** In June's handwriting: *17 November 1961 · 17:17 · A traveller came through tonight, on a road that doesn't exist yet: [ROAD]. Before they left they wrote me a note: "[the visitor's note]". I'll keep the station on. Someone has to. — J.B. P.S. The old ramp is behind the motel. Follow the red.* | **Total silence.** Only the tape motor turning. |
+| 5.5 | Without a note, the entry reads: *"…they didn't say a word. They signed, looked at the clock, and it said 17:17."* | — |
 
-## The red route (escape)
-Clues: diner *"The map lies."* · radio *"Find the red line."* · motel *"Room 404 has the old map."* · guestbook *"It's behind the motel."* → **RED ROUTE** → **ROAD HOME →** `/`. Optional: the plain Home link is always there.
+## Chapter 6 · The drive out
+*A small 3D Hollow Mile, low-poly and poster-coloured. The visitor drives a little car.*
+- Arrow keys or WASD, touch joystick on phones, or the **Take the red ramp** button at any time.
+- Every road in town loops back to Main Street. A faint red line behind the motel marks the old ramp.
+- Each loop changes one thing: a light goes out, a car appears in the diner lot, the population sign drops by one.
+- Drive onto the red ramp: the camera rises, the headlights flare white, and the jingle's missing 4th note finally plays. Fade into the sunny homepage.
 
-## Memory and easter eggs (localStorage only)
-- Visits: 1 *WELCOME TO HOLLOW MILE.* · 2 *YOU CAME BACK.* · 3 *WE KNEW YOU WOULD.* · 4+ the homepage sign: *WELCOME BACK.*
-- Homepage visitor count stays **1,214** until Room 404 is found, then **1,215**. After escaping, the town sign reads **POP. 1,213**.
-- The homepage photo: zooming in reveals a figure by the road holding a sign that reads **40.4**.
-- `/200`: radio: *"Two hundred?" [static] "No. Still four-oh-four."* · `/home/home`: *"You already went home. Why did you come back?"*
-- The path is reused everywhere: radio (*"Someone came in through the archive road."*), guestbook, motel ledger.
-- Internal referrer (optional): *"You were looking for the old menu."*
+## After
+- The homepage register count is one higher. A tiny radio widget plays June, faintly: *"WHM, forty point four, signing off. All roads open."* (The first line of chapter 1. The loop closes.)
+- Return visit to any broken link: chapter 1 shortens to the sign, and June adds *"You again. Good."*
+- Offline: *"THE POWER'S OUT. Don't worry. Hollow Mile still works."* The help bar and Road home still work.
 
-## Side quests (hackathon)
-Guestbook of the lost (visitor register) · knows the way back (route suggestion) · sound with a visible mute · works offline (*"THE POWER'S OUT. Don't worry. Hollow Mile still works."*) · secret for the curious · three languages (WHM picks up other Hollow Miles broadcasting in Hindi and Japanese).
+## Side quests (all six)
+Guestbook (chapter 4) · knows the way back (help bar, and June's road reports) · sound with a visible mute · works offline · secret (slow tuning, and the photo zoom on the homepage) · three languages (40.7).
 
-## Priorities
-- **P0:** real 404 architecture · tourism homepage · film · road arrival · diner · radio · motel and Room 404 · red-route escape · home recovery · mobile, keyboard and reduced motion.
-- **P1:** guestbook · map · June's final transmission · path personalisation · payphone · return visits · photo easter egg.
-- **P2:** mirror · offline · multilingual · hidden film frame · /404 and /200 jokes · extra frequencies · environmental micro-events.
+## Look
+1958 screen-printed travel posters: flat inks (bone, cream, faded sky, tourism red, sun yellow, asphalt), halftone, paper grain, slight ink misregistration. Horror corrupts the same palette: drained, overexposed, people missing. No VHS, no glitch, no black-and-red.
 
-## Not building
-Free roaming, physics, multiplayer, accounts, live AI, voice recognition, WebRTC, inventories, driving, crowds of characters, 4K textures, a long film.
+## Sound
+One 4-note motif carries everything: cheerful in the jingle, missing its 4th note in the horror, resolved at the exit. A Shepard tone for rising dread. Silence is the loudest cue. Sound is off until the visitor turns it on, and every line is captioned.

@@ -6,8 +6,22 @@
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>404 · You are here · Hollow Mile</title>
+    <title>404 · Exit closed · Hollow Mile</title>
     <meta name="description" content="This road doesn't go anywhere anymore. But Hollow Mile does." />
+    <!-- Critical styles: the help bar must look right before any script or stylesheet loads. -->
+    <style>
+      body { margin: 0; background: #2b2926; color: #f1e9d6; font-family: system-ui, sans-serif; }
+      .help-bar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap;
+        align-items: center; gap: 6px 18px; padding: 10px 16px; background: rgb(28 26 24 / 0.86);
+        backdrop-filter: blur(6px); color: #f1e9d6; font-size: 0.95rem; line-height: 1.4; }
+      .help-bar h1 { margin: 0; font-size: 1rem; font-weight: 700; }
+      .help-bar p { margin: 0; }
+      .help-bar a { color: #f1e9d6; }
+      .help-bar code { font-family: 'Courier New', monospace; word-break: break-all; }
+      .help-bar__home { margin-left: auto; padding: 6px 12px; border: 2px solid #f1e9d6; border-radius: 4px;
+        font-weight: 700; text-decoration: none; white-space: nowrap; }
+      .help-bar__home:focus-visible, .help-bar a:focus-visible { outline: 3px solid #d7a94a; outline-offset: 2px; }
+    </style>
   </head>
   <body>
     <!--
@@ -16,22 +30,15 @@
       STATION STATUS: UNKNOWN
     -->
     <!-- The plain layer: readable before any script loads, and without JavaScript at all. -->
-    <header class="lost-escape">
-      <a href="/" class="lost-escape__home">Road home</a>
+    <header class="help-bar" id="lost">
+      <h1>Page not found (404)</h1>
+      <p>
+        <code id="arrival-route">This address</code> doesn't exist.
+        <span id="help-suggestion">Try the <a href="/map">visitor map</a>.</span>
+      </p>
+      <a href="/" class="help-bar__home">Road home →</a>
     </header>
-    <main id="lost" class="lost-plain">
-      <p class="lost-plain__eyebrow">Error 404 · Page not found</p>
-      <h1 class="lost-plain__title">This road doesn't go anywhere anymore.</h1>
-      <p class="lost-plain__route">
-        Arrival route: <code id="arrival-route">unknown</code>
-      </p>
-      <p class="lost-plain__help">
-        The page you were looking for doesn't exist. Try the
-        <a href="/">Tourism Bureau</a>, the <a href="/map">visitor map</a>, or the
-        <a href="/visitors">visitor register</a>.
-      </p>
-    </main>
-    <div id="root"></div>
+    <main id="root"></main>
     <script type="module" src="/src/entries/lost.tsx"></script>
   </body>
 </html>

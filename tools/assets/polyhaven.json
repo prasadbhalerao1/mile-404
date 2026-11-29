@@ -1,0 +1,125 @@
+{
+  "license": "CC0 (Poly Haven, https://polyhaven.com/license)",
+  "hdris": [
+    {
+      "id": "goegap_road",
+      "use": "Golden-hour sky and lighting"
+    }
+  ],
+  "textures": [
+    {
+      "id": "asphalt_02",
+      "use": "Main Street"
+    },
+    {
+      "id": "concrete_floor_worn_001",
+      "use": "Sidewalks, parking lots"
+    },
+    {
+      "id": "aerial_grass_rock",
+      "use": "Dry ground around town"
+    },
+    {
+      "id": "white_stucco",
+      "use": "Diner and motel walls"
+    },
+    {
+      "id": "red_brick",
+      "use": "WHM radio station"
+    },
+    {
+      "id": "corrugated_iron",
+      "use": "Gas station canopy"
+    },
+    {
+      "id": "weathered_brown_planks",
+      "use": "Fences, porch"
+    },
+    {
+      "id": "floor_tiles_06",
+      "use": "Diner floor"
+    }
+  ],
+  "models": [
+    {
+      "id": "vintage_radio_transceiver",
+      "use": "June's radio at WHM"
+    },
+    {
+      "id": "mid_century_lounge_chair",
+      "use": "The two chairs in Room 404"
+    },
+    {
+      "id": "covered_car",
+      "use": "The car under a tarp in the motel lot"
+    },
+    {
+      "id": "old_bed_frame",
+      "use": "Room 404 bed"
+    },
+    {
+      "id": "metal_office_desk",
+      "use": "Room 404 and WHM desks"
+    },
+    {
+      "id": "desk_lamp_arm_01",
+      "use": "Desk lamps"
+    },
+    {
+      "id": "binder_notebook",
+      "use": "June's logbook"
+    },
+    {
+      "id": "CashRegister_01",
+      "use": "Diner register"
+    },
+    {
+      "id": "bar_chair_round_01",
+      "use": "Diner stools"
+    },
+    {
+      "id": "vintage_telephone_wall_clock",
+      "use": "Motel reception"
+    },
+    {
+      "id": "Television_01",
+      "use": "Motel room"
+    },
+    {
+      "id": "alarm_clock_01",
+      "use": "Clocks stopped at 17:17"
+    },
+    {
+      "id": "street_lamp_01",
+      "use": "Main Street lamps"
+    },
+    {
+      "id": "dead_tree_trunk",
+      "use": "Dead trees"
+    },
+    {
+      "id": "wild_rooibos_bush",
+      "use": "Desert bushes"
+    },
+    {
+      "id": "wooden_crate_01",
+      "use": "Clutter"
+    },
+    {
+      "id": "Barrel_01",
+      "use": "Gas station clutter"
+    },
+    {
+      "id": "postcard_set_01",
+      "use": "Tourism postcards"
+    },
+    {
+      "id": "painted_wooden_bench",
+      "use": "Bench with the 1961 newspaper"
+    },
+    {
+      "id": "Lantern_01",
+      "use": "Offline mode lantern"
+    }
+  ]
+}

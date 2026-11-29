@@ -31,7 +31,7 @@ async function check(path, expected) {
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${method.padEnd(4)} ${String(response.status).padEnd(3)} (want ${expected})  ${shown}`)
     if (method === 'GET' && expected === 404 && ok) {
       const body = await response.text()
-      if (!body.includes('Arrival route')) {
+      if (!body.includes('Page not found (404)')) {
         failed++
         console.log('FAIL  404 body is not the Hollow Mile page')
       }

@@ -1,6 +1,7 @@
 import { mount } from '../app/mount.tsx'
 import { LostApp } from '../lost/LostApp.tsx'
 import { readArrivalRoute } from '../routing/arrival.ts'
+import { signFontsReady } from '../styles/fonts.ts'
 
 const arrival = readArrivalRoute(window.location.pathname)
 
@@ -8,4 +9,5 @@ const arrival = readArrivalRoute(window.location.pathname)
 const routeSlot = document.getElementById('arrival-route')
 if (routeSlot) routeSlot.textContent = arrival.display
 
-mount(<LostApp arrival={arrival} />)
+// Signs in the town are painted with these faces, so wait for them before the world draws.
+void signFontsReady().finally(() => mount(<LostApp arrival={arrival} />))
