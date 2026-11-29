@@ -60,7 +60,7 @@ for (const entry of manifest.models.filter((m) => !only || only.includes(m.id)))
   console.log(`${entry.id.padEnd(14)} ${String(await kb(raw)).padStart(6)} KB raw → ${String(await kb(target)).padStart(5)} KB  (${info.name})`)
 
   credits.push(
-    `| ${info.name} | Sketchfab | ${info.user.displayName} (@${info.user.username}) | ${info.license?.label ?? 'see source'} | ${info.viewerUrl} | ${entry.use} |`,
+    `| ${info.name.replaceAll('|', '·')} | Sketchfab | ${info.user.displayName} (@${info.user.username}) | ${info.license?.label ?? 'see source'} | ${info.viewerUrl} | ${entry.use} |`,
   )
 }
 

@@ -147,7 +147,7 @@ class Soundscape {
     const town = this.town
     window.setTimeout(() => {
       if (town) this.bell(town.church)
-      voice.caption('[A distant church bell rings once.]', 3500)
+      voice.caption('[A bell rings once, somewhere in town. There is no church.]', 3500)
     }, 4200)
     window.setTimeout(() => {
       // ??=: a back-door visitor already has the night's beds running.

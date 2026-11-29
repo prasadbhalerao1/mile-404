@@ -28,7 +28,7 @@ const STATIONS: Station[] = [
   { x: 1.5, z: 9, kind: 'man', face: 'motel' },
   { x: MOTEL.x + 0.9, z: roomDoorZ(1), kind: 'woman', face: 'car' }, // on the motel walkway
   { x: MOTEL.x + 0.9, z: roomDoorZ(5), kind: 'man', face: 'car' },
-  { x: -FRONTAGE - 7, z: 57, kind: 'man', face: 'car' }, // on the church steps
+  { x: -FRONTAGE - 7, z: 57, kind: 'man', face: 'car' }, // on the steps of WHM
   { x: -36.5, z: -18.5, kind: 'child', face: 'car' }, // under the water tower
   { x: FRONTAGE + 4, z: -18, kind: 'man', face: 'car' }, // under the gas station canopy
   { x: -FRONTAGE - 0.8, z: 40, kind: 'woman', face: 'car' }, // outside WHM

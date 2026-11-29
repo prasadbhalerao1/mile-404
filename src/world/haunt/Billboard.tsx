@@ -45,7 +45,7 @@ export function Billboard({ road, visits, position, rotation }: BillboardProps) 
     const t = clock.elapsedTime - LIGHT_AT
     // Dark, then a stutter, then steady with the faint hum of old tubes.
     const on = t < 0 ? 0 : t < STUTTER && !still ? (Math.sin(t * 47) + Math.sin(t * 23) > 0.6 ? 1 : 0.08) : 0.92 + (still ? 0 : Math.sin(t * 90) * 0.04)
-    face.color.setScalar(0.04 + on * 1.25)
+    face.color.setScalar(0.04 + on * 0.9)
   })
 
   // The panel is the top part of the model: cover its face with ours.

@@ -90,14 +90,11 @@ voice recording (N2) filtered down a telephone band in the same script; June's l
 | Abandoned House | Sketchfab | Sengchor (@Sengchor) | CC Attribution | https://sketchfab.com/3d-models/abandoned-house-a0c01ce35a474545b805c0739806aace | 404: the residential row, gutted |
 | Abandoned Carousel | Sketchfab | sergeilihandristov (@sergeilihandristov) | CC Attribution | https://sketchfab.com/3d-models/abandoned-carousel-f472e10e4ed54bd5a0871da3ec753fcc | 404: the playground carousel that turns only unseen |
 | Abandoned children's slide | Sketchfab | sergeilihandristov (@sergeilihandristov) | CC Attribution | https://sketchfab.com/3d-models/abandoned-childrens-slide-11de2b21ec264c0a814ac024c45ab425 | 404: the playground slide |
-| Gas Pump | Sketchfab | xrooshka (@xrooshka) | CC Attribution | https://sketchfab.com/3d-models/gas-pump-4354327e7c52491f9dda58bb2fc0b375 | The gas station pumps |
 | DINER | Sketchfab | Elbolillo (@Elbolilloduro) | CC Attribution | https://sketchfab.com/3d-models/diner-15789955fbe642b19994da3cd9e725a8 | Bell's Diner |
 | Motel | Sketchfab | YD92 (@YD92) | CC Attribution | https://sketchfab.com/3d-models/motel-ca86a44635054d9aa43f91b49694c3cc | Milepost Motel office |
 | old Gas Station | Sketchfab | Wardster (@WardsterSAW) | CC Attribution | https://sketchfab.com/3d-models/old-gas-station-ad5f6816d35a4944a034b80443a62cfa | The gas station |
-| Brick Shop Building | Lowpoly | Sketchfab | Frid.blend (@Fridqeir) | CC Attribution | https://sketchfab.com/3d-models/brick-shop-building-lowpoly-548d4a0e62b54efcab4483fb6d0c3611 | Main Street brick storefronts |
-| Low-poly Old American brick building with shop. | Sketchfab | Orzechu (@Orzechu) | CC Attribution | https://sketchfab.com/3d-models/low-poly-old-american-brick-building-with-shop-3170993b67ee4e58b27d69d5877f71bd | Main Street brick storefronts |
+| Brick Shop Building · Lowpoly | Sketchfab | Frid.blend (@Fridqeir) | CC Attribution | https://sketchfab.com/3d-models/brick-shop-building-lowpoly-548d4a0e62b54efcab4483fb6d0c3611 | Main Street brick storefronts |
 | Old Building | Lowpoly | Sketchfab | Frid.blend (@Fridqeir) | CC Attribution | https://sketchfab.com/3d-models/old-building-lowpoly-1f304c6e56324c19955a18aa79b15b9f | WHM and the laundromat |
-| Abandoned | Building | Shop | Old | House | Sketchfab | YadroGames (@yadrogames) | CC Attribution | https://sketchfab.com/3d-models/abandoned-building-shop-old-house-0ed14367314946b298d9a58db66da040 | The barber and small wooden shops |
 | American Old Barn | Sketchfab | andrewriddle (@andrewriddle) | CC Attribution | https://sketchfab.com/3d-models/american-old-barn-1d0b768a8e2449de990b3f69f94c5db6 | The feed store |
 | Old Garage Building | Sketchfab | jimbogies (@jimbogies) | CC Attribution | https://sketchfab.com/3d-models/old-garage-building-8283335b6f50430a9fec4bd665bc695b | The service garage |
 | House: "May-Flower" (Design 371) | Sketchfab | AleixoAlonso (@AleixoAlonso) | CC Attribution | https://sketchfab.com/3d-models/house-may-flower-design-371-9784bb9cec634ccb911b889ef5cb1c57 | The residential row |
@@ -105,6 +102,14 @@ voice recording (N2) filtered down a telephone band in the same script; June's l
 | Old billboard | Sketchfab | ne.k1t (@ne.k1t) | CC Attribution | https://sketchfab.com/3d-models/old-billboard-1c9325fb02b348c3882e4f47898cf298 | 404: the billboard that lights up with the visitor's broken road |
 | Woman 50s style 002 | Sketchfab | Grauwolf (@Grauwolf) | CC Attribution | https://sketchfab.com/3d-models/woman-50s-style-002-6b6e94c0be114ff3acbd04e682384d2e | The townspeople (women), drawn as dark silhouettes |
 | Business Man - Low Polygon game character | Sketchfab | manoeldarochadeoliveira (@manoeldarochadeoliveira) | CC Attribution | https://sketchfab.com/3d-models/business-man-low-polygon-game-character-b6f6740f883b4749abac47af0045a9dd | The townspeople (men), drawn as dark silhouettes |
-| Rubble Pile - Photoscan (Optimized) | Sketchfab | Coozy (@GameDevNick) | CC Attribution | https://sketchfab.com/3d-models/rubble-pile-photoscan-optimized-5986d1487d9443b883d67b121c2c903c | 404: rubble against ruined buildings |
 | Roof Rubble Pile Debris Tiles Scan | Sketchfab | Pers Scans (@perz_scans) | CC Attribution | https://sketchfab.com/3d-models/roof-rubble-pile-debris-tiles-scan-c7544d9183c24ed3a716f8255536afa8 | 404: fallen roof tiles |
 | Tires trash heap - low poly from scan | Sketchfab | Blue Scans (@boat_dfk) | CC Attribution | https://sketchfab.com/3d-models/tires-trash-heap-low-poly-from-scan-2a00a391cf0e43a3bd4a45c3ad3238aa | 404: tyre dump behind the garage |
+| Broadcast tower (Game ready) | Sketchfab | PT34 (@PT34) | CC Attribution | https://sketchfab.com/3d-models/broadcast-tower-game-ready-e0bd9e8f693c496280e0afeb32fece26 | The WHM transmitter mast |
+| Worn Shed PBR Game-Ready | Sketchfab | donnichols (@donnichols) | CC Attribution | https://sketchfab.com/3d-models/worn-shed-pbr-game-ready-be6edd62e55a4f9a99da940fc164a5b9 | The drive-in projection booth and snack shack |
+
+## How the Sketchfab models were changed
+All are used under CC BY 4.0 with the attribution above. Changes, made with the scripts in `tools/blender/` and glTF-Transform:
+- **Every model:** recompressed (meshopt geometry, WebP textures at 512 px or less) and, where needed, simplified.
+- **Buildings:** ground planes, terrain, trees, parking lots and fences removed (`clean_model.py`); the motel's own roadside sign cut off above the roof (`cut_above.py`). Fitted and turned to the town plan in code; repeated storefronts are mirrored.
+- **Townspeople:** the two figures are used for their silhouettes only: animation and rig baked out, textures dropped, geometry merged and recoloured dark with a pale blank head.
+- **The billboard:** its original advert is painted over in code with a plain weathered finish; our own lit panel covers the face.

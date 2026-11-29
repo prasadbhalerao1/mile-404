@@ -397,15 +397,21 @@ export function buildTown(decay?: Decay): Kit {
     k.post(0, 0, 0.2)
   })
   motelSign(k, FRONTAGE + 1, 15.2)
+  // The mast, the booth and the shack are scanned models now (world/BuildingModels.tsx); the kit
+  // still lays their colliders.
+  k.muted = true
   radioMast(k, MAST.x, MAST.z)
+  k.muted = false
   transmitterYard(k, MAST.x, MAST.z)
   motelPylon(k, MOTEL_SIGN.x, MOTEL_SIGN.z)
   k.muted = true
   waterTower(k)
   k.muted = false
   driveIn(k)
+  k.muted = true
   projectionBooth(k, -50.5, 30)
   snackShack(k, -58, 11)
+  k.muted = false
   return k
 }
 

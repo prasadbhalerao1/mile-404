@@ -2,7 +2,7 @@ import { Clone, useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Box3, Vector3, type Object3D } from 'three'
 import { BUILDING_MODELS, WATER_TOWER_MODEL } from './architecture/models.ts'
-import { BUILDINGS, WATER_TOWER, type Building } from './town.ts'
+import { BUILDINGS, MAST, WATER_TOWER, type Building } from './town.ts'
 
 // The town's buildings as real models, each fitted into its footprint from town.ts and turned to
 // face its street. Colliders, signs and porch lights still come from the kit (architecture/).
@@ -58,16 +58,16 @@ function Fitted({ building, id, yaw = 0, mirror = false }: { building: Building;
   )
 }
 
-function WaterTower() {
-  const { scene } = useGLTF(url(WATER_TOWER_MODEL))
+/** A landmark scaled by its height, or by its longest side, and stood on the ground. */
+function Landmark({ id, x, z, height, size, rotation = 0 }: { id: string; x: number; z: number; height?: number; size?: number; rotation?: number }) {
+  const { scene } = useGLTF(url(id))
   const { scale, centre, floor } = useMemo(() => {
     const box = measure(scene)
-    const size = box.getSize(new Vector3())
-    // The kit's tower stood 19 m to the top of its tank; the 404's painted sign hangs there.
-    return { scale: 19 / size.y, centre: box.getCenter(new Vector3()), floor: box.min.y }
-  }, [scene])
+    const dims = box.getSize(new Vector3())
+    return { scale: height ? height / dims.y : (size ?? 1) / Math.max(dims.x, dims.z), centre: box.getCenter(new Vector3()), floor: box.min.y }
+  }, [scene, height, size])
   return (
-    <group position={[WATER_TOWER.x, 0, WATER_TOWER.z]} scale={scale}>
+    <group position={[x, 0, z]} rotation-y={rotation} scale={scale}>
       <Clone object={scene} position={[-centre.x, -floor, -centre.z]} castShadow receiveShadow />
     </group>
   )
@@ -81,7 +81,12 @@ export function BuildingModels({ ruined = false }: { ruined?: boolean }) {
         if (!model) return null
         return <Fitted key={building.id} building={building} id={(ruined && model.ruined) || model.id} yaw={model.yaw} mirror={model.mirror} />
       })}
-      <WaterTower />
+      {/* The kit's tower stood 19 m to the top of its tank; the 404's painted sign hangs there. */}
+      <Landmark id={WATER_TOWER_MODEL} x={WATER_TOWER.x} z={WATER_TOWER.z} height={19} />
+      {/* WHM's mast: 34 m, so the beacon and the turning antenna (welcome/Mast.tsx) sit on top. */}
+      <Landmark id="radio_tower" x={MAST.x} z={MAST.z} height={34} />
+      <Landmark id="shed" x={-50.5} z={30} size={4.6} rotation={Math.PI / 2} />
+      <Landmark id="shed" x={-58} z={11} size={5.4} rotation={Math.PI} />
     </group>
   )
 }

@@ -25,6 +25,9 @@ export const BUILDING_MODELS: Record<string, BuildingModel> = {
   drugstore: { id: 'b_brick_shop', mirror: true },
   laundromat: { id: 'b_brick_shop', ruined: 'b_two_storey' },
   'motel-office': { id: 'b_motel_office' },
+  // The rooms: the same motel turned side-on, so office and rooms read as one place. The rooms'
+  // glow, doors and curtains (world/welcome/Motel.tsx) sit on its face.
+  motel: { id: 'b_motel_office', yaw: Math.PI / 2 },
   feedstore: { id: 'b_barn' },
   garage: { id: 'b_garage' },
   house1: { id: 'b_house', ruined: 'abandoned_house' },

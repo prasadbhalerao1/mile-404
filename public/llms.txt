@@ -1,0 +1,49 @@
+# Mile 404: Hollow Mile
+
+> A haunted-town browser game that doubles as an interactive 404 page. The homepage is Hollow Mile, a small Route 66 town bypassed when Interstate 40 opened on 17 November 1961, playable in 3D in the browser. Every URL that does not exist on this site returns a real HTTP 404 and drops the visitor into a ruined, night-time version of the same town, where their broken URL becomes a road, a radio frequency and a billboard.
+
+Built for the haX.baby Hack404 hackathon (theme: Haunted, "The Last Transmission"). Free to play, no account, no tracking.
+
+## Play
+
+- [Hollow Mile (homepage)](https://mile-404.pages.dev/): the 3D town. An intro film, then three missions: stop the drive-in projector, shut down the WHM transmitter, turn off the motel sign. Then drive home to "the guest of honour".
+- [Bell's Diner](https://mile-404.pages.dev/diner/), [Milepost Motel](https://mile-404.pages.dev/motel/), [Visitor Map](https://mile-404.pages.dev/map/), [Visitor Register](https://mile-404.pages.dev/visitors/): the town's other real pages; each starts the car parked at that place.
+- Any other path, for example [/this-road-does-not-exist](https://mile-404.pages.dev/this-road-does-not-exist): the 404 experience (HTTP status 404).
+
+## How the 404 works
+
+- The server answers every unknown path with document status 404 (Cloudflare Pages, a dedicated 404.html entry and a middleware for /404 itself). There is no redirect and no SPA catch-all.
+- A plain-text message, the broken path (rendered only as text), a "did you mean" link to the closest real page, and a Road home link are in the HTML before any JavaScript runs.
+- The broken path is hashed to its own radio frequency between 38 and 42 MHz. Tuning the car radio to it recovers one of five fragments of June Bell's final WHM broadcast and reveals a link home. Fragments collect across visits (stored only in the visitor's browser).
+- A billboard ahead of the car lights up with the visitor's broken path. On later visits the town remembers earlier broken roads: they are chalked in a parking bay, a second Cadillac appears, the billboard copy changes.
+- Exploration only: no missions. Townspeople who never move while seen, five one-time scares (with a warning on the gate and a reduced-motion alternative), a ringing payphone, easter eggs for the curious.
+
+## Lore
+
+- Hollow Mile, Mile 404 on old Route 66, between Needles and Kingman. Population 1,214. It was closed when I-40 opened on 17 November 1961, at 17:17, and has kept welcoming visitors ever since.
+- June Bell runs WHM on 40.4. Her last transmission tells anyone listening how to get out.
+- The Announcer (the Hollow Mile voice) is sweet, cheerful and never admits anything is wrong.
+
+## Technology
+
+- Vite multi-page app, React 19, TypeScript, React Three Fiber with the three.js WebGPU renderer in WebGL2 mode, TSL node materials, Rapier physics.
+- Web Audio engine with buses, ducking and positional sound; all spoken lines captioned.
+- Cloudflare Pages and Pages Functions; D1 for the shared visitor register (guestbook).
+- Offline copy through a service worker (skipped on slow or data-saver connections).
+
+## Accessibility
+
+- Silent until the visitor turns sound on; visible mute and volume control.
+- Keyboard play throughout (arrows/WASD, Enter, R for the radio, M to mute); every story moment is a labelled dialog.
+- Captions for every line; reduced-motion mode removes shake, flashes and camera motion.
+- A text fallback when WebGL2 is unavailable; layouts down to 360 px.
+
+## Credits
+
+- 3D models from Poly Haven (CC0) and Sketchfab (CC BY, credited per model), listed in docs/ASSET_CREDITS.md in the repository.
+- Voices: June, the Announcer and the visitor, generated with ElevenLabs from an original script.
+
+## Optional
+
+- [llms-full.txt](https://mile-404.pages.dev/llms-full.txt): the full story and design notes.
+- [Sitemap](https://mile-404.pages.dev/sitemap.xml)

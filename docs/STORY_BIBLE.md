@@ -38,28 +38,24 @@ Shot in the engine; the last frame is the first frame of play. `[ROAD]` is the v
 | 0:40–0:45 | The figure is gone. The town's lights in the distance. The camera settles behind the car: play. | The Announcer, far off, to someone else: *"Welcome to Hollow Mile."* |
 
 ## The back door at night: what the visitor sees
-No gore, no chase, no jump. Each is something the town would rather you hadn't seen.
-1. **The lot.** Tarped cars, each plate matching a name in the register. One empty bay, `[ROAD]` chalked on the concrete.
-2. **The diner.** One place set at the counter, a reservation card reading `[ROAD]`. The specials board: *TODAY'S SPECIAL · [ROAD]*.
-3. **The key rack.** Every key on its hook but one. Each hook is a guest who never checked out.
-4. **The twin Cadillac.** Outside the diner, identical to yours, down to the dust.
-5. **The night shift.** Townspeople standing in the street facing the motel. A Highway Department truck painting over a road sign. A suitcase carried into Room 404, and left there.
-6. **The townspeople.** At the edge of the headlights; on the motel walkway; in the dark diner booths. Never seen to move. Closer each time you look back. One more each loop.
-7. **The loop.** Each time the road brings you back into town, one thing has changed: the population sign is up by one, then the welcome sign reads `[ROAD]`, then every motel door reads 404.
-8. **The radio.** WHM hisses when a townsperson is near, but not always. Late in the night someone else is on 40.4: a calm, slow loop, and June's voice under it, trying to get through.
-9. **The register.** Real notes from real visitors: the guests who checked in. Signing is how you get the key. It is also how the town takes you.
+Exploration only: no missions, no objective list. The visitor arrives in the forbidden lot and is free to drive.
+1. **The billboard.** Dark when they arrive; a few seconds later its lamps stutter on: *YOU MISSED THE TURN · [PATH]*. The screenshot.
+2. **The lot.** Tarped cars, one empty bay with `[ROAD]` chalked on the concrete, and the graveyard of earlier broken roads, each on its own sign: *CLOSED*.
+3. **The car radio (R).** *The Last Transmission.* `[PATH]` hashes to its own frequency between 38 and 42. Static, a drifting carrier, an oscilloscope; hold the dial on it and one of five fragments of June's final broadcast comes through, then the old road home (a real link to the closest real page). One fragment per broken road; all five across visits play her whole last transmission.
+4. **The ruined town.** The same buildings as the homepage, gutted: graffitied shells, a collapsed house row, rubble, tyres, Hudson Hornets abandoned on the sidewalks, luggage dropped up Main Street. Bell's Diner has a special tonight: `[ROAD]`. The water tower has fresh paint: *WELCOME [ROAD]*.
+5. **Things that move only unseen.** Townspeople (never seen to move; one more each minute), a wheelchair that is always facing the car, a motel rocking chair, a playground carousel.
+6. **Five scares, once each.** Never in the first 40 seconds, never two within 25 seconds: a figure in the headlights on the motel stretch; the crossroads blackout (breathing, then one flash of the headlights and a ring of townspeople); a face at the diner glass; something landing on the roof under the water tower; every radio in the drive-in lot at once. Plus a knock on the window for anyone who sits still. The gate warns first; reduced motion gets captions instead of the flash and no shake.
+7. **The payphone.** It starts ringing after a while. A woman, too faint to hear; then the Announcer, warm, on the same line.
+8. **The town remembers.** Second visit: earlier broken roads are chalked in the bay. Third: a Cadillac like yours is parked in it, nobody inside. Fourth: the billboard says *WELCOME BACK*.
+9. **For the curious.** The tab title changes while the visitor looks away. The developer console holds a 1961 telegram. Certain words in the broken path (help, june, exit, home, 1961, room, admin, leave) get an answer from the town a minute in.
 
 ## June's thread (404)
-- **WHM 40.4:** *"You weren't supposed to be here. Nobody comes in that way. … Don't let them see you. The way out is the old road behind the motel. It's marked in red."*
-- **Room 404, her logbook:** *"They know someone came in the back way. Don't let them give you the key."* (But the door only opens with it.)
-- **The payphone (after dark):** the window shows `[ROAD]`. A woman, too faint to hear. Then the Announcer, warm, on the same line.
-
-## The ending
-The old road before 17:18, the red line, the townspeople along both verges, every one facing the car. Through. The motif resolves. Then a 1961 photograph, *Milepost Motel · Grand Opening*: the guests lined up in front of the motel, smiling. In the window of Room 404, behind them, a figure who wasn't supposed to be there.
+- **The Last Transmission** (car radio, one fragment per broken road): *"WHM, forty point four. Road report… All roads open."* · *"You're not supposed to be listening to this."* · *"It doesn't keep people. It keeps places. That's why you're here."* · *"The clock's moving. Go. Now."* · *"The way out is the old road behind the motel. It's marked in red. …I'll keep the station on."*
+- **The payphone (after dark):** a woman, too faint to hear. Then the Announcer, warm, on the same line.
 
 ## Rules
 - Nothing moves while it is on screen. All change happens off camera.
-- Nothing is announced: no stinger, no zoom. The visitor finds it.
+- Nothing is announced: the visitor finds it. The only exceptions are the five scares, each once, after a warning.
 - Escalation is driven by story steps and loops, never by random timers.
 - `[ROAD]` is untrusted input: React text only, sanitised by `src/lore/road.ts`.
 - Every spoken line is captioned. New lines are queued in `docs/VOICE_SCRIPT.md` and recorded only on an explicit go.

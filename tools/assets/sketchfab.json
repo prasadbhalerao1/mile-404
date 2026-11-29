@@ -31,12 +31,6 @@
       "use": "404: the playground slide"
     },
     {
-      "id": "gas_pump",
-      "uid": "4354327e7c52491f9dda58bb2fc0b375",
-      "textureSize": 1024,
-      "use": "The gas station pumps"
-    },
-    {
       "id": "b_diner",
       "uid": "15789955fbe642b19994da3cd9e725a8",
       "textureSize": 1024,
@@ -119,6 +113,18 @@
       "uid": "2a00a391cf0e43a3bd4a45c3ad3238aa",
       "textureSize": 1024,
       "use": "404: tyre dump behind the garage"
+    },
+    {
+      "id": "radio_tower",
+      "uid": "e0bd9e8f693c496280e0afeb32fece26",
+      "textureSize": 1024,
+      "use": "The WHM transmitter mast"
+    },
+    {
+      "id": "shed",
+      "uid": "be6edd62e55a4f9a99da940fc164a5b9",
+      "textureSize": 1024,
+      "use": "The drive-in projection booth and snack shack"
     }
   ],
   "licenseRule": "Only CC0 or CC BY. No NonCommercial (prize money makes NC unsafe)."

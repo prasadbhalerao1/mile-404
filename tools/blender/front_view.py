@@ -24,6 +24,7 @@ for path in paths:
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     scene.collection.objects.link(cam)
     scene.camera = cam
+    cam.data.clip_start, cam.data.clip_end = size * 0.01, size * 10
     # Front, a little above: the camera sits on -y (glTF +z) looking at the model.
     cam.location = centre + Vector((size * 0.35, -size * 1.6, size * 0.6))
     cam.rotation_euler = (centre - cam.location).to_track_quat("-Z", "Y").to_euler()

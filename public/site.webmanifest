@@ -1,0 +1,21 @@
+{
+  "name": "Mile 404: Hollow Mile",
+  "short_name": "Hollow Mile",
+  "description": "A haunted-town browser game and an interactive 404.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#12090c",
+  "theme_color": "#12090c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

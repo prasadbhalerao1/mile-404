@@ -1,32 +1,48 @@
-# MILE 404
+# MILE 404 · Hollow Mile
 
-*Visit Hollow Mile. You'll never want to leave.*
+*A missing URL is a road that doesn't go anywhere any more. This one goes to Hollow Mile.*
 
-**Play it:** https://mile-404.pages.dev · then try any address that doesn't exist, like https://mile-404.pages.dev/blog/my-cat
+**Play:** https://mile-404.pages.dev · **The 404:** https://mile-404.pages.dev/this-road-does-not-exist (or any address that doesn't exist)
 
-An entry for the [haX.baby 404 Hackathon](https://hax.baby/hack404) (theme: Haunted).
+An entry for the [haX.baby Hack404](https://hax.baby/hack404) hackathon, theme **Haunted** (*FILE 04-A · The Last Transmission*).
 
-![Main Street at golden hour](docs/screenshots/02-main-street.png)
+![The 404: a billboard lights up with the visitor's broken URL](public/og.jpg)
 
-## The story
+## The idea
 
-In 1961 Interstate 40 opened and bypassed the little Route 66 towns. Maps were reprinted, signs came down, and towns that still existed became unreachable. That is a 404 in the physical world.
+On 17 November 1961 Interstate 40 opened and bypassed the small towns on Route 66. Maps were reprinted, signs came down, and places that still existed became unreachable: a 404 in the physical world.
 
-Hollow Mile is one of them. Its tourism bureau never got the memo. Every clock stopped at 17:17, the diner keeps the coffee on, and the radio station WHM 40.4 still reads road reports for a road nobody drives.
+Hollow Mile, Mile 404, is one of them. Its tourism bureau never got the memo. The clocks stopped at 17:17, the diner keeps the coffee on, and WHM 40.4 still reads road reports for a road nobody drives.
 
-The homepage is that town, and you can drive through it: a dusty 1953 Cadillac, an empty main street, a diner with voices behind the glass and no one inside. The five real pages (`/diner`, `/motel`, `/map`, `/visitors`) park you outside their building.
+- **The homepage is the town, and it is a game.** A 1961 newsreel film hands over to a drivable 3D town at golden hour. *The Welcome Never Ends*: the town keeps its 1961 welcome running on three things, and you shut each one down: the drive-in projector (night falls), the WHM transmitter (tune to 40.4 first), the motel's VACANCY sign (sign the register for the key). Then you drive home, and the welcome starts again, for its guest of honour.
+- **Every address that doesn't exist is a broken road into the same town after it died.** The server answers 404; a second film (*The Telegram*) ends on *YOU WEREN'T SUPPOSED TO BE HERE STOP*; and you arrive in a ruined night-time Hollow Mile with nothing to do but look around.
 
-**Every other address is a road into the part of town nobody was supposed to reach.** The broken path becomes the name of the road you came in on: `/blog/my-cat` is **BLOG ROAD · MY CAT LANE**. The town remembers it. The radio reads it out. The drive-in's speaker mentions a car coming in on it. And after dark, a payphone rings and shows it in a window that payphones didn't have in 1961.
+## The 404: The Last Transmission
 
-You find out why the town is empty, sign the motel register, open Room 404, and then the clock moves. Night falls. The cicadas stop all at once. You follow a red line to the old road out before the lights come on.
+The brief: *"A missing URL is the last frequency of a station that went silent. Build its receiver. Let a visitor recover a fragment of the final broadcast and find a working route home."* That is literally what the 404 does.
 
-## What makes it different
+1. **Your URL is a frequency.** The broken path is hashed to its own frequency between 38 and 42. Press **R** for the car radio: static, a drifting carrier, an oscilloscope, a signal meter. Hold the dial on your road and a fragment of June Bell's final WHM broadcast comes through, voiced and captioned.
+2. **The fragment shows the way home.** Once it has played, the radio offers *Take the old road home*, a real link to the closest real page (from the same "did you mean" logic as the help bar).
+3. **Five fragments, one per broken road.** Every new broken URL carries a different fragment. Find all five across visits and the radio plays her whole last transmission.
+4. **The town reads your URL back to you.** A billboard ahead of the car flickers on: *YOU MISSED THE TURN · /your/path*. Your road gets a green highway sign that *DOES NOT EXIST* among the graves of other broken roads, a chalked parking bay, the diner's special, fresh paint on the water tower.
+5. **It remembers you.** Second visit: your earlier broken roads are chalked in the bay. Third: a Cadillac like yours is parked in it, nobody inside. Fourth: the billboard says *WELCOME BACK*.
+6. **Haunted, not just dark.** Townspeople who never move while seen (one more comes out every minute), a wheelchair that is always facing you, a rocking chair and a carousel that move only when you look away, a payphone that starts ringing, five one-time scares that wait 40 seconds before the first (with a warning on the gate and a reduced-motion alternative).
+7. **Secrets for the curious.** The tab title changes while you look away. The developer console holds a telegram. Some words in a broken path (`help`, `june`, `exit`, `home`, `1961`, `room`, `admin`, `leave`) get an answer from the town a minute in.
 
-- **The 404 is the game, not a page about one.** Every unknown URL returns a genuine HTTP 404 from the server, and the experience loads on top of a plain message and a real Home link that are there before any JavaScript runs.
-- **A drivable 3D town.** The town is built in code from a procedural architecture kit (about a dozen draw calls) and rendered with WebGPU (WebGL2 fallback). It has real physics: walls stop you, cones fly, a 110 kg barrel scrubs your speed.
-- **A directed soundscape.** Every sound is placed in the town and its timing comes from story events, not from free-running timers. The score is an original four-note motif written in code. During the day it is left unresolved, at night it turns minor, and it resolves only when you escape.
-- **The town is shared.** Notes left in the motel register are stored on the server and read by every traveller who gets lost after you.
-- **It still works offline.** Once the town has loaded, a service worker keeps it on your device. Unknown roads still answer 404 with no network at all.
+You never have to do any of it: the plain message, your path, a "did you mean" link and **Road home** are in the HTML before any JavaScript runs, and stay on screen throughout.
+
+## How it meets the brief
+
+| Criterion | Where |
+|---|---|
+| **Weirdness & originality** (30) | A playable 3D town in which every broken URL is a road, a radio frequency and a billboard. Five transmission fragments across visits; the town remembers previous broken roads; each URL gets its own frequency, signs and chalk. Two original films. |
+| **Helpfulness while lost** (20) | Real HTTP 404 for every unknown path (any depth, `/404`, `/200`, encoded, Unicode). A help bar in the static HTML: what went wrong in plain words, the path, a "did you mean" link chosen by edit distance from the five real pages, a visible **Road home**. The radio's fragment ends with a working route home. |
+| **Craft & code quality** (20) | TypeScript strict, small modules, story logic as pure state machines with unit tests (78 tests), oxlint with the React compiler rules, `npm run verify:404` bench test, zero console errors, CSP with no inline script, credited assets, a no-JS and no-WebGL fallback, 360 px to 1440p layouts. |
+| **Delight & interaction** (15) | Drive anywhere; tune a radio by hand; a billboard with your URL in lights; voiced characters (June, the Announcer, the visitor); a composed score whose fourth note never arrives; things to find on every visit. |
+| **Accessibility & performance** (15) | Silent until you opt in, visible mute and volume; captions for every line and story sound; full keyboard play; reduced-motion mode (no shake, no flash, no camera moves); readable contrast; adaptive render quality; lazy-loaded 3D and physics; the offline copy is skipped on slow or data-saver connections. |
+| **Gates** | Missing routes render the experience with status 404 (verified with GET and HEAD); built inside the window; every third-party asset credited in [docs/ASSET_CREDITS.md](docs/ASSET_CREDITS.md). |
+
+Side quests: the **guestbook of the lost** (the motel register, shared through D1), **it knows the way back** (did-you-mean plus the radio's route home), **sound with a mute**, **works offline** (unknown roads still answer 404 with no network), **a secret for the curious** (see above), **lost in three languages** (WHM 40.7 carries June in Hindi and Japanese).
 
 ## The genuine 404
 
@@ -73,7 +89,7 @@ tools/          asset pipelines: audio built with ffmpeg, model optimisation
 
 ### Rendering and physics
 
-- **Buildings:** made from a small kit of boxes and cylinders with world-scale UVs. They are merged by material, so the whole town is about a dozen draw calls.
+- **Buildings:** real models (Sketchfab CC BY, Poly Haven CC0), cleaned in Blender (`tools/blender/`: ground planes, clutter and baked-in signs removed) and compressed with glTF-Transform (meshopt, WebP textures at 512 px). `src/world/BuildingModels.tsx` fits each one into its footprint from the town plan and turns it to its street; the 404 swaps in gutted versions. The architecture kit still lays colliders, signs and porch lights.
 - **Post-processing:** runs on the WebGPU node pipeline: screen-space ambient occlusion, bloom for the neon, film grain and a vignette.
 - **Adaptive quality** (`src/world/quality.ts`): there are three tiers, and the starting tier is guessed from screen size, processor and memory, not the user agent.
   - **High:** full pixel ratio, 2048 shadow maps, AO, 4× MSAA.
@@ -174,11 +190,13 @@ npm run verify:404 -- https://mile-404.pages.dev
 All third-party assets, their licences and how they were changed are listed in [docs/ASSET_CREDITS.md](docs/ASSET_CREDITS.md):
 
 - Poly Haven CC0 textures, models and the sky.
+- Sketchfab models under CC BY (buildings, the townspeople, wrecks, the billboard, the playground), each credited by author.
 - The 1953 Cadillac by ROH3D (CC BY).
+- Voices for June, the Announcer and the visitor generated with ElevenLabs from the original script in `tools/voice/script.py`.
 - CC0 field recordings from Freesound.
 - Rapier (Apache-2.0).
 - Remotion.
 
-The architecture, the score, the phone and impact sounds, and all writing are original to this project.
+The score, the sound design, the films and all writing are original to this project.
 
 Story bible: [docs/STORY_BIBLE.md](docs/STORY_BIBLE.md) · project guide for contributors: [AGENTS.md](AGENTS.md).

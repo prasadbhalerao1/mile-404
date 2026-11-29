@@ -1,10 +1,10 @@
 import { Clone, useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { Frustum, Matrix4, Sphere, Vector3, type Group } from 'three'
+import { Box3, Frustum, Matrix4, Sphere, Vector3, type Group } from 'three'
 import { Instanced } from '../Props.tsx'
 import { carTelemetry } from '../telemetry.ts'
-import { BUILDINGS, FRONTAGE, PAYPHONE, WATER_TOWER, roomDoorZ } from '../town.ts'
+import { BUILDINGS, FRONTAGE, HOUSES, PAYPHONE, WATER_TOWER, roomDoorZ } from '../town.ts'
 
 // What the earlier guests left behind, in scanned models (Poly Haven, CC0): tyres and rims against
 // the walls, a trail of suitcases up Main Street, barriers at the crossroads, and two things that
@@ -51,6 +51,30 @@ const BARRIERS = [
   { id: 'concrete_road_barrier', position: [7.4, 0, -7] as Vec3, rotation: -Math.PI / 4 },
 ]
 
+/** A scan of any scale, stood on the ground with its longest side `size` metres. */
+function Scan({ id, size, position, rotation = 0 }: { id: string; size: number; position: Vec3; rotation?: number }) {
+  const { scene } = useGLTF(model(id))
+  const fit = useMemo(() => {
+    const box = new Box3().setFromObject(scene)
+    const dims = box.getSize(new Vector3())
+    const centre = box.getCenter(new Vector3())
+    return { scale: size / Math.max(dims.x, dims.z), offset: [-centre.x, -box.min.y, -centre.z] as Vec3 }
+  }, [scene, size])
+  return (
+    <group position={position} rotation-y={rotation} scale={fit.scale}>
+      <Clone object={scene} position={fit.offset} castShadow receiveShadow />
+    </group>
+  )
+}
+
+// Hudson Hornets left where they stopped: on the sidewalks, one nose-first into the bank.
+const WRECKS: { position: Vec3; rotation: number }[] = [
+  { position: [FRONTAGE - 1.6, 0, -52], rotation: 0.25 },
+  { position: [-FRONTAGE + 1.4, 0, -31], rotation: Math.PI / 2 + 0.4 },
+  { position: [FRONTAGE - 1.2, 0, 6], rotation: Math.PI + 0.2 },
+  { position: [-FRONTAGE + 1.8, 0, 46], rotation: -0.5 },
+]
+
 const SCRATCH = { frustum: new Frustum(), m: new Matrix4(), sphere: new Sphere(new Vector3(), 1.2) }
 
 /** Only moves while the camera cannot see it. */
@@ -84,6 +108,17 @@ export function Wreckage() {
       <Instanced id="concrete_road_barrier" items={BARRIERS} />
       <Instanced id="old_gas_mask" items={[{ id: 'old_gas_mask', position: [PAYPHONE.x + 0.5, 0, PAYPHONE.z + 0.7], rotation: 2.2 }]} shadows={false} />
       <Instanced id="rubber_duck_toy" items={[{ id: 'rubber_duck_toy', position: [WATER_TOWER.x + 1.6, 0, WATER_TOWER.z + 2.2], rotation: 0.6, scale: 1.4 }]} shadows={false} />
+      {WRECKS.map((wreck, i) => (
+        <Scan key={i} id="hornet_wreck" size={5.3} position={wreck.position} rotation={wreck.rotation} />
+      ))}
+      <Scan id="tyre_heap" size={7} position={[40, 0, -52]} rotation={0.4} />
+      {/* A playground at the end of the residential row. The carousel turns when nobody watches. */}
+      <Scan id="slide" size={3.4} position={[HOUSES.x + 24, 0, HOUSES.z - 4]} rotation={-0.6} />
+      <Unseen id="carousel" position={[HOUSES.x + 29, 0, HOUSES.z - 1]}>
+        {(node, t) => {
+          node.rotation.y = t * 0.7
+        }}
+      </Unseen>
       {/* The motel's rocking chair, on the walkway outside room 15. */}
       <Unseen id="Rockingchair_01" position={chair}>
         {(node, t) => {

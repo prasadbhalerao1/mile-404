@@ -1,0 +1,5 @@
+# Mile 404: Hollow Mile. Every page is welcome to crawl; missing pages answer 404 on purpose.
+User-agent: *
+Allow: /
+
+Sitemap: https://mile-404.pages.dev/sitemap.xml
