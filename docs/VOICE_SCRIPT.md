@@ -50,3 +50,7 @@ Delivery tags in [brackets] steer ElevenLabs v3 and are not spoken.
 | Id | Voice | Line | Where |
 |---|---|---|---|
 | J8 | June, through a bad phone line, barely audible | "Don't pick up if it rings again." | The payphone after dark (text and caption only until recorded) |
+| J9 | June, on 40.4, low and urgent, to a 404 visitor | "You weren't supposed to be here. Nobody comes in that way. … Don't let them see you. The way out is the old road behind the motel. It's marked in red." | WHM 40.4, back-door visitors only |
+| J10 | June, on tape, quiet | "They know someone came in the back way. Don't let them give you the key." | Room 404 logbook, 404 visitors |
+| A1 | The Announcer, warm, far off, to someone else | "Welcome to Hollow Mile." (new take, distant, not addressed to the listener) | End of *The Telegram* (until recorded, N1 is used) |
+| A2 | The Announcer, slow loop on 40.4 at night | "Your room is ready. Your room is ready. Your room is ready." | The hijacked radio, late night |
