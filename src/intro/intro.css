@@ -278,3 +278,8 @@
 .intro--blink {
   background: #050505;
 }
+
+.intro__warn {
+  opacity: 0.6;
+  font-size: 0.8rem;
+}

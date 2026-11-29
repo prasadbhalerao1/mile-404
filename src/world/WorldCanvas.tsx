@@ -26,6 +26,8 @@ import { Town } from './Town.tsx'
 import { Arrived, Warmup } from './Warmup.tsx'
 import { Residents, type Haunt } from './haunt/Residents.tsx'
 import { BackDoor } from './haunt/BackDoor.tsx'
+import { Scares } from './haunt/Scares.tsx'
+import { Wreckage } from './haunt/Wreckage.tsx'
 import { FilmCamera } from './film/FilmCamera.tsx'
 import { FilmSet } from './film/FilmSet.tsx'
 import { Welcome } from './welcome/Welcome.tsx'
@@ -136,6 +138,13 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
           {front && <Welcome />}
           <Ambient />
           {haunt === 'back' && <BackDoor roadName={roadName} />}
+          {haunt === 'back' && <Scares />}
+          {haunt === 'back' && (
+            // The 404's own scans load on their own, so nothing waits on them.
+            <Suspense fallback={null}>
+              <Wreckage />
+            </Suspense>
+          )}
           {haunt === 'back' && <FilmSet road={roadName} />}
           <Arrived part="town" />
         </Suspense>

@@ -3,6 +3,7 @@ import { useOfflineReady } from '../app/offline.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { Intro, type IntroPhase } from '../intro/Intro.tsx'
+import { startEasterEggs } from '../story/back/easterEggs.ts'
 import { useBackDoor } from '../story/back/useBackDoor.tsx'
 import { Photograph } from '../story/front/Photograph.tsx'
 import { useFrontDoor } from '../story/front/useFrontDoor.tsx'
@@ -13,6 +14,7 @@ import { Controls } from '../ui/Controls.tsx'
 import { Guide } from '../ui/Guide.tsx'
 import { Hud } from '../ui/Hud.tsx'
 import { Minimap } from '../ui/Minimap.tsx'
+import { ScareFlash } from '../ui/ScareFlash.tsx'
 import { TouchStick } from '../ui/TouchStick.tsx'
 import type { FilmShot } from '../world/IntroCamera.tsx'
 import type { Haunt } from '../world/haunt/Residents.tsx'
@@ -180,6 +182,9 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
     }
   }, [lost, playing])
 
+  // The 404's easter eggs: the path is only matched against fixed words, never shown.
+  useEffect(() => (lost && playing ? startEasterEggs(window.location.pathname) : undefined), [lost, playing])
+
   // The town's sound comes up under the title card, as the film hands the screen to the world.
   useEffect(() => {
     if (phase === 'title' || phase === 'drive' || playing) soundscape.enterTown(TOWN_SOUNDS, lost)
@@ -240,7 +245,8 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
             setPlaying(true)
             if (lost) {
               // Far off, on a loudspeaker, to someone who isn't the visitor.
-              void voice.play('N1')
+              // Then the visitor, to nobody.
+              void voice.play('N1').then(() => window.setTimeout(() => void voice.play('P6'), 1400))
               return
             }
             front.introDone()
@@ -274,6 +280,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
       )}
 
       {ceremony === 'photo' && <Photograph />}
+      {lost && <ScareFlash />}
       {haze > 0 && <div key={haze} className="stage-haze" aria-hidden="true" />}
       <Captions />
     </section>

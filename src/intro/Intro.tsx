@@ -6,6 +6,7 @@ import { audio } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { TELEGRAM_TIMES as T, firstTelegram, secondTelegram } from '../lore/telegram.ts'
+import { SCARE_WARNING } from '../lore/scares.ts'
 import { END, film } from '../world/film/drive.ts'
 import { teleport } from '../world/teleport.ts'
 import { Telegram } from './Telegram.tsx'
@@ -213,6 +214,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
               <p className="intro__small">
                 Sound on. Or <button type="button" onClick={() => void start(false)}>watch silently</button> with captions.
               </p>
+              {variant === 'lost' && <p className="intro__small intro__warn">{SCARE_WARNING}</p>}
             </>
           ) : (
             <p className="intro__tuning" role="status">Tuning in…</p>

@@ -21,6 +21,17 @@ export const LINE_TEXT = {
   N6: "We have a room for everyone.",
   N7: "And the sun is setting on another beautiful day in Hollow Mile!",
   N8: "Two hundred? Oh, no, dear. Still four-oh-four.",
+  A3: "Oh, don't miss tonight's special presentation at the Starlight Drive-In!",
+  A4: "The black Cadillac is approaching Main Street.",
+  A5: "Ladies and gentlemen... our guest of honour.",
+  J8: "You stopped the picture. Good. Now listen to me. The voice is still broadcasting. Find WHM.",
+  J9: "The radio isn't the only thing keeping them here. Don't let it reserve a room for you.",
+  P1: "Hello? ...Is anybody here?",
+  P2: "There's nobody in that booth.",
+  P3: "It's... turning toward me.",
+  P4: "That's... that's how I'm sitting.",
+  P5: "That's me. In 1961.",
+  P6: "This road isn't on any map.",
 } as const
 
 export type LineId = keyof typeof LINE_TEXT

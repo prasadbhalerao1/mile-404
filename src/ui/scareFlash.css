@@ -1,0 +1,22 @@
+.scare-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(20 18 16 / 0.2), rgb(0 0 0 / 0.92) 70%);
+}
+
+.scare-flash__face {
+  height: min(92vh, 140vw);
+  opacity: 0.92;
+  transform: scale(1.04);
+  animation: scare-face 0.26s steps(3) both;
+}
+
+@keyframes scare-face {
+  from {
+    transform: scale(1.18) translateY(2%);
+  }
+}

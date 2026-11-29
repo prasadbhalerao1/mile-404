@@ -24,6 +24,14 @@ All from [Poly Haven](https://polyhaven.com), released CC0 (https://polyhaven.co
 | vintage_radio_transceiver | Model | https://polyhaven.com/a/vintage_radio_transceiver | June's radio at WHM |
 | mid_century_lounge_chair | Model | https://polyhaven.com/a/mid_century_lounge_chair | The two chairs in Room 404 |
 | covered_car | Model | https://polyhaven.com/a/covered_car | The car under a tarp in the motel lot |
+| Rockingchair_01 | Model | https://polyhaven.com/a/Rockingchair_01 | The rocking chair on the 404 motel walkway |
+| wheelchair_01 | Model | https://polyhaven.com/a/wheelchair_01 | The wheelchair that faces the car (404) |
+| vintage_suitcase | Model | https://polyhaven.com/a/vintage_suitcase | Abandoned luggage on Main Street (404) |
+| old_tyre | Model | https://polyhaven.com/a/old_tyre | Debris against the ruined buildings (404) |
+| rusted_wheel_rim_01 | Model | https://polyhaven.com/a/rusted_wheel_rim_01 | Debris against the ruined buildings (404) |
+| concrete_road_barrier | Model | https://polyhaven.com/a/concrete_road_barrier | Barriers at the 404 crossroads |
+| old_gas_mask | Model | https://polyhaven.com/a/old_gas_mask | By the payphone (404) |
+| rubber_duck_toy | Model | https://polyhaven.com/a/rubber_duck_toy | Under the water tower (404) |
 | old_bed_frame | Model | https://polyhaven.com/a/old_bed_frame | Room 404 bed |
 | metal_office_desk | Model | https://polyhaven.com/a/metal_office_desk | Room 404 and WHM desks |
 | desk_lamp_arm_01 | Model | https://polyhaven.com/a/desk_lamp_arm_01 | Desk lamps |
@@ -43,7 +51,7 @@ All from [Poly Haven](https://polyhaven.com), released CC0 (https://polyhaven.co
 | Lantern_01 | Model | https://polyhaven.com/a/Lantern_01 | Offline mode lantern |
 
 ## Phase 2: the town
-- **Architecture:** every building, sign pylon, the water tower, the drive-in and the trailer court is generated in code (`src/world/architecture/`) from boxes and cylinders, textured with the Poly Haven CC0 surfaces listed above. No downloaded building models.
+- **Architecture:** every building, sign pylon, the water tower, the drive-in, the motel and the transmitter yard are generated in code (`src/world/architecture/`) from boxes and cylinders, textured with the Poly Haven CC0 surfaces listed above. No downloaded building models.
 - **Physics:** [Rapier](https://rapier.rs) (`@dimforge/rapier3d-compat`), Apache-2.0, by Dimforge.
 - **Impact sounds:** synthesised with ffmpeg in `tools/audio/make_sfx.sh`; no samples.
 

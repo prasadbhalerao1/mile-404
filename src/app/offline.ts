@@ -7,6 +7,9 @@ const READY = '/__offline-ready__'
 
 export function registerOffline(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  // The offline copy is ~30 MB: never on a metered or slow connection, where it would fight the town for bandwidth.
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  if (connection?.saveData || /(^|-)(2g|3g)$/.test(connection?.effectiveType ?? '')) return
   // After the page has loaded, so the town's own downloads come first.
   const register = (): void => {
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {

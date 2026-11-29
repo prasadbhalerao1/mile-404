@@ -46,11 +46,17 @@ Delivery tags in [brackets] steer ElevenLabs v3 and are not spoken.
 - **The payphone** reads the visitor's own broken URL back to them, live, in the browser's built-in speech voice through a telephone filter: the town imitating you.
 - Every line is also shown as a caption.
 
-## To record (once the plan is final)
+## The Welcome Never Ends, and the visitor (recorded)
 | Id | Voice | Line | Where |
 |---|---|---|---|
-| J8 | June, through a bad phone line, barely audible | "Don't pick up if it rings again." | The payphone after dark (text and caption only until recorded) |
-| J9 | June, on 40.4, low and urgent, to a 404 visitor | "You weren't supposed to be here. Nobody comes in that way. … Don't let them see you. The way out is the old road behind the motel. It's marked in red." | WHM 40.4, back-door visitors only |
-| J10 | June, on tape, quiet | "They know someone came in the back way. Don't let them give you the key." | Room 404 logbook, 404 visitors |
-| A1 | The Announcer, warm, far off, to someone else | "Welcome to Hollow Mile." (new take, distant, not addressed to the listener) | End of *The Telegram* (until recorded, N1 is used) |
-| A2 | The Announcer, slow loop on 40.4 at night | "Your room is ready. Your room is ready. Your room is ready." | The hijacked radio, late night |
+| A3 | Hollow Mile voice | "Oh, don't miss tonight's special presentation at the Starlight Drive-In!" | Mission 1, the projector starts |
+| A4 | Hollow Mile voice | "The black Cadillac is approaching Main Street." | Mission 2, the loudspeakers |
+| A5 | Hollow Mile voice | "Ladies and gentlemen... our guest of honour." | The ending |
+| J8 | June, on the radio | "You stopped the picture. Good. Now listen to me. The voice is still broadcasting. Find WHM." | After the projector stops |
+| J9 | June, on the radio | "The radio isn't the only thing keeping them here. Don't let it reserve a room for you." | After the transmitter dies |
+| P1 | The visitor (Chris) | "Hello? ...Is anybody here?" | Arrival |
+| P2 | The visitor | "There's nobody in that booth." | The figure on the black screen |
+| P3 | The visitor | "It's... turning toward me." | The antenna tracks the car |
+| P4 | The visitor | "That's... that's how I'm sitting." | The motel window |
+| P5 | The visitor | "That's me. In 1961." | The photograph |
+| P6 | The visitor | "This road isn't on any map." | Every 404, after the telegram |

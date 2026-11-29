@@ -43,6 +43,13 @@ CAST = {
         "MILE404 Newsreel (Andrew)",
         0.5,
     ),
+    # The visitor: an ordinary driver, out of their depth. Only ever reacts; never explains.
+    "visitor": Voice(
+        "premade",
+        "iP95p4xoKVk53GoZ742B",
+        "Chris - Charming, Down-to-Earth",
+        0.5,
+    ),
 }
 
 LINES: dict[str, Line] = {
@@ -69,6 +76,18 @@ LINES: dict[str, Line] = {
     "N5": Line("hostess", "[sweetly] Your table is ready.", "clean", "Diner loudspeaker: six cups, no people"),
     "N6": Line("hostess", "We have a room for everyone.", "clean", "Motel lobby speaker"),
     "N7": Line("hostess", "[cheerfully] And the sun is setting on another beautiful day in Hollow Mile!", "clean", "Act III, as night falls"),
+    # "The Welcome Never Ends" (the homepage story, src/lore/welcome.ts).
+    "A3": Line("hostess", "[cheerfully] Oh, don't miss tonight's special presentation at the Starlight Drive-In!", "clean", "Mission 1, the projector starts"),
+    "A4": Line("hostess", "[sweetly] The black Cadillac is approaching Main Street.", "clean", "Mission 2, the loudspeakers"),
+    "A5": Line("hostess", "[warmly] Ladies and gentlemen... [pause] our guest of honour.", "clean", "The ending"),
+    "J8": Line("june", "[urgently, quietly] You stopped the picture. Good. [pause] Now listen to me. [pause] The voice is still broadcasting. Find WHM.", "radio", "After the projector stops"),
+    "J9": Line("june", "[quietly] The radio isn't the only thing keeping them here. [pause] Don't let it reserve a room for you.", "radio", "After the transmitter dies"),
+    "P1": Line("visitor", "[nervous] Hello? [pause] ...Is anybody here?", "clean", "Arrival, the empty town"),
+    "P2": Line("visitor", "[whispers] There's nobody in that booth.", "clean", "The figure on the black screen"),
+    "P3": Line("visitor", "[uneasy] It's... turning toward me.", "clean", "The antenna starts to track the car"),
+    "P4": Line("visitor", "[whispers] That's... that's how I'm sitting.", "clean", "The motel window, after the sign dies"),
+    "P5": Line("visitor", "[shaken] That's me. [pause] In 1961.", "clean", "The photograph"),
+    "P6": Line("visitor", "[uneasy] This road isn't on any map.", "clean", "Every 404, after the telegram"),
     "N8": Line("hostess", "[playfully] Two hundred? [pause] Oh, no, dear. Still four-oh-four.", "radio", "Only when the visitor typed /200"),
 }
 

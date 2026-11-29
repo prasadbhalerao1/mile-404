@@ -70,6 +70,7 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
     if (!live.current) return
     setCeremony('photo')
     void audio.play('/audio/world/jingle-almost.mp3', 'music', 0.8)
+    window.setTimeout(() => void voice.say(WELCOME_LINES.me), 2200)
     await wait(6500)
     if (!live.current) return
     setCeremony('none')
@@ -87,6 +88,7 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
       case 'arrival': {
         const roll = (): void => dispatch({ type: 'projectorRolls' })
         later(ARRIVAL_SECONDS * 1000, roll)
+        later(7000, () => void voice.say(WELCOME_LINES.hello))
         every(500, () => {
           if (!near(CAR_START.x, CAR_START.z, ARRIVAL_METRES)) roll()
         })
@@ -147,10 +149,11 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
       // A split second on the black screen: someone standing behind the car.
       const now = performance.now()
       show.figureOnScreen = { from: now + 1000, to: now + 1700 }
+      window.setTimeout(() => void voice.say(WELCOME_LINES.booth), 2300)
       window.setTimeout(() => {
         voice.playEffect('static', 0.45)
         void voice.say(WELCOME_LINES.picture)
-      }, 4200)
+      }, 4800)
     })
     // afterLever only schedules; it holds no state of its own.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,7 +167,9 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
     afterLever(() => {
       // Three seconds in which the whole town makes no sound at all.
       soundscape.silence(3000)
-      window.setTimeout(() => void voice.say(WELCOME_LINES.rooms), 3600)
+      window.setTimeout(() => {
+        void voice.say(WELCOME_LINES.rooms).then(() => window.setTimeout(() => void voice.say(WELCOME_LINES.turning), 900))
+      }, 3600)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -175,6 +180,7 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
     afterLever(() => {
       const now = performance.now()
       show.windowFigure = { from: now + 1800, to: now + 5200 }
+      window.setTimeout(() => void voice.say(WELCOME_LINES.sitting), 2600)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

@@ -32,7 +32,13 @@ export function Instanced({ id, items, shadows = true }: { id: string; items: re
     const out: Mesh[] = []
     scene.updateMatrixWorld(true)
     scene.traverse((o: Object3D) => {
-      if (o instanceof Mesh) out.push(o)
+      if (!(o instanceof Mesh)) return
+      // Instances can't carry shape keys; some scans ship unused ones, so drop them.
+      if (Object.keys(o.geometry.morphAttributes).length) {
+        o.geometry = o.geometry.clone()
+        o.geometry.morphAttributes = {}
+      }
+      out.push(o)
     })
     return out
   }, [scene])

@@ -120,6 +120,38 @@
     {
       "id": "Lantern_01",
       "use": "Offline mode lantern"
+    },
+    {
+      "id": "Rockingchair_01",
+      "use": "404: a porch rocking chair that rocks only while unseen"
+    },
+    {
+      "id": "wheelchair_01",
+      "use": "404: an empty wheelchair in the road"
+    },
+    {
+      "id": "vintage_suitcase",
+      "use": "404: the luggage of earlier guests, left in the street"
+    },
+    {
+      "id": "old_tyre",
+      "use": "404: debris"
+    },
+    {
+      "id": "rusted_wheel_rim_01",
+      "use": "404: debris"
+    },
+    {
+      "id": "concrete_road_barrier",
+      "use": "404: the barricaded crossroads"
+    },
+    {
+      "id": "old_gas_mask",
+      "use": "404: on the diner counter"
+    },
+    {
+      "id": "rubber_duck_toy",
+      "use": "404 easter egg: a toy by the water tower"
     }
   ]
 }
