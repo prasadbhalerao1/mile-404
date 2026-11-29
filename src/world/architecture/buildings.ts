@@ -1,5 +1,6 @@
-import { BUILDINGS, DRIVE_IN, FRONTAGE, MOTEL_ROOMS, TRAILER_COURT, WATER_TOWER, roomDoorZ, type Building, type Wall } from '../town.ts'
+import { BUILDINGS, DRIVE_IN, FRONTAGE, MAST, MOTEL_ROOMS, MOTEL_SIGN, WATER_TOWER, roomDoorZ, type Building, type Wall } from '../town.ts'
 import { CAMERA_OFFSET } from '../camera.ts'
+import { house, motelPylon, projectionBooth, snackShack, transmitterYard } from './attractions.ts'
 import { Kit, type Decay } from './kit.ts'
 
 /** Free-standing signs face the camera, which looks in from the south-east and never turns. */
@@ -303,53 +304,7 @@ function gasStation(k: Kit, w: number, d: number): void {
   })
 }
 
-/** The church: white clapboard, a steep gable, and a steeple clock stopped at 17:17. */
-function church(k: Kit, w: number, d: number): void {
-  const h = 5.2
-  k.box('planks', 0, h / 2, -d / 2, w * 0.7, h, d, '#d6d0c2')
-  k.solid(0, -d / 2, w * 0.7, d)
-  const half = (w * 0.7) / 2
-  const pitch = 0.62
-  const slope = half / Math.cos(pitch) + 0.4
-  for (const side of [-1, 1]) k.box('roof', side * half * 0.5, h + Math.tan(pitch) * half * 0.5, -d / 2, slope, 0.18, d + 0.6, '#3f3a36', 0, -side * pitch)
-  for (const z of [-0.02, -d + 0.02]) k.box('planks', 0, h + 1, z, half * 1.2, 1.9, 0.04, '#ece6da')
-  // Tall windows down both sides, lit at night with no service on.
-  for (let z = -2; z > -d + 1; z -= 2.6) for (const side of [-1, 1]) k.box('lit', side * (half + 0.03), 2.6, z, 0.05, 2.4, 0.8)
-  // Steeple: tower, belfry and spire.
-  k.box('planks', 0, h / 2 + 1.4, 1.2, 2.8, h + 2.8, 2.4, '#ece6da')
-  k.solid(0, 1.2, 2.8, 2.4)
-  k.box('roof', 0, h + 3.4, 1.2, 3, 0.2, 2.6, '#3f3a36')
-  for (const [x, z] of [[-1.1, 0.2], [1.1, 0.2], [-1.1, 2.2], [1.1, 2.2]] as const) k.box('trim', x, h + 4.3, z, 0.18, 1.6, 0.18, '#ece6da')
-  k.box('roof', 0, h + 5.2, 1.2, 2.9, 0.2, 2.6, '#3f3a36')
-  k.cylinder('roof', 0, h + 7.6, 1.2, 1.7, 4.6, '#3f3a36', 4, 0.02)
-  k.sign({ lines: ['17:17'], background: '#f6f1e4', ink: INK, font: SLAB, border: INK, x: 0, y: h + 2.1, z: 2.42, size: [1.4, 1.4] })
-  k.box('planks', 0, 1.3, 2.42, 1.6, 2.6, 0.06, '#5a3d2b')
-  k.box('concrete', 0, 0.1, 3.2, 3, 0.2, 1.4, '#bdb6a6')
-  k.sign({ lines: ['FIRST CHURCH', 'ALL WELCOME · ALWAYS'], background: '#2b2926', ink: '#f1e9d6', font: SANS, x: 3.6, y: 1.3, z: 4.6, size: [2.2, 1] })
-}
 
-/** The graveyard behind the church: older than the town, and still taking new names. */
-function graveyard(k: Kit, x0: number, z0: number): void {
-  const random = seeded(1717)
-  for (let row = 0; row < 5; row++) {
-    for (let col = 0; col < 6; col++) {
-      if (random() < 0.15) continue
-      const x = x0 + col * 2.4 + (random() - 0.5) * 0.5
-      const z = z0 + row * 2.6 + (random() - 0.5) * 0.4
-      const lean = (random() - 0.5) * 0.2
-      k.at(x, z, Math.PI / 2 + (random() - 0.5) * 0.15, () => {
-        k.box('concrete', 0, 0.5, 0, 0.7, 1, 0.16, '#9d988c', lean)
-        if (random() > 0.6) k.box('concrete', 0, 1.1, 0, 0.16, 0.6, 0.16, '#9d988c')
-      })
-    }
-  }
-  // Iron railings round it.
-  for (let i = 0; i <= 30; i++) {
-    k.cylinder('metal', x0 - 1.6 + i * 0.5, 0.6, z0 - 2, 0.025, 1.2, '#2a2826', 4)
-    k.cylinder('metal', x0 - 1.6 + i * 0.5, 0.6, z0 + 13.2, 0.025, 1.2, '#2a2826', 4)
-  }
-  for (const z of [z0 - 2, z0 + 13.2]) k.tube('metal', x0 + 5.9, 1.1, z, 0.03, 15, '#2a2826')
-}
 
 function waterTower(k: Kit): void {
   k.at(WATER_TOWER.x, WATER_TOWER.z, 0, () => {
@@ -404,35 +359,14 @@ function driveIn(k: Kit): void {
   })
 }
 
-/** Trailer court east of town: rounded aluminium trailers, awnings, a washing line. */
-function trailerCourt(k: Kit): void {
-  const random = seeded(61)
-  const spots = [[-12, -8], [-12, 4], [0, -8], [0, 6], [12, -6]] as const
-  spots.forEach(([dx, dz], i) => {
-    k.at(TRAILER_COURT.x + dx, TRAILER_COURT.z + dz, (random() - 0.5) * 0.3, () => {
-      const color = ['#d9d4c7', '#c7d6d0', '#e3d3b4', '#cfd3d8', '#e4cfc4'][i]!
-      k.box('metal', 0, 1.4, 0, 8, 2, 2.6, color)
-      k.tube('metal', 0, 2.4, 0, 1.3, 8, color, false, 10)
-      k.box('trim', 0, 1.2, 1.32, 8.02, 0.3, 0.04, '#5f8a9a')
-      k.box('lit', 1.6, 1.6, 1.33, 1.2, 0.7, 0.04)
-      k.box('lit', -2.4, 1.6, 1.33, 0.8, 0.7, 0.04)
-      k.box('fabric', -0.5, 2.2, 2.3, 3.4, 0.05, 1.8, i % 2 ? '#c8553d' : '#4f7f6a', -0.2)
-      for (const x of [-2.2, 1.2]) k.cylinder('metal', x, 1.1, 3.1, 0.03, 2.2, '#8a8a86', 6)
-      k.solid(0, 0, 8, 2.8)
-    })
-  })
-  // A washing line between two trailers, the clothes still out.
-  const lx = TRAILER_COURT.x - 6
-  k.tube('metal', lx, 2, TRAILER_COURT.z - 1, 0.01, 10, '#cfcac0')
-  for (let i = 0; i < 6; i++) k.box('fabric', lx - 4 + i * 1.6, 1.6, TRAILER_COURT.z - 1, 0.7, 0.8, 0.02, ['#e8e3d8', '#9fb7c9', '#e8e3d8', '#d98f7a', '#f0e6c8', '#9fb7c9'][i])
-}
 
 /** The secondary row: same kit, different faces. */
 const STOREFRONTS: Record<string, Storefront> = {
   bank: { wall: 'stucco', color: '#e0d6c2', trim: '#8c7f6a', h: 7.5, storeys: 2, parapet: 'peaked', door: 0, seed: 3, sign: { lines: ['FIRST BANK OF HOLLOW MILE'], background: '#e0d6c2', ink: INK } },
   bureau: { wall: 'stucco', color: '#e4d6b8', trim: RED, h: 6, storeys: 1, parapet: 'stepped', awning: { color: RED, stripe: CREAM }, door: -2, seed: 5, sign: { lines: ['TOURISM BUREAU'], background: CREAM, ink: RED }, blade: ['WELCOME'] },
   barber: { wall: 'stucco', color: '#c9d8d6', trim: '#2f4f6a', h: 4.6, storeys: 1, parapet: 'flat', awning: { color: '#2f4f6a', stripe: '#e8e3d8' }, door: 1.6, seed: 7, sign: { lines: ['BARBER'], background: '#e8e3d8', ink: '#2f4f6a' } },
-  hardware: { wall: 'brick', color: '#ffffff', trim: '#3d4a3a', h: 6.8, storeys: 2, parapet: 'stepped', awning: { color: '#3d6a4a' }, door: 2.5, seed: 9, sign: { lines: ['HARDWARE · PAINT · TOOLS'], background: '#3d4a3a', ink: CREAM }, blade: ['TOOLS'] },
+  general: { wall: 'brick', color: '#ffffff', trim: '#3d4a3a', h: 6.8, storeys: 2, parapet: 'stepped', awning: { color: '#3d6a4a' }, door: 2.5, seed: 9, sign: { lines: ['GENERAL STORE'], background: '#3d4a3a', ink: CREAM }, blade: ['OPEN'] },
+  postoffice: { wall: 'brick', color: '#e6d2c0', trim: '#2f4f6a', h: 5.2, storeys: 1, parapet: 'stepped', door: 0, seed: 19, sign: { lines: ['U.S. POST OFFICE', 'HOLLOW MILE'], background: '#e8e3d8', ink: '#2f4f6a' } },
   drugstore: { wall: 'brick', color: '#e8c9b4', trim: '#2f5d4a', h: 6.4, storeys: 2, parapet: 'flat', awning: { color: '#2f5d4a', stripe: CREAM }, door: -3, seed: 11, sign: { lines: ['DRUGS · SODA FOUNTAIN'], background: CREAM, ink: '#2f5d4a', glow: 0.7 }, blade: ['SODA'] },
   laundromat: { wall: 'stucco', color: '#d8e2e6', trim: '#4f7f9a', h: 4.8, storeys: 1, parapet: 'flat', door: 3, seed: 13, sign: { lines: ['WASHATERIA · 25¢'], background: '#4f7f9a', ink: '#ffffff', glow: 0.9 } },
   feedstore: { wall: 'planks', color: '#9a6a4a', trim: '#e8e0cf', h: 6, storeys: 1, parapet: 'peaked', door: 0, seed: 15, sign: { lines: ['FEED & SEED'], background: '#e8e0cf', ink: '#6a3a2a' } },
@@ -451,7 +385,7 @@ export function buildTown(decay?: Decay): Kit {
       else if (b.id === 'motel-office') motelOffice(k, w, d)
       else if (b.id === 'radio') radioStation(k, w, d)
       else if (b.id === 'gas') gasStation(k, w, d)
-      else if (b.id === 'church') church(k, w, d)
+      else if (b.id.startsWith('house')) house(k, w, d, Number(b.id.slice(5)))
     })
   }
   // The barber's pole: red, white and blue bands.
@@ -461,11 +395,13 @@ export function buildTown(decay?: Decay): Kit {
     k.post(0, 0, 0.2)
   })
   motelSign(k, FRONTAGE + 1, 15.2)
-  radioMast(k, -34, 37)
-  graveyard(k, -44, 52)
+  radioMast(k, MAST.x, MAST.z)
+  transmitterYard(k, MAST.x, MAST.z)
+  motelPylon(k, MOTEL_SIGN.x, MOTEL_SIGN.z)
   waterTower(k)
   driveIn(k)
-  trailerCourt(k)
+  projectionBooth(k, -50.5, 30)
+  snackShack(k, -58, 11)
   return k
 }
 

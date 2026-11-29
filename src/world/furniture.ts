@@ -1,6 +1,6 @@
 import type { ColliderSpec } from './architecture/kit.ts'
 import { CAMERA_OFFSET } from './camera.ts'
-import { DRIVE_IN, FRONTAGE, HALF_SIZE, ROAD_WIDTH, TRAILER_COURT } from './town.ts'
+import { DRIVE_IN, FRONTAGE, HALF_SIZE, ROAD_WIDTH, HOUSES } from './town.ts'
 
 // Street furniture and loose props, as data: the scene draws them, the physics world collides
 // with them, and both read the same list.
@@ -52,9 +52,9 @@ export const PROPS: readonly PropPlacement[] = [
   // Cans at the kerb outside the diner, drugstore, laundromat and motel.
   ...[[-FRONTAGE + 0.5, -9], [-FRONTAGE + 0.5, -27.5], [FRONTAGE - 0.5, -38], [FRONTAGE - 0.5, -28.5], [FRONTAGE - 0.5, 15], [FRONTAGE - 0.5, 46]].map(([x, z]) => ({ kind: 'can' as const, x: x!, z: z!, rotation: 0 })),
   // Mailboxes at the trailers.
-  ...[-12, 0, 12].map((dx) => ({ kind: 'mailbox' as const, x: TRAILER_COURT.x + dx, z: TRAILER_COURT.z - 13, rotation: 0 })),
+  // A mailbox at the end of each driveway on the residential row.
+  ...[-17.8, -4.8, 8.2].map((dx) => ({ kind: 'mailbox' as const, x: HOUSES.x + dx, z: 6.4, rotation: Math.PI })),
   // Picket fence along the front of the trailer court.
-  ...row('fence', TRAILER_COURT.x - 18, TRAILER_COURT.z - 15, 2.1, 0, 17),
   // Crates and barrels behind the gas station and at the garage.
   ...row('crate', 26.5, -20, 0, 1.1, 3, 0.2),
   ...row('barrel', 27, -13, 0, 0.8, 3),

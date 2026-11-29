@@ -49,6 +49,7 @@ const TITLES: Record<Place, [kicker: string, title: string]> = {
   room404: ['Milepost Motel', 'Room 404'],
   drivein: ['Starlight Drive-In · Tonight', 'The Last Transmission'],
   payphone: ['Outside the gas station · 17:17', 'The payphone'],
+  disconnect: ['Milepost Motel · service lane', 'The disconnect box'],
 }
 
 interface GameStageProps {
