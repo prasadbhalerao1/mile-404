@@ -142,10 +142,14 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   useEffect(() => {
     if (story.act !== 'night') return
     soundscape.nightfall()
-    void (async () => {
-      await voice.play('J5')
-      await voice.play('N7')
-    })()
+    // Let the silence land and the bell ring before anyone speaks.
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        await voice.play('J5')
+        await voice.play('N7')
+      })()
+    }, 7500)
+    return () => window.clearTimeout(timer)
   }, [story.act])
 
   // Real pages begin parked outside their place; the film still plays first.

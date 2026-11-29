@@ -155,6 +155,10 @@ class Soundscape {
   /** Going inside: the town is muffled behind the door, and a room's own hush takes over. */
   enter(place: string): void {
     audio.muffle(true)
+    // Each room closes the town off; Room 404 almost entirely.
+    const quiet = place === 'room404'
+    audio.setBus('ambience', quiet ? 0.12 : 0.45, 1.2)
+    audio.setBus('music', quiet ? 0.2 : 0.55, 1.2)
     if (place !== 'room404' && place !== 'drivein') void audio.play(W('chime'), 'effects', 0.5)
     this.beds.room ??= audio.loop(W('roomtone'), { bus: 'effects', level: 0 })
     // Room 404 is the closest and driest the game ever gets.
@@ -163,6 +167,8 @@ class Soundscape {
 
   leave(): void {
     audio.muffle(false)
+    audio.setBus('ambience', 0.8, 1.5)
+    audio.setBus('music', 0.7, 1.5)
     this.beds.room?.fade(0, 1)
   }
 

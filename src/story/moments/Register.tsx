@@ -32,8 +32,9 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
             {name}, {year}: {text}
           </li>
         ))}
-        {previousNotes.map((previous) => (
-          <li key={previous} className="handwriting">
+        {/* The same words can be signed twice, so the position keeps each entry distinct. */}
+        {previousNotes.map((previous, index) => (
+          <li key={`${index}-${previous}`} className="handwriting">
             You, earlier: {previous}
           </li>
         ))}

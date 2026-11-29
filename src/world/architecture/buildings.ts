@@ -230,7 +230,7 @@ function motelSign(k: Kit, x: number, z: number): void {
       const a = (i / 8) * Math.PI
       k.box('neon', 0, 10.2, 0.15, 0.06, 1.6, 0.06, '#ffd36b', 0, a)
     }
-    k.box('neonAlways', 0, 6.3, 0.18, 3.1, 0.05, 0.05, '#ff4a5a')
+    k.box('neonAlways', 0.4, 5.78, 0.18, 3.1, 0.05, 0.05, '#ff4a5a')
   })
 }
 
