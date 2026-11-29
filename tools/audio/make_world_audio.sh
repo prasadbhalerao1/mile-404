@@ -150,5 +150,17 @@ q -f lavfi -i "anoisesrc=d=7:c=white:a=0.5" \
   -af "highpass=f=700,lowpass=f=4200,tremolo=f=9.3:d=0.7,tremolo=f=13.1:d=0.5,$room,lowpass=f=3000,afade=t=in:d=1.2,afade=t=out:st=4.5:d=2.5" -ac 1 "$TMP/applause.wav"
 encode applause 1 64
 
+# The 404's scares. A stinger: a dissonant brass-like stab (a minor second and a tritone over a low
+# boom) with a rising metallic screech. A thump on the car roof. Breathing, very close.
+q -f lavfi -i "aevalsrc='(0.5*sin(2*PI*55*t)*exp(-t*3)+0.28*(sin(2*PI*311*t)+sin(2*PI*329.6*t)+sin(2*PI*440*t+2*sin(2*PI*5*t)))*exp(-t*1.6)+0.22*sin(2*PI*(900+2600*t)*t)*exp(-t*2.2))*min(1\,t*60)':d=2.4" \
+  -af "$room,lowpass=f=7000,afade=t=out:st=1.6:d=0.8" -ac 1 "$TMP/stinger.wav"
+encode stinger 1 96
+q -f lavfi -i "aevalsrc='(0.9*sin(2*PI*48*t)*exp(-t*18)+0.5*(random(0)-0.5)*exp(-t*40))+0.6*(0.7*sin(2*PI*52*(t-0.33))*exp(-(t-0.33)*22))*gte(t\,0.33)':d=1.2" \
+  -af "lowpass=f=900" -ac 1 "$TMP/thump.wav"
+encode thump 1 96
+q -f lavfi -i "anoisesrc=d=5:c=pink:a=0.6" \
+  -af "bandpass=f=900:w=1200,volume='0.15+0.85*pow(abs(sin(PI*t/2.4))\,3)':eval=frame,lowpass=f=2400,afade=t=in:d=0.4,afade=t=out:st=4:d=1" -ac 1 "$TMP/breath.wav"
+encode breath 1 64
+
 rm -r "$TMP"
 ls -la "$OUT" | awk '{s+=$5; print $5, $9} END {print "total", s}'
