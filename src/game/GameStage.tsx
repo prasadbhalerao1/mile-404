@@ -251,7 +251,8 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   // The back door is night from the first second; the front door only after Room 404.
   const night = story.act === 'night' || story.act === 'escaped' || lost
   const ramp = story.act === 'night' || story.act === 'escaped'
-  const haunt: Haunt = lost ? 'back' : ramp ? 'night' : 'off'
+  // Everything from the back door is exclusive to real 404 responses; the homepage never shows it.
+  const haunt: Haunt = lost ? 'back' : 'off'
   // The more the visitor has done, and the more times the road has brought them back, the more are out.
   const escalation = wraps + story.visited.length + (story.signed ? 1 : 0)
   const film: FilmShot | null =

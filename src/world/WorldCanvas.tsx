@@ -25,6 +25,7 @@ import { teleport } from './teleport.ts'
 import { Town } from './Town.tsx'
 import { Arrived, Warmup } from './Warmup.tsx'
 import { Residents, type Haunt } from './haunt/Residents.tsx'
+import { BackDoor } from './haunt/BackDoor.tsx'
 import { HALF_SIZE, type Stop } from './town.ts'
 
 const HDRI = '/assets/hdri/goegap_road'
@@ -126,10 +127,12 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ra
           <Town roadName={roadName} />
           <Props />
           <Billboards />
-          <Graveyard roadName={roadName} />
+          {/* The graveyard of missing pages exists only for visitors who came in on one. */}
+          {haunt === 'back' && <Graveyard roadName={roadName} />}
           <Entrances night={ramp} />
           <Residents haunt={haunt} escalation={escalation} leaving={ramp} />
           <Ambient />
+          {haunt === 'back' && <BackDoor roadName={roadName} />}
           <Arrived part="town" />
         </Suspense>
         <Suspense fallback={null}>

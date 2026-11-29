@@ -20,6 +20,7 @@ const KINDS: FigureKind[] = ['man', 'woman', 'man', 'child', 'woman', 'man']
 
 // In the order they appear: the more the visitor has done, the more of the town is out.
 const STATIONS: Station[] = [
+  { x: 64, z: -62, kind: 'man', face: 'motel' }, // in the lot, back turned, looking toward town
   { x: 2, z: -40, kind: 'man', face: 'car' }, // in the road ahead, on the way in
   { x: -FRONTAGE - 0.8, z: -15, kind: 'woman', face: 'car' }, // at the diner window
   { x: FRONTAGE + 1.5, z: -6, kind: 'child', face: 'car' }, // by the payphone

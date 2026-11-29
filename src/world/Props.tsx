@@ -26,7 +26,7 @@ function Placed({ id, position, rotation = 0, scale = 1 }: PlacedProps) {
 }
 
 /** Many copies of one scanned model in a single draw call per mesh. */
-function Instanced({ id, items, shadows = true }: { id: string; items: readonly PlacedProps[]; shadows?: boolean }) {
+export function Instanced({ id, items, shadows = true }: { id: string; items: readonly PlacedProps[]; shadows?: boolean }) {
   const { scene } = useGLTF(model(id))
   const meshes = useMemo(() => {
     const out: Mesh[] = []
