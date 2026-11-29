@@ -6,6 +6,5 @@ compatibility_date = "2025-06-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "mile-404-register"
-# Replaced with the real id once the production database is created (wrangler d1 create).
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "81c23c16-1e54-466e-8fa2-0fb9cb9fea71"
 migrations_dir = "migrations"

@@ -2,7 +2,7 @@
 // Rendering and audio react to it; nothing in here touches the DOM.
 
 export type Act = 'intro' | 'arrival' | 'night' | 'escaped'
-export type Place = 'diner' | 'radio' | 'register' | 'room404' | 'drivein'
+export type Place = 'diner' | 'radio' | 'register' | 'room404' | 'drivein' | 'payphone'
 
 export interface StoryState {
   readonly act: Act
@@ -45,6 +45,8 @@ export function storyReducer(state: StoryState, event: StoryEvent): StoryState {
 
 /** Room 404 only opens once the visitor has signed the register. */
 export function canEnter(state: StoryState, place: Place): boolean {
+  // The payphone only rings after dark, and only once.
+  if (place === 'payphone') return state.act === 'night' && !state.visited.includes('payphone')
   return place !== 'room404' || state.signed
 }
 

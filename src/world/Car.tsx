@@ -151,7 +151,7 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
     const z = s.previous.z + (s.car.z - s.previous.z) * a
     const heading = s.previous.heading + (s.car.heading - s.previous.heading) * a
 
-    const stop = Math.abs(s.car.speed) < 1 ? stopAt(s.car.x, s.car.z) : null
+    const stop = Math.abs(s.car.speed) < 1 ? stopAt(s.car.x, s.car.z, rampOpen) : null
     if (stop !== s.lastStop) {
       s.lastStop = stop
       onStop(stop)

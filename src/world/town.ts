@@ -11,7 +11,7 @@ export const FRONTAGE = ROAD_WIDTH / 2 + SIDEWALK
 /** Depot Street's sidewalks only run through the town centre. */
 export const CROSS_SIDEWALK_EXTENT = 48
 
-export type PlaceId = 'diner' | 'radio' | 'register' | 'room404' | 'drivein'
+export type PlaceId = 'diner' | 'radio' | 'register' | 'room404' | 'drivein' | 'payphone'
 
 export interface Rect {
   readonly x0: number
@@ -139,6 +139,12 @@ export const WATER_TOWER = { x: -38, z: -20 } as const
 export const DRIVE_IN = { x: -66, z: 30 } as const
 export const TRAILER_COURT = { x: 54, z: 20 } as const
 
-export function stopAt(x: number, z: number): Stop | null {
-  return STOPS.find((stop) => Math.hypot(stop.x - x, stop.z - z) <= stop.radius) ?? null
+/** The payphone by the gas station: a booth with no light of its own, and only after dark. */
+export const PAYPHONE = { x: FRONTAGE + 1.2, z: -9 } as const
+export const PAYPHONE_STOP: Stop = { place: 'payphone', label: 'The ringing payphone', x: 3.2, z: -9, radius: 3.6, door: PAYPHONE, porch: false }
+
+export function stopAt(x: number, z: number, night = false): Stop | null {
+  const near = (stop: Stop): boolean => Math.hypot(stop.x - x, stop.z - z) <= stop.radius
+  if (night && near(PAYPHONE_STOP)) return PAYPHONE_STOP
+  return STOPS.find(near) ?? null
 }

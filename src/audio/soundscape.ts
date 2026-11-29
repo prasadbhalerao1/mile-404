@@ -42,7 +42,12 @@ export interface TownSounds {
   readonly redLine: readonly [number, number][]
   readonly ramp: Vec
   readonly trailers: Vec
+  readonly payphone: Vec
 }
+
+/** How long after nightfall the payphone starts ringing: after June, the bell and the first motif. */
+const RING_AFTER = 34_000
+const RING_REACH = 60
 
 class Soundscape {
   private beds: Partial<Record<'wind' | 'cicadas' | 'crickets' | 'drone' | 'carrier' | 'pulse' | 'room', Loop>> = {}
@@ -57,6 +62,9 @@ class Soundscape {
   private surface: SurfaceKind = 'road'
   /** After nightfall the whole town holds its breath for a few seconds before the night begins. */
   private hushUntil = 0
+  private nightAt = 0
+  private ring: Loop | null = null
+  private phone: 'waiting' | 'ringing' | 'answered' = 'waiting'
 
   /** TUNE IN: the radio switch, then the needle hunting through static. */
   tuneIn(): void {
@@ -119,6 +127,7 @@ class Soundscape {
   nightfall(): void {
     if (this.night) return
     this.night = true
+    this.nightAt = performance.now()
     this.beds.cicadas?.fade(0, 0.06)
     this.beds.wind?.fade(0.03, 1)
     // Not only the insects: the diner, the radios, the neon, everything stops with them.
@@ -145,6 +154,7 @@ class Soundscape {
   escape(): void {
     if (this.escaped) return
     this.escaped = true
+    this.ring?.fade(0, 0.5)
     for (const bed of Object.values(this.beds)) bed?.fade(0, 2.5)
     for (const e of this.emitters) e.loop?.fade(0, 2)
     if (this.engine) for (const layer of Object.values(this.engine)) layer.fade(0, 3)
@@ -159,7 +169,8 @@ class Soundscape {
     const quiet = place === 'room404'
     audio.setBus('ambience', quiet ? 0.12 : 0.45, 1.2)
     audio.setBus('music', quiet ? 0.2 : 0.55, 1.2)
-    if (place !== 'room404' && place !== 'drivein') void audio.play(W('chime'), 'effects', 0.5)
+    if (place === 'payphone') this.answer()
+    if (place !== 'room404' && place !== 'drivein' && place !== 'payphone') void audio.play(W('chime'), 'effects', 0.5)
     this.beds.room ??= audio.loop(W('roomtone'), { bus: 'effects', level: 0 })
     // Room 404 is the closest and driest the game ever gets.
     this.beds.room.fade(place === 'room404' ? 0.5 : 0.25, 1.2)
@@ -170,6 +181,19 @@ class Soundscape {
     audio.setBus('ambience', 0.8, 1.5)
     audio.setBus('music', 0.7, 1.5)
     this.beds.room?.fade(0, 1)
+  }
+
+  /** The receiver comes off the hook: the ringing stops mid-ring. */
+  private answer(): void {
+    this.phone = 'answered'
+    this.ring?.stop(0.04)
+    this.ring = null
+    void audio.play('/audio/sfx/hit-plastic.mp3', 'effects', 0.5, { rate: 0.7 })
+  }
+
+  /** The line goes dead: the receiver slammed down somewhere, then the dial tone. */
+  hangUp(): void {
+    void audio.play(W('hangup'), 'voice', 0.8)
   }
 
   crow(at: Vec): void {
@@ -187,6 +211,24 @@ class Soundscape {
     this.drive(car)
     this.place(car)
     this.redLine(car)
+    this.payphone(car)
+  }
+
+  /** After dark the payphone by the gas station rings for the visitor, and keeps ringing until answered. */
+  private payphone(car: { x: number; z: number }): void {
+    const town = this.town
+    if (!town || this.phone === 'answered') return
+    const d = Math.hypot(car.x - town.payphone.x, car.z - town.payphone.z)
+    const due = this.night && performance.now() - this.nightAt > RING_AFTER && !this.inLot && !this.escaped
+    if (due && d < RING_REACH && !this.ring) {
+      this.ring = audio.loop(W('ring'), { bus: 'ambience', level: 0, position: { ...town.payphone, y: 1.5 }, near: 5 })
+      if (this.phone === 'waiting') voice.caption('[A payphone is ringing by the gas station.]', 4500)
+      this.phone = 'ringing'
+    }
+    if (this.ring) {
+      const edge = Math.min(1, Math.max(0, (RING_REACH - d) / (RING_REACH * 0.3)))
+      this.ring.fade(due ? 0.7 * edge : 0, 0.4)
+    }
   }
 
   private drive(car: { speed: number; throttle: number; surface: SurfaceKind }): void {

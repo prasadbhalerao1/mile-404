@@ -7,6 +7,7 @@ import { readMemory, writeMemory } from '../story/memory.ts'
 import { Moment } from '../story/Moment.tsx'
 import { Diner } from '../story/moments/Diner.tsx'
 import { DriveIn } from '../story/moments/DriveIn.tsx'
+import { Payphone } from '../story/moments/Payphone.tsx'
 import { Radio } from '../story/moments/Radio.tsx'
 import { Register } from '../story/moments/Register.tsx'
 import { Room404 } from '../story/moments/Room404.tsx'
@@ -43,6 +44,7 @@ const TITLES: Record<Place, [kicker: string, title: string]> = {
   register: ['Milepost Motel · Front desk', 'The visitor register'],
   room404: ['Milepost Motel', 'Room 404'],
   drivein: ['Starlight Drive-In · Tonight', 'The Last Transmission'],
+  payphone: ['Outside the gas station · 17:17', 'The payphone'],
 }
 
 interface GameStageProps {
@@ -86,6 +88,10 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
     return spot
   })
 
+  // After dark the town's doors stop answering; only the payphone does, and only once.
+  const nightNow = story.act === 'night'
+  const reachable = stop && (stop.place === 'payphone' ? canEnter(story, 'payphone') : !nightNow) ? stop : null
+
   useEffect(() => {
     input.setPaused(open !== null || story.act === 'intro' || leaving)
   }, [input, open, story.act, leaving])
@@ -127,9 +133,9 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       // Never steal browser shortcuts such as Ctrl+R or Cmd+R.
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
-      if ((event.key === 'Enter' || event.key === 'e') && stop) {
+      if ((event.key === 'Enter' || event.key === 'e') && reachable) {
         event.preventDefault()
-        enter(stop.place)
+        enter(reachable.place)
       }
       if (event.key === 't' || event.key === 'T') {
         event.preventDefault()
@@ -138,7 +144,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [enter, leaving, open, stop, story.act])
+  }, [enter, leaving, open, reachable, story.act])
 
   // Act III: the clock moves. June warns, the town keeps smiling.
   useEffect(() => {
@@ -257,11 +263,11 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       ) : (
         <Hud
           objective={escaping ? 'You are somewhere nobody was supposed to reach. Drive back into town.' : objective(story)}
-          stop={night || open ? null : stop}
+          stop={open || (escaping && reachable?.place !== 'payphone') ? null : reachable}
           notice={notice}
           soundOn={soundOn}
           onToggleSound={() => setSound(!soundOn)}
-          onEnter={() => stop && enter(stop.place)}
+          onEnter={() => reachable && enter(reachable.place)}
           onRadio={() => enter('radio')}
         />
       )}
@@ -278,6 +284,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         <Moment kicker={TITLES[open][0]} title={TITLES[open][1]} onClose={close}>
           {open === 'diner' && <Diner />}
           {open === 'drivein' && <DriveIn roadName={roadName} />}
+          {open === 'payphone' && <Payphone roadName={roadName} />}
           {open === 'radio' && (
             <Radio roadName={roadName} returning={returning} onHeardJune={() => dispatch({ type: 'heardJune' })} />
           )}

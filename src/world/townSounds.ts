@@ -1,5 +1,5 @@
 import type { TownSounds } from '../audio/soundscape.ts'
-import { DRIVE_IN, FRONTAGE, OLD_RAMP, RED_LINE, TRAILER_COURT, roomDoorZ } from './town.ts'
+import { DRIVE_IN, FRONTAGE, OLD_RAMP, PAYPHONE, RED_LINE, TRAILER_COURT, roomDoorZ } from './town.ts'
 
 // Where each of the town's sounds lives. Every one has something to see at its position.
 export const TOWN_SOUNDS: TownSounds = {
@@ -24,4 +24,5 @@ export const TOWN_SOUNDS: TownSounds = {
   redLine: RED_LINE,
   ramp: { x: OLD_RAMP.x, y: 0, z: OLD_RAMP.z },
   trailers: { x: TRAILER_COURT.x, y: 1, z: TRAILER_COURT.z },
+  payphone: { x: PAYPHONE.x, y: 1.5, z: PAYPHONE.z },
 }

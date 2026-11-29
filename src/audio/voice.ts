@@ -34,8 +34,11 @@ class VoicePlayer {
     return () => this.listeners.delete(listener)
   }
 
-  /** Play a line. Resolves when it finishes (or after its reading time when muted). */
-  play(id: LineId): Promise<void> {
+  /**
+   * Play a line. Resolves when it finishes (or after its reading time when muted).
+   * `phone` plays the copy filtered down a 1961 telephone line.
+   */
+  play(id: LineId, { phone = false }: { phone?: boolean } = {}): Promise<void> {
     this.stop()
     const caption = LINE_TEXT[id]
     this.emit(caption)
@@ -48,7 +51,7 @@ class VoicePlayer {
         this.clearTimer = window.setTimeout(() => this.emit(null), 600)
         resolve()
       }
-      const element = new Audio(`/audio/voice/${id}.mp3`)
+      const element = new Audio(phone ? `/audio/world/phone-${id}.mp3` : `/audio/voice/${id}.mp3`)
       element.muted = !this.enabled
       this.audio = element
       // Through the voice bus, so the music and the town step back while someone speaks.

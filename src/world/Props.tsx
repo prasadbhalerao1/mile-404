@@ -6,7 +6,7 @@ import { LAMPS, POWER_LINE_X } from './furniture.ts'
 import { useOpaqueCar } from './carModel.ts'
 import { PowerLine } from './PowerLine.tsx'
 import { Sign } from './Town.tsx'
-import { FRONTAGE, HALF_SIZE, MOTEL_ROOMS, buildingAt, roomDoorZ, surfaceAt } from './town.ts'
+import { FRONTAGE, HALF_SIZE, MOTEL_ROOMS, PAYPHONE, buildingAt, roomDoorZ, surfaceAt } from './town.ts'
 
 type Vec3 = [number, number, number]
 
@@ -114,7 +114,7 @@ function Leftovers() {
     const doorX = FRONTAGE + 7.5
     for (const dz of [-0.12, 0.12]) k.box('trim', doorX + 0.5, 0.25, roomDoorZ(MOTEL_ROOMS.indexOf(404)) + 0.5 + dz, 0.28, 0.09, 0.11, '#3a2a20')
     // A phone booth by the gas station, its receiver hanging off the hook.
-    k.at(FRONTAGE + 1.2, -6.5 - 2.5, -Math.PI / 2, () => {
+    k.at(PAYPHONE.x, PAYPHONE.z, -Math.PI / 2, () => {
       k.box('trim', 0, 1.15, 0, 0.9, 2.3, 0.9, '#c8c3b4')
       k.box('lit', 0, 1.4, 0.46, 0.7, 1.4, 0.02)
       k.box('trim', 0, 2.38, 0, 1, 0.16, 1, '#2f4f6a')
