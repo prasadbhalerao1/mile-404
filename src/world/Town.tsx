@@ -2,6 +2,7 @@ import { useTexture } from '@react-three/drei'
 import { useEffect, useMemo, useRef } from 'react'
 import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, type Material, type MeshStandardMaterialParameters } from 'three'
 import { getTown } from './architecture/buildings.ts'
+import { RUIN } from './haunt/ruin.ts'
 import type { KitMaterial } from './architecture/kit.ts'
 import { registerGlow, strike } from './glow.ts'
 import { useSurface } from './materials.ts'
@@ -19,9 +20,11 @@ interface SignProps {
   readonly delay?: number
   /** Lit by day as well as by night. */
   readonly always?: boolean
+  /** Hanging crooked, about its own face. */
+  readonly roll?: number
 }
 
-export function Sign({ lines, style, position, rotation = 0, size, glow = 0, delay = 2, always = false }: SignProps) {
+export function Sign({ lines, style, position, rotation = 0, size, glow = 0, delay = 2, always = false, roll = 0 }: SignProps) {
   const texture = useMemo(() => signTexture(lines, style), [lines, style])
   const material = useRef<MeshStandardMaterial>(null)
   const back = useRef<MeshStandardMaterial>(null)
@@ -36,7 +39,7 @@ export function Sign({ lines, style, position, rotation = 0, size, glow = 0, del
   }, [glow, delay, always, position])
   // Two faces back to back, each the right way round, so the sign never reads mirrored.
   return (
-    <group position={position} rotation-y={rotation}>
+    <group position={position} rotation={[0, rotation, roll]}>
       {[0, Math.PI].map((turn) => (
         <mesh key={turn} rotation-y={turn} castShadow={turn === 0}>
           <planeGeometry args={size} />
@@ -98,8 +101,9 @@ function useKitMaterials(): Record<KitMaterial, Material> {
 const standard = (params: MeshStandardMaterialParameters): MeshStandardMaterial => new MeshStandardMaterial(params)
 
 /** Hollow Mile itself: every building in one pass, a dozen draw calls, and all their signs. */
-export function Town({ roadName }: { roadName: string }) {
-  const kit = getTown()
+/** The town; `ruined` is the back-door town, the same buildings left to rot. */
+export function Town({ roadName, ruined = false }: { roadName: string; ruined?: boolean }) {
+  const kit = getTown(ruined ? RUIN : undefined)
   const geometries = useMemo(() => kit.merged(), [kit])
   const materials = useKitMaterials()
 
@@ -129,6 +133,7 @@ export function Town({ roadName }: { roadName: string }) {
           glow={sign.glow}
           delay={sign.delay}
           always={sign.always}
+          roll={sign.roll}
         />
       ))}
       {kit.lights.map((light, i) => (

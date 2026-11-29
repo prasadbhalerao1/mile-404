@@ -1,6 +1,6 @@
 import { BUILDINGS, DRIVE_IN, FRONTAGE, MOTEL_ROOMS, TRAILER_COURT, WATER_TOWER, roomDoorZ, type Building, type Wall } from '../town.ts'
 import { CAMERA_OFFSET } from '../camera.ts'
-import { Kit } from './kit.ts'
+import { Kit, type Decay } from './kit.ts'
 
 /** Free-standing signs face the camera, which looks in from the south-east and never turns. */
 const TO_CAMERA = Math.atan2(CAMERA_OFFSET.x, CAMERA_OFFSET.z)
@@ -440,8 +440,8 @@ const STOREFRONTS: Record<string, Storefront> = {
 }
 
 /** Build the whole town once. Returns merged geometry per material, signs, lights and colliders. */
-export function buildTown(): Kit {
-  const k = new Kit()
+export function buildTown(decay?: Decay): Kit {
+  const k = new Kit(decay)
   for (const b of BUILDINGS) {
     frame(k, b, (w, d) => {
       const spec = STOREFRONTS[b.id]
@@ -469,10 +469,17 @@ export function buildTown(): Kit {
   return k
 }
 
-let town: Kit | null = null
+const towns = new Map<Decay | undefined, Kit>()
 
-/** The town is built once per visit and shared by the renderer and the physics world. */
-export function getTown(): Kit {
-  town ??= buildTown()
+/**
+ * The town is built once per visit and shared by the renderer and the physics world. A decayed
+ * variant (the ruined back-door town) is built separately; its walls stand exactly where they did.
+ */
+export function getTown(decay?: Decay): Kit {
+  let town = towns.get(decay)
+  if (!town) {
+    town = buildTown(decay)
+    towns.set(decay, town)
+  }
   return town
 }

@@ -3,6 +3,7 @@ import { CAMERA_OFFSET } from '../camera.ts'
 import { Instanced } from '../Props.tsx'
 import { signTexture } from '../signs.ts'
 import { Sign } from '../Town.tsx'
+import { Rubble } from './Rubble.tsx'
 import { FRONTAGE, WATER_TOWER } from '../town.ts'
 
 // The town as only back-door visitors see it: the set being dressed for the next guest.
@@ -33,6 +34,7 @@ export function BackDoor({ roadName }: { roadName: string }) {
   const tank = { x: WATER_TOWER.x + Math.sin(TO_CAMERA) * 3.66, z: WATER_TOWER.z + Math.cos(TO_CAMERA) * 3.66 }
   return (
     <group>
+      <Rubble />
       <Instanced id="covered_car" items={TARPED} />
       <Chalk lines={[roadName]} x={EMPTY_BAY.x} z={EMPTY_BAY.z} rotation={TO_CAMERA} />
       {/* Bell's Diner has a special tonight. */}

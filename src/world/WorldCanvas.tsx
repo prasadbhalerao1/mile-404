@@ -126,7 +126,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ra
         <Suspense fallback={null}>
           <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
           <Ground />
-          <Town roadName={roadName} />
+          <Town roadName={roadName} ruined={haunt === 'back'} />
           <Props />
           <Billboards />
           {/* The graveyard of missing pages exists only for visitors who came in on one. */}

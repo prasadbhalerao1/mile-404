@@ -21,6 +21,8 @@ export interface SignSpec {
   readonly position: Vector3
   readonly rotation: number
   readonly size: [number, number]
+  /** Hanging crooked: rotation about the sign's own face, in radians. */
+  readonly roll?: number
   /** Glows at night (neon or a lit lightbox); higher is brighter. */
   readonly glow?: number
   /** Order the sign lights in at dusk: 0 first. */
@@ -41,6 +43,15 @@ export interface LightSpec {
   readonly distance: number
 }
 
+/**
+ * A rule applied to every piece a kit builds: it may swap the material, change the colour, tip the
+ * piece over, or drop it. Signs pass through it too. Used to build the ruined town (haunt/ruin.ts).
+ */
+export interface Decay {
+  piece(material: KitMaterial, color: string, centre: Vector3): { material: KitMaterial; color: string; tilt?: number } | null
+  sign(spec: SignSpec): SignSpec
+}
+
 export class Kit {
   readonly parts = new Map<KitMaterial, BufferGeometry[]>()
   readonly signs: SignSpec[] = []
@@ -49,6 +60,12 @@ export class Kit {
   private matrix = new Matrix4()
   private readonly stack: Matrix4[] = []
   private readonly color = new Color()
+
+  private readonly decay?: Decay
+
+  constructor(decay?: Decay) {
+    this.decay = decay
+  }
 
   /** Build inside a local frame: origin at (x, 0, z), turned `rotation` about y. Frames nest. */
   at(x: number, z: number, rotation: number, build: () => void, y = 0): void {
@@ -87,7 +104,8 @@ export class Kit {
 
   sign(spec: Omit<SignSpec, 'position' | 'rotation'> & { x: number; y: number; z: number; turn?: number }): void {
     const position = new Vector3(spec.x, spec.y, spec.z).applyMatrix4(this.matrix)
-    this.signs.push({ ...spec, position, rotation: this.heading() + (spec.turn ?? 0) })
+    const sign: SignSpec = { ...spec, position, rotation: this.heading() + (spec.turn ?? 0) }
+    this.signs.push(this.decay ? this.decay.sign(sign) : sign)
   }
 
   light(x: number, y: number, z: number, color: string, intensity: number, distance: number): void {
@@ -113,6 +131,21 @@ export class Kit {
 
   private add(material: KitMaterial, geometry: BufferGeometry, color: string): void {
     geometry.applyMatrix4(this.matrix)
+    if (this.decay) {
+      geometry.computeBoundingBox()
+      const centre = geometry.boundingBox!.getCenter(new Vector3())
+      const changed = this.decay.piece(material, color, centre)
+      if (!changed) return
+      material = changed.material
+      color = changed.color
+      if (changed.tilt) {
+        // Sag about the piece's own centre, around a horizontal axis.
+        geometry.translate(-centre.x, -centre.y, -centre.z)
+        geometry.rotateX(changed.tilt)
+        geometry.rotateZ(changed.tilt * 0.6)
+        geometry.translate(centre.x, centre.y, centre.z)
+      }
+    }
     const nonIndexed = geometry.index ? geometry.toNonIndexed() : geometry
     this.color.set(color)
     const count = nonIndexed.getAttribute('position').count
