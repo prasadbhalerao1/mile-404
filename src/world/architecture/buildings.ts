@@ -195,10 +195,9 @@ function motelRooms(k: Kit, w: number, d: number, centreZ: number): void {
   MOTEL_ROOMS.forEach((number, i) => {
     // Local x runs north here: the room's door sits at its world z.
     const x = roomDoorZ(i) - centreZ
-    const is404 = number === 404
-    k.box('planks', x, 1.1, 0.03, 1.05, 2.2, 0.06, is404 ? '#7a2a24' : '#2f5d4a')
+    k.box('planks', x, 1.1, 0.03, 1.05, 2.2, 0.06, '#2f5d4a')
     k.box('trim', x, 1.15, 0.06, 1.25, 2.4, 0.03, '#e8e0cf')
-    k.box(is404 || i % 2 === 0 ? 'lit' : 'glass', x + 1.7, 1.55, 0.03, 1.6, 1.05, 0.05)
+    k.box(i % 2 === 0 ? 'lit' : 'glass', x + 1.7, 1.55, 0.03, 1.6, 1.05, 0.05)
     k.sign({ lines: [String(number)], background: '#e9dfc6', ink: INK, font: SANS, x, y: 2.5, z: 0.08, size: [0.5, 0.22] })
     // A lawn chair outside each door, as if someone just stood up.
     k.box('metal', x - 1.1, 0.45, 1.2, 0.55, 0.06, 0.55, '#7fa89a')

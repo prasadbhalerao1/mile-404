@@ -11,6 +11,8 @@ class VoicePlayer {
   private listeners = new Set<CaptionListener>()
   private clearTimer = 0
   private ducking = false
+  /** Resolves the line in progress: a line that is stopped still counts as over. */
+  private finish: (() => void) | null = null
 
   get soundOn(): boolean {
     return this.enabled
@@ -46,11 +48,14 @@ class VoicePlayer {
 
     return new Promise((resolve) => {
       const done = (): void => {
+        if (this.finish !== done) return
+        this.finish = null
         this.release()
         window.clearTimeout(this.clearTimer)
         this.clearTimer = window.setTimeout(() => this.emit(null), 600)
         resolve()
       }
+      this.finish = done
       const element = new Audio(phone ? `/audio/world/phone-${id}.mp3` : `/audio/voice/${id}.mp3`)
       element.muted = !this.enabled
       this.audio = element
@@ -65,6 +70,18 @@ class VoicePlayer {
     })
   }
 
+  /**
+   * A line from the story's script: the recording when there is one, otherwise the caption alone,
+   * held for its reading time. Resolves when it is over either way.
+   */
+  say(line: { id?: LineId; who: string; text: string }): Promise<void> {
+    if (line.id) return this.play(line.id)
+    this.stop()
+    const ms = Math.max(2400, line.text.length * 70)
+    this.caption(`${line.who}: ${line.text}`, ms)
+    return new Promise((resolve) => window.setTimeout(resolve, ms))
+  }
+
   /** A one-shot sound effect from /audio/sfx, respecting the visitor's sound choice. */
   playEffect(name: string, volume = 0.8): void {
     if (!this.enabled) return
@@ -72,6 +89,7 @@ class VoicePlayer {
   }
 
   stop(): void {
+    this.finish?.()
     if (this.audio) {
       this.audio.pause()
       this.audio = null

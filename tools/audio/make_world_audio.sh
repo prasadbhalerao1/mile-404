@@ -140,5 +140,15 @@ q -f lavfi -i "aevalsrc='0.9*sin(2*PI*1650*t)*exp(-mod(t\,0.075)*160)*gt(mod(sin
   -af "highpass=f=400,lowpass=f=6000,aecho=0.6:0.3:12:0.25" -ac 1 "$TMP/telegraph.wav"
 encode telegraph 1 64
 
+# The ending ("The guest of honour"). The jingle again, and this time the resolving note starts:
+# 60 ms of the C, then the tape is cut. It never quite arrives.
+q -f lavfi -i "aevalsrc='$(ep $E5 0)+$(ep $C5 0.42)+$(ep $G4 0.84)+$(ep $A4 1.4 0.9)+($(ep $C5 2.3 0.9))*lt(t\,2.36)+$(box $E5 0)+$(box $C5 0.42)+$(box $G4 0.84)+$(box $A4 1.4)+$(pad $C3 0 2.3)+$(pad $G3 0 2.3)':d=5" \
+  -af "$room,lowpass=f=6500,afade=t=out:st=4:d=1" -ac 1 "$TMP/jingle-almost.wav"
+encode jingle-almost 1 96
+# Applause from a crowd that isn't there: dense filtered noise, fluttering like many hands, far off.
+q -f lavfi -i "anoisesrc=d=7:c=white:a=0.5" \
+  -af "highpass=f=700,lowpass=f=4200,tremolo=f=9.3:d=0.7,tremolo=f=13.1:d=0.5,$room,lowpass=f=3000,afade=t=in:d=1.2,afade=t=out:st=4.5:d=2.5" -ac 1 "$TMP/applause.wav"
+encode applause 1 64
+
 rm -r "$TMP"
 ls -la "$OUT" | awk '{s+=$5; print $5, $9} END {print "total", s}'

@@ -1,31 +1,27 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useOfflineReady } from '../app/offline.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
-import { TOWN_SOUNDS } from '../world/townSounds.ts'
-import { useOfflineReady } from '../app/offline.ts'
 import { Intro, type IntroPhase } from '../intro/Intro.tsx'
-import { readMemory, writeMemory } from '../story/memory.ts'
+import { useBackDoor } from '../story/back/useBackDoor.tsx'
+import { Photograph } from '../story/front/Photograph.tsx'
+import { useFrontDoor } from '../story/front/useFrontDoor.tsx'
+import { writeMemory } from '../story/memory.ts'
 import { Moment } from '../story/Moment.tsx'
-import { Diner } from '../story/moments/Diner.tsx'
-import { DriveIn } from '../story/moments/DriveIn.tsx'
-import { Payphone } from '../story/moments/Payphone.tsx'
-import { Radio } from '../story/moments/Radio.tsx'
-import { Register } from '../story/moments/Register.tsx'
-import { Room404 } from '../story/moments/Room404.tsx'
-import { INITIAL_STORY, canEnter, objective, objectiveTarget, storyReducer, type Place } from '../story/story.ts'
 import { Captions } from '../ui/Captions.tsx'
 import { Controls } from '../ui/Controls.tsx'
-import { Hud } from '../ui/Hud.tsx'
 import { Guide } from '../ui/Guide.tsx'
+import { Hud } from '../ui/Hud.tsx'
 import { Minimap } from '../ui/Minimap.tsx'
 import { TouchStick } from '../ui/TouchStick.tsx'
-import { DriveInput } from '../world/input.ts'
-import { quality } from '../world/quality.ts'
 import type { FilmShot } from '../world/IntroCamera.tsx'
 import type { Haunt } from '../world/haunt/Residents.tsx'
+import { DriveInput } from '../world/input.ts'
+import { quality } from '../world/quality.ts'
 import { teleport } from '../world/teleport.ts'
 import { carTelemetry } from '../world/telemetry.ts'
-import { CAR_START, FORBIDDEN, OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
+import { TOWN_SOUNDS } from '../world/townSounds.ts'
+import { CAR_START, FORBIDDEN, STOPS, type PlaceId, type Stop } from '../world/town.ts'
 import './stage.css'
 import '../ui/responsive.css'
 
@@ -40,49 +36,54 @@ function canRender3D(): boolean {
   }
 }
 
-const TOWN_CENTRE = { x: 0, z: -24 }
-
-const TITLES: Record<Place, [kicker: string, title: string]> = {
-  diner: ['Main Street · Open 24 hours', "Bell's Diner"],
-  radio: ['Forty point four', 'WHM Radio'],
+const TITLES: Partial<Record<PlaceId, [kicker: string, title: string]>> = {
+  drivein: ['Starlight Drive-In · Projection booth', 'The Last Showing'],
+  radio: ['WHM · The transmitter hut', 'Dead Air'],
   register: ['Milepost Motel · Front desk', 'The visitor register'],
-  room404: ['Milepost Motel', 'Room 404'],
-  drivein: ['Starlight Drive-In · Tonight', 'The Last Transmission'],
+  disconnect: ['Milepost Motel · Service lane', 'No Vacancy'],
   payphone: ['Outside the gas station · 17:17', 'The payphone'],
-  disconnect: ['Milepost Motel · service lane', 'The disconnect box'],
 }
+
+/** How often, in the 404, one more of the townspeople comes out. */
+const ESCALATE_MS = 60_000
 
 interface GameStageProps {
   /** The road the visitor came in on: their broken URL, or the town's own exit on the homepage. */
   readonly roadName: string
   /** Real pages start the car parked at their place in town. */
-  readonly startAt?: Place
-  /** A broken URL: the visitor arrives in the forbidden lot, where missing pages end up. */
+  readonly startAt?: PlaceId
+  /** A broken URL: the back door. The visitor arrives in the forbidden lot, at night, with nothing to do but look. */
   readonly lost?: boolean
 }
 
-/** The haunted town: the whole game, shared by the homepage, the real pages and every 404. */
+/**
+ * The haunted town, shared by the homepage, the real pages and every 404. This is the shell: the
+ * canvas, the intro, the HUD and the scenes. The front door's story lives in useFrontDoor, the
+ * back door's exploration in useBackDoor; nothing passes between them.
+ */
 export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const memory = useMemo(() => writeMemory((m) => ({ ...m, visits: m.visits + 1 })), [])
   const returning = memory.visits > 1
-  const [arrivedAt] = useState(() => new Date())
   const input = useMemo(() => new DriveInput(), [])
   const supported = useMemo(() => canRender3D(), [])
 
-  // Everyone passes the gate (it unlocks sound) and sees the film; it can always be skipped.
-  const [story, dispatch] = useReducer(storyReducer, INITIAL_STORY)
+  const [playing, setPlaying] = useState(false)
+  const [phase, setPhase] = useState<IntroPhase | null>(null)
   const [stop, setStop] = useState<Stop | null>(null)
-  const [open, setOpen] = useState<Place | null>(null)
+  const [open, setOpen] = useState<PlaceId | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [soundOn, setSoundOn] = useState(false)
-  const [phase, setPhase] = useState<IntroPhase | null>(null)
-  const [leaving, setLeaving] = useState(false)
   const [showControls, setShowControls] = useState(false)
   // Each crossing of the town edge replays a short heat-haze dissolve.
   const [haze, setHaze] = useState(0)
   const [wraps, setWraps] = useState(0)
-  // Lost visitors start in the forbidden lot; driving out of it returns the town's daylight.
+  const [minutes, setMinutes] = useState(0)
   const [inForbidden, setInForbidden] = useState(lost)
+  const openRef = useRef(open)
+  useEffect(() => {
+    openRef.current = open
+  })
+
   // Where the car starts; the loading island and the film camera are placed around it.
   const [anchor] = useState(() => {
     const parked = STOPS.find((s) => s.place === startAt)
@@ -92,61 +93,35 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
     return spot
   })
 
-  // After dark the town's doors stop answering; only the payphone does, and only once.
-  const nightNow = story.act === 'night'
-  const [ringing, setRinging] = useState(false)
-  useEffect(() => {
-    soundscape.onRing = () => setRinging(true)
-    return () => {
-      soundscape.onRing = null
-    }
-  }, [])
-  const phoneWaiting = ringing && nightNow && !story.visited.includes('payphone')
-  const reachable = stop && (stop.place === 'payphone' ? canEnter(story, 'payphone') : !nightNow) ? stop : null
-
-  useEffect(() => {
-    quality.hold = story.act === 'intro' || leaving
-  }, [story.act, leaving])
-
-  useEffect(() => {
-    input.setPaused(open !== null || story.act === 'intro' || leaving)
-  }, [input, open, story.act, leaving])
-
-  const setSound = useCallback((on: boolean) => {
-    voice.setSound(on)
-    setSoundOn(on)
-  }, [])
-
-  const enter = useCallback(
-    (place: Place) => {
-      if (!canEnter(story, place)) {
-        setNotice('Room 404 is locked. Its key is still behind the front desk.')
-        return
-      }
-      setNotice(null)
-      setOpen(place)
-      soundscape.enter(place)
-      // The payphone counts only once the call has been heard to the end.
-      if (place !== 'payphone') dispatch({ type: 'visited', place })
-    },
-    [story],
-  )
-
   const close = useCallback(() => {
     voice.stop()
     soundscape.leave()
     setOpen(null)
   }, [])
 
-  // Said once, quietly, the moment the whole town is saved on this device.
-  // Never during the night, where silence is the point.
-  const actRef = useRef(story.act)
+  const front = useFrontDoor({ enabled: !lost, roadName, close, isOpen: () => openRef.current !== null })
+  const back = useBackDoor({ enabled: lost, roadName })
+  const door = lost ? back : front
+  const ceremony = lost ? 'none' : front.ceremony
+  const reachable = stop && door.canEnter(stop.place) ? stop : null
+
   useEffect(() => {
-    actRef.current = story.act
-  })
-  const offline = useOfflineReady(() => {
-    if (actRef.current === 'arrival') setNotice('Hollow Mile will still be here when the signal goes.')
-  })
+    quality.hold = !playing || ceremony !== 'none'
+    input.setPaused(open !== null || !playing || ceremony !== 'none')
+  }, [input, open, playing, ceremony])
+
+  const setSound = useCallback((on: boolean) => {
+    voice.setSound(on)
+    setSoundOn(on)
+  }, [])
+
+  const enter = useCallback((place: PlaceId) => {
+    setNotice(null)
+    setOpen(place)
+    soundscape.enter(place)
+  }, [])
+
+  const offline = useOfflineReady(() => setNotice('Hollow Mile will still be here when the signal goes.'))
 
   useEffect(() => {
     if (!notice) return
@@ -154,65 +129,21 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
     return () => window.clearTimeout(timer)
   }, [notice])
 
+  // Enter at a place that will answer; never steal a focused control's Enter, or a browser shortcut.
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      if (open || story.act === 'intro' || leaving) return
-      // Never steal browser shortcuts such as Ctrl+R or Cmd+R.
+      if (open || !playing) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
-      // Enter on a focused link or button (the Home link above all) must do what that control says.
       const control = event.target instanceof Element && event.target.closest('a, button, select, [role="button"]')
       if ((event.key === 'Enter' || event.key === 'e') && reachable && !control) {
         event.preventDefault()
         enter(reachable.place)
       }
-      // After dark the radio is no refuge either.
-      if (event.key === 't' || event.key === 'T') {
-        event.preventDefault()
-        if (story.act === 'night') setNotice('The radio only hisses tonight.')
-        else enter('radio')
-      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [enter, leaving, open, reachable, story.act])
-
-  // Act III: the clock moves. June warns, the town keeps smiling.
-  useEffect(() => {
-    if (story.act !== 'night') return
-    soundscape.nightfall()
-    // Let the silence land and the bell ring before anyone speaks.
-    const timer = window.setTimeout(() => {
-      void (async () => {
-        await voice.play('J5')
-        await voice.play('N7')
-      })()
-    }, 7500)
-    return () => window.clearTimeout(timer)
-  }, [story.act])
-
-  // Real pages begin parked outside their place; the film still plays first.
-  useEffect(() => {
-    if (lost) {
-      teleport(FORBIDDEN.x, FORBIDDEN.z - 14, 0)
-      return
-    }
-    const stopAt = STOPS.find((s) => s.place === startAt)
-    if (stopAt) teleport(stopAt.x, stopAt.z - 6)
-  }, [lost, startAt])
-
-  useEffect(() => {
-    if (!inForbidden || story.act === 'intro') return
-    const timer = window.setInterval(() => {
-      const outside = Math.hypot(carTelemetry.x - FORBIDDEN.x, carTelemetry.z - FORBIDDEN.z) > FORBIDDEN.radius
-      if (outside) {
-        setInForbidden(false)
-        soundscape.setLot(false)
-        setNotice('Hollow Mile. It is 17:17. It is always 17:17.')
-      }
-    }, 400)
-    return () => window.clearInterval(timer)
-  }, [inForbidden, story.act])
+  }, [enter, open, playing, reachable])
 
   // Global keys: sound and the controls card work everywhere except while typing.
   useEffect(() => {
@@ -226,54 +157,58 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [setSound])
 
-  const onExit = useCallback(() => {
-    soundscape.escape()
-    dispatch({ type: 'escaped' })
-    writeMemory((m) => ({ ...m, escaped: true }))
-    setLeaving(true)
-    window.setTimeout(() => window.location.assign('/'), 3200)
-  }, [])
+  // Real pages begin parked outside their place; a 404 in the lot. The film still plays first.
+  useEffect(() => {
+    if (lost) return teleport(FORBIDDEN.x, FORBIDDEN.z - 14, 0)
+    const parked = STOPS.find((s) => s.place === startAt)
+    if (parked) teleport(parked.x, parked.z - 6)
+  }, [lost, startAt])
 
-  const onSign = useCallback((note: string) => {
-    dispatch({ type: 'signed', note })
-    if (note.trim()) writeMemory((m) => ({ ...m, notes: [...m.notes, note.trim()].slice(-5) }))
-  }, [])
+  // The back door: leaving the lot, and one more townsperson out every minute.
+  useEffect(() => {
+    if (!lost || !playing) return
+    const lot = window.setInterval(() => {
+      if (Math.hypot(carTelemetry.x - FORBIDDEN.x, carTelemetry.z - FORBIDDEN.z) <= FORBIDDEN.radius) return
+      setInForbidden(false)
+      soundscape.setLot(false)
+      window.clearInterval(lot)
+    }, 400)
+    const clock = window.setInterval(() => setMinutes((m) => m + 1), ESCALATE_MS)
+    return () => {
+      window.clearInterval(lot)
+      window.clearInterval(clock)
+    }
+  }, [lost, playing])
 
   // The town's sound comes up under the title card, as the film hands the screen to the world.
   useEffect(() => {
-    if (phase === 'title' || phase === 'drive' || story.act !== 'intro') soundscape.enterTown(TOWN_SOUNDS, lost)
-  }, [phase, story.act, lost])
+    if (phase === 'title' || phase === 'drive' || playing) soundscape.enterTown(TOWN_SOUNDS, lost)
+  }, [phase, playing, lost])
 
-  const guide = objectiveTarget(story)
-  const escaping = inForbidden && story.act === 'arrival'
-  const target = escaping ? TOWN_CENTRE : guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
-  // The back door is night from the first second; the front door only after Room 404.
-  const night = story.act === 'night' || story.act === 'escaped' || lost
-  const ramp = story.act === 'night' || story.act === 'escaped'
-  // Everything from the back door is exclusive to real 404 responses; the homepage never shows it.
+  const night = lost || front.night
   const haunt: Haunt = lost ? 'back' : 'off'
-  // The more the visitor has done, and the more times the road has brought them back, the more are out.
-  const escalation = wraps + story.visited.length + (story.signed ? 1 : 0)
-  const film: FilmShot | null =
-    story.act !== 'intro'
-      ? null
-      : phase === null || phase === 'gate'
-        ? 'gate'
-        : lost
-          ? 'telegram'
-          : phase === 'title'
-            ? 'settle'
-            : 'crane'
+  const objective = lost ? back.cue : front.objective
+  const target = lost ? null : front.target
+  const film: FilmShot | null = playing
+    ? ceremony === 'crowd'
+      ? 'crane'
+      : null
+    : phase === null || phase === 'gate'
+      ? 'gate'
+      : lost
+        ? 'telegram'
+        : phase === 'title'
+          ? 'settle'
+          : 'crane'
 
   if (!supported) {
     return <p className="stage-fallback">Your browser can't draw Hollow Mile in 3D, but the road home above still works.</p>
   }
 
+  const title = open ? TITLES[open] : undefined
+
   return (
-    <section
-      className={`stage${!lost && story.act === 'intro' && phase === 'newsreel' ? ' stage--newsreel' : ''}${leaving ? ' stage--leaving' : ''}`}
-      aria-label="Hollow Mile, a town you can drive around"
-    >
+    <section className="stage" aria-label="Hollow Mile, a town you can drive around">
       <Suspense fallback={<div className="stage-void" />}>
         <WorldCanvas
           roadName={roadName}
@@ -285,88 +220,62 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
             setNotice('The road brought you back into town.')
           }}
           night={night}
-          ramp={ramp}
+          front={!lost}
           haunt={haunt}
-          escalation={escalation}
-          onExit={onExit}
+          escalation={wraps + minutes}
           film={film}
-          filmNight={story.act === 'intro' && (lost || phase !== 'title')}
+          filmNight={!playing && (lost || phase !== 'title')}
           anchor={anchor}
-          island={story.act === 'intro' && (phase === null || phase === 'gate')}
+          island={!playing && (phase === null || phase === 'gate')}
         />
       </Suspense>
 
-      {story.act === 'intro' ? (
+      {!playing ? (
         <Intro
           roadName={roadName}
           variant={lost ? 'lost' : 'town'}
           onSound={setSound}
           onPhase={setPhase}
           onDone={() => {
-            dispatch({ type: 'introDone' })
-            // Far off, on a loudspeaker, to someone who isn't the visitor.
-            if (lost) void voice.play('N1')
+            setPlaying(true)
+            if (lost) {
+              // Far off, on a loudspeaker, to someone who isn't the visitor.
+              void voice.play('N1')
+              return
+            }
+            front.introDone()
             setShowControls(!returning)
-            if (returning && !lost) setNotice('Welcome back to Hollow Mile.')
           }}
         />
       ) : (
         <Hud
-          objective={
-            escaping
-              ? 'You are somewhere nobody was supposed to reach. Drive back into town.'
-              : phoneWaiting
-                ? `${objective(story)} A payphone is ringing by the gas station.`
-                : objective(story)
-          }
-          stop={open || (escaping && reachable?.place !== 'payphone') ? null : reachable}
-          notice={notice}
+          objective={objective}
+          stop={open || ceremony !== 'none' ? null : reachable}
+          notice={inForbidden ? null : notice}
           soundOn={soundOn}
           onToggleSound={() => setSound(!soundOn)}
           onEnter={() => reachable && enter(reachable.place)}
-          onRadio={() => (story.act === 'night' ? setNotice('The radio only hisses tonight.') : enter('radio'))}
         />
       )}
 
-      {story.act !== 'intro' && !leaving && (
+      {playing && ceremony === 'none' && (
         <div className="stage-overlay">
           <Minimap target={target} night={night} />
-          {!open && <Guide target={target && { ...target, label: escaping ? 'Hollow Mile' : guide === 'ramp' ? 'The old road' : ((target as Stop).label ?? '') }} />}
+          {!open && <Guide target={target} />}
           {!open && <TouchStick input={input} />}
           {showControls && !open && <Controls offlineReady={offline.ready} onClose={() => setShowControls(false)} />}
         </div>
       )}
 
-      {open && (
-        <Moment kicker={TITLES[open][0]} title={TITLES[open][1]} onClose={close}>
-          {open === 'diner' && <Diner />}
-          {open === 'drivein' && <DriveIn roadName={roadName} />}
-          {open === 'payphone' && <Payphone roadName={roadName} onHeard={() => dispatch({ type: 'visited', place: 'payphone' })} />}
-          {open === 'radio' && (
-            <Radio roadName={roadName} returning={returning} onHeardJune={() => dispatch({ type: 'heardJune' })} />
-          )}
-          {open === 'register' && (
-            <Register signed={story.signed} previousNotes={readMemory().notes} onSign={onSign} />
-          )}
-          {open === 'room404' && (
-            <Room404
-              roadName={roadName}
-              note={story.note}
-              arrivedAt={arrivedAt}
-              onTwist={() => {
-                close()
-                dispatch({ type: 'twistSeen' })
-              }}
-            />
-          )}
+      {open && title && (
+        <Moment kicker={title[0]} title={title[1]} onClose={close}>
+          {door.moment(open)}
         </Moment>
       )}
 
+      {ceremony === 'photo' && <Photograph />}
       {haze > 0 && <div key={haze} className="stage-haze" aria-hidden="true" />}
-
       <Captions />
-
-      {leaving && <div className="stage-exit" aria-live="polite">All roads open.</div>}
     </section>
   )
 }

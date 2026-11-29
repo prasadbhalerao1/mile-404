@@ -28,6 +28,7 @@ import { Residents, type Haunt } from './haunt/Residents.tsx'
 import { BackDoor } from './haunt/BackDoor.tsx'
 import { FilmCamera } from './film/FilmCamera.tsx'
 import { FilmSet } from './film/FilmSet.tsx'
+import { Welcome } from './welcome/Welcome.tsx'
 import { HALF_SIZE, type Stop } from './town.ts'
 
 const HDRI = '/assets/hdri/goegap_road'
@@ -36,7 +37,7 @@ const HDRI = '/assets/hdri/goegap_road'
 const SUN: [number, number, number] = [81, 20, 54]
 const HAZE = '#b8a47f'
 
-function Lighting({ night, ramp, duration }: { night: boolean; ramp: boolean; duration: number }) {
+function Lighting({ night, duration }: { night: boolean; duration: number }) {
   const { shadowMap } = useQuality()
   return (
     <>
@@ -58,7 +59,7 @@ function Lighting({ night, ramp, duration }: { night: boolean; ramp: boolean; du
         shadow-camera-far={300}
       />
       <fog attach="fog" args={[HAZE, 35, HALF_SIZE + 10]} />
-      <Night night={night} ramp={ramp} duration={duration} />
+      <Night night={night} duration={duration} />
     </>
   )
 }
@@ -70,12 +71,11 @@ export interface WorldCanvasProps {
   readonly input: DriveInput
   /** Act III: the sun sets and the old road opens. */
   readonly night: boolean
-  /** The way out is open: the red line, the old road, and the doors closed for the night. */
-  readonly ramp: boolean
+  /** The homepage: mount the welcome's set pieces (the screen, the mast, the motel, the crowd). */
+  readonly front: boolean
   /** Who is out in the streets (see haunt/Residents.tsx). */
   readonly haunt: Haunt
   readonly escalation: number
-  readonly onExit: () => void
   /** The intro film's current shot, or null once the visitor is driving. */
   readonly film: FilmShot | null
   /** The film opens at night and rewinds into golden hour for the reveal. */
@@ -86,7 +86,7 @@ export interface WorldCanvasProps {
   readonly island: boolean
 }
 
-export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ramp, haunt, escalation, onExit, film, filmNight, anchor, island }: WorldCanvasProps) {
+export default function WorldCanvas({ roadName, onStop, onWrap, input, night, front, haunt, escalation, film, filmNight, anchor, island }: WorldCanvasProps) {
   // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
   const duration = film ? (filmNight ? 0.01 : 5) : night ? 40 : 4
   useEffect(() => {
@@ -121,7 +121,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ra
       aria-hidden="true"
     >
         <color attach="background" args={[HAZE]} />
-        <Lighting night={night || filmNight} ramp={ramp} duration={duration} />
+        <Lighting night={night || filmNight} duration={duration} />
         <LoadingIsland at={anchor} visible={island} />
         <Suspense fallback={null}>
           <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
@@ -131,8 +131,9 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ra
           <Billboards />
           {/* The graveyard of missing pages exists only for visitors who came in on one. */}
           {haunt === 'back' && <Graveyard roadName={roadName} />}
-          <Entrances night={ramp} />
-          <Residents haunt={haunt} escalation={escalation} leaving={ramp} />
+          <Entrances night={false} />
+          <Residents haunt={haunt} escalation={escalation} />
+          {front && <Welcome />}
           <Ambient />
           {haunt === 'back' && <BackDoor roadName={roadName} />}
           {haunt === 'back' && <FilmSet road={roadName} />}
@@ -140,7 +141,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ra
         </Suspense>
         <Suspense fallback={null}>
           <PhysicalProps />
-          <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={ramp} onExit={onExit} cinematic={film !== null} />
+          <Car input={input} onStop={onStop} onWrap={onWrap} payphone={haunt === 'back'} cinematic={film !== null} />
           <Arrived part="car" />
         </Suspense>
         <Warmup />

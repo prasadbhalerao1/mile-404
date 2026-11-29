@@ -13,7 +13,7 @@ import { loadSimulation } from './simulation.ts'
 import { carTelemetry } from './telemetry.ts'
 import { teleportRequest } from './teleport.ts'
 import { film, poseAt } from './film/drive.ts'
-import { CAR_START, HALF_SIZE, OLD_RAMP, stopAt, surfaceAt, type Stop, type SurfaceKind } from './town.ts'
+import { CAR_START, HALF_SIZE, stopAt, surfaceAt, type Stop, type SurfaceKind } from './town.ts'
 
 const START: CarState = { ...CAR_START, heading: 0, speed: 0 }
 /** The listener faces where the camera looks, so a sound on the left of the screen is on the left. */
@@ -31,17 +31,16 @@ interface CarProps {
   readonly onStop: (stop: Stop | null) => void
   readonly onWrap: (count: number) => void
   /** Once true, driving onto the old road ends the story. */
-  readonly rampOpen: boolean
-  readonly onExit: () => void
+  /** The back door's payphone is a place the car can stop at. */
+  readonly payphone: boolean
   /** While the intro film runs, the film owns the camera. */
   readonly cinematic: boolean
 }
 
 const raised = (s: SurfaceKind): boolean => s === 'sidewalk'
 
-export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarProps) {
+export function Car({ input, onStop, onWrap, payphone, cinematic }: CarProps) {
   const { physics } = use(loadSimulation())
-  const exited = useRef(false)
   const rig = useRef<Group>(null)
   const body = useRef<Group>(null)
   const state = useRef({
@@ -161,14 +160,10 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
     const z = s.previous.z + (s.car.z - s.previous.z) * a
     const heading = s.previous.heading + (s.car.heading - s.previous.heading) * a
 
-    const stop = Math.abs(s.car.speed) < 1 ? stopAt(s.car.x, s.car.z, rampOpen) : null
+    const stop = Math.abs(s.car.speed) < 1 ? stopAt(s.car.x, s.car.z, payphone) : null
     if (stop !== s.lastStop) {
       s.lastStop = stop
       onStop(stop)
-    }
-    if (rampOpen && !exited.current && Math.hypot(s.car.x - OLD_RAMP.x, s.car.z - OLD_RAMP.z) < OLD_RAMP.radius) {
-      exited.current = true
-      onExit()
     }
 
     carTelemetry.x = x
@@ -254,7 +249,7 @@ function Headlights() {
       left.current.target = target.current
       right.current.target = target.current
       // The film kills and flickers the lights on cue; otherwise they burn steady.
-      left.current.intensity = right.current.intensity = 60 * (film.active ? film.headlights : 1)
+      left.current.intensity = right.current.intensity = 60 * film.headlights
     }
   })
   return (

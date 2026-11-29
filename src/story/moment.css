@@ -115,7 +115,8 @@
 
 .moment .handwriting {
   overflow-wrap: anywhere;
-  font-family: 'Homemade Apple', cursive;
+  font-family: 'Caveat Variable', 'Caveat', cursive;
+  font-weight: 500;
   font-size: 1.05rem;
   line-height: 1.9;
   color: #1f2d5a;
@@ -159,7 +160,8 @@
   border: 1px solid var(--asphalt);
   border-radius: 3px;
   background: #fffdf6;
-  font-family: 'Homemade Apple', cursive;
+  font-family: 'Caveat Variable', 'Caveat', cursive;
+  font-weight: 500;
   font-size: 1rem;
   line-height: 1.8;
   resize: vertical;

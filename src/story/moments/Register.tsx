@@ -29,7 +29,7 @@ type Sending =
 const when = (at: number): string => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
 /**
- * The Milepost Motel register. Signing it is how the visitor gets the key to Room 404, and every
+ * The Milepost Motel register. Signing it is how the visitor gets the key to the sign's disconnect box, and every
  * note written here is shared with whoever gets lost next.
  */
 export function Register({ signed, previousNotes, onSign }: RegisterProps) {
@@ -110,7 +110,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
     <>
       <p>
         A leather register lies open on the front desk. The pen is still uncapped. Behind the desk, every hook on the
-        key rack is empty except one: 404.
+        key rack is empty except one, tagged in faded ink: SIGN.
       </p>
       <div className="register" role="region" tabIndex={0} aria-label="The register's pages">
         <ol className="register__page" aria-label="Guests in 1961">
@@ -189,7 +189,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
       {signed ? (
         <>
           <p className="found" role="status" ref={confirmation} tabIndex={-1}>
-            You signed the register. Key 404 is lying on the desk. Nobody took it off the hook.
+            You signed the register. The key tagged SIGN is lying on the desk. Nobody took it off the hook.
           </p>
           <SendStatus sending={sending} onRetry={() => void send(note.trim())} />
           {/* The key is already given; a note the desk refused can be written again. */}

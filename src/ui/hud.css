@@ -58,7 +58,8 @@
 
 .hud-clipboard__objective {
   margin: 0;
-  font-family: 'Homemade Apple', cursive;
+  font-family: 'Caveat Variable', 'Caveat', cursive;
+  font-weight: 500;
   font-size: 0.95rem;
   line-height: 1.7;
   color: #1f2d5a;

@@ -6,7 +6,7 @@ import { LAMPS, POWER_LINE_X } from './furniture.ts'
 import { useOpaqueCar } from './carModel.ts'
 import { PowerLine } from './PowerLine.tsx'
 import { Sign } from './Town.tsx'
-import { FRONTAGE, HALF_SIZE, MOTEL_ROOMS, PAYPHONE, buildingAt, roomDoorZ, surfaceAt } from './town.ts'
+import { FRONTAGE, HALF_SIZE, PAYPHONE, buildingAt, roomDoorZ, surfaceAt } from './town.ts'
 
 type Vec3 = [number, number, number]
 
@@ -112,7 +112,7 @@ function Leftovers() {
     })
     // A pair of shoes outside Room 404, side by side, laces still tied.
     const doorX = FRONTAGE + 7.5
-    for (const dz of [-0.12, 0.12]) k.box('trim', doorX + 0.5, 0.25, roomDoorZ(MOTEL_ROOMS.indexOf(404)) + 0.5 + dz, 0.28, 0.09, 0.11, '#3a2a20')
+    for (const dz of [-0.12, 0.12]) k.box('trim', doorX + 0.5, 0.25, roomDoorZ(3) + 0.5 + dz, 0.28, 0.09, 0.11, '#3a2a20')
     // A phone booth by the gas station, its receiver hanging off the hook.
     k.at(PAYPHONE.x, PAYPHONE.z, -Math.PI / 2, () => {
       k.box('trim', 0, 1.15, 0, 0.9, 2.3, 0.9, '#c8c3b4')

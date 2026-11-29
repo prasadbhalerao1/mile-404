@@ -3,7 +3,7 @@ import '@fontsource-variable/overpass'
 import '@fontsource/alfa-slab-one'
 import '@fontsource/yellowtail'
 import '@fontsource/courier-prime'
-import '@fontsource/homemade-apple'
+import '@fontsource-variable/caveat'
 
 /** Resolve once the faces painted onto 3D signs are ready, so canvas lettering never falls back. */
 export function signFontsReady(): Promise<unknown> {

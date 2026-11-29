@@ -1,0 +1,49 @@
+.photograph {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgb(6 5 4 / 0.94);
+  animation: photograph-in 1.6s ease both;
+}
+
+.photograph__print {
+  width: min(860px, calc(100vw - 32px));
+  margin: 0;
+  padding: clamp(10px, 2vw, 18px) clamp(10px, 2vw, 18px) clamp(38px, 6vw, 56px);
+  background: #efe7d4;
+  box-shadow: 0 30px 90px rgb(0 0 0 / 0.7);
+  transform: rotate(-1.2deg);
+}
+
+.photograph__print img,
+.photograph__blank {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #3a3026;
+  filter: sepia(0.85) grayscale(0.35) contrast(1.15) brightness(1.7);
+}
+
+.photograph__print figcaption {
+  margin-top: 12px;
+  font-family: 'Caveat Variable', 'Caveat', cursive;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 2.4vw, 1.25rem);
+  color: #2a2620;
+  text-align: center;
+}
+
+@keyframes photograph-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photograph {
+    animation: none;
+  }
+}

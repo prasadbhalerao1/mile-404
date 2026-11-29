@@ -74,7 +74,7 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'house3', x0: 64, x1: 72, z0: 12, z1: 19, height: 4.4, faces: 'south' },
 ]
 
-export const MOTEL_ROOMS = [401, 402, 403, 404, 405, 406] as const
+export const MOTEL_ROOMS = [11, 12, 13, 14, 15, 16] as const
 /** Room doors along the motel's street-facing wall, south to north. */
 export const roomDoorZ = (index: number): number => 18.5 + index * 4.4
 const motelFront = FRONTAGE + 7.5
@@ -103,6 +103,7 @@ export const ROADS: readonly Rect[] = [
 /** Narrower spur roads: to the drive-in, and the motel's service lane round the back. */
 export const SPURS: readonly Rect[] = [
   { x0: -46.5, x1: -42.5, z0: R, z1: 40 },
+  { x0: -LOOP, x1: -42.5, z0: 40, z1: 44 },
 ]
 
 /** Concrete lots and forecourts: parking, the gas station apron, the motel lot. */
@@ -143,17 +144,6 @@ export function buildingAt(x: number, z: number, pad = 0): Building | null {
 
 /** The forbidden lot outside town where missing pages end up. Broken URLs arrive here. */
 export const FORBIDDEN = { x: 62, z: -64, radius: 28 } as const
-
-/** The old road out at Mile 404, behind the motel: the way out, revealed after Room 404. */
-export const OLD_RAMP = { x: 50, z: 70, radius: 7 } as const
-/** The red line June drew from the motel's back lot to the old road. */
-export const RED_LINE: readonly [number, number][] = [
-  [motelFront + 14, 26],
-  [motelFront + 15, 38],
-  [motelFront + 18, 50],
-  [42, 60],
-  [OLD_RAMP.x, OLD_RAMP.z],
-]
 
 export const WATER_TOWER = { x: -38, z: -20 } as const
 export const DRIVE_IN = { x: -66, z: 30 } as const

@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Frustum, Matrix4, Object3D, Sphere, Vector3, type InstancedMesh } from 'three'
 import { carTelemetry } from '../telemetry.ts'
-import { FRONTAGE, RED_LINE, buildingAt, roomDoorZ } from '../town.ts'
+import { FRONTAGE, buildingAt, roomDoorZ } from '../town.ts'
 import { figureGeometry, type FigureKind } from './figures.ts'
 
 export type Haunt = 'off' | 'back' | 'night'
@@ -16,7 +16,6 @@ interface Station {
 }
 
 const MOTEL = { x: FRONTAGE + 7.5, z: roomDoorZ(3) }
-const KINDS: FigureKind[] = ['man', 'woman', 'man', 'child', 'woman', 'man']
 
 // In the order they appear: the more the visitor has done, the more of the town is out.
 const STATIONS: Station[] = [
@@ -41,34 +40,14 @@ const STATIONS: Station[] = [
   { x: -60, z: 33, kind: 'man', face: 'car' },
 ]
 
-/** Both verges of the red line: the whole town turned out to watch the visitor leave. */
-function verges(): Station[] {
-  const out: Station[] = []
-  for (let i = 0; i < RED_LINE.length - 1; i++) {
-    const [ax, az] = RED_LINE[i]!
-    const [bx, bz] = RED_LINE[i + 1]!
-    const len = Math.hypot(bx - ax, bz - az)
-    const nx = -(bz - az) / len
-    const nz = (bx - ax) / len
-    for (let t = 0.2; t < 1; t += 0.3) {
-      const x = ax + (bx - ax) * t
-      const z = az + (bz - az) * t
-      for (const side of [-1, 1]) out.push({ x: x + nx * 4.5 * side, z: z + nz * 4.5 * side, kind: KINDS[out.length % KINDS.length]!, face: 'car' })
-    }
-  }
-  return out
-}
-const VERGES = verges()
 
 interface ResidentsProps {
   readonly haunt: Haunt
   /** How far the night has gone: loops of the town plus story steps. More of them come out. */
   readonly escalation: number
-  /** The way out is open: the verges fill. */
-  readonly leaving: boolean
 }
 
-const MAX = STATIONS.length + VERGES.length + 1
+const MAX = STATIONS.length + 1
 
 // One town per page, so the townspeople's state lives at module scope, outside React.
 const STATE = { follower: { x: 0, z: -20, placed: false }, yaw: new Map<number, number>() }
@@ -79,7 +58,7 @@ const HIDDEN = new Matrix4().makeScale(0, 0, 0)
  * The townspeople. The one rule: nothing moves while it is on screen. Off screen they turn to face
  * the car, more of them come out, and one of them is always a little closer behind than before.
  */
-export function Residents({ haunt, escalation, leaving }: ResidentsProps) {
+export function Residents({ haunt, escalation }: ResidentsProps) {
   const camera = useThree((state) => state.camera)
   const meshes = useRef<Partial<Record<FigureKind, InstancedMesh | null>>>({})
 
@@ -87,8 +66,8 @@ export function Residents({ haunt, escalation, leaving }: ResidentsProps) {
     if (haunt === 'off') return []
     const count = haunt === 'back' ? 6 + escalation * 3 : 4 + escalation * 3
     const shown = STATIONS.slice(0, Math.min(STATIONS.length, count))
-    return leaving ? [...shown, ...VERGES] : shown
-  }, [haunt, escalation, leaving])
+    return shown
+  }, [haunt, escalation])
 
   useEffect(() => {
     STATE.follower.placed = false

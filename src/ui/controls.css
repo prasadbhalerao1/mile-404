@@ -71,7 +71,8 @@
 
 .controls__note {
   margin: 12px 0 10px;
-  font-family: 'Homemade Apple', cursive;
+  font-family: 'Caveat Variable', 'Caveat', cursive;
+  font-weight: 500;
   font-size: 0.85rem;
   line-height: 1.8;
   color: #1f2d5a;

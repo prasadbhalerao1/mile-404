@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { getTown } from './architecture/buildings.ts'
 import type { ColliderSpec } from './architecture/kit.ts'
 import { PROPS, furnitureColliders } from './furniture.ts'
-import { BUILDINGS, CAR_START, CROSS_SIDEWALK_EXTENT, FRONTAGE, HALF_SIZE, OLD_RAMP, RED_LINE, STOPS, buildingAt, surfaceAt } from './town.ts'
+import { BUILDINGS, CAR_START, CROSS_SIDEWALK_EXTENT, FRONTAGE, HALF_SIZE, LOOP, STOPS, buildingAt, surfaceAt } from './town.ts'
+
+const ROAD_HALF = 4.5
 
 /** Distance from a point to a collider's edge (negative inside). */
 function clearance(c: ColliderSpec, x: number, z: number): number {
@@ -37,8 +39,8 @@ describe('Hollow Mile layout', () => {
     }
   })
 
-  it('leaves room for the car at every stop, the start and along the red line', () => {
-    const spots = [...STOPS.map((s) => [s.x, s.z, s.place] as const), [CAR_START.x, CAR_START.z, 'start'] as const, ...RED_LINE.map(([x, z]) => [x, z, 'red line'] as const)]
+  it('leaves room for the car at every stop and the start', () => {
+    const spots = [...STOPS.map((s) => [s.x, s.z, s.place] as const), [CAR_START.x, CAR_START.z, 'start'] as const]
     for (const [x, z, label] of spots) {
       const tightest = Math.min(...colliders.map((c) => clearance(c, x, z)))
       expect(tightest, `${label} at ${x}, ${z}`).toBeGreaterThan(1)
@@ -49,8 +51,12 @@ describe('Hollow Mile layout', () => {
     for (const p of PROPS) expect(buildingAt(p.x, p.z), `${p.kind} at ${p.x}, ${p.z}`).toBeNull()
   })
 
-  it('keeps the old road inside the town and the start on the road', () => {
-    expect(Math.hypot(OLD_RAMP.x, OLD_RAMP.z)).toBeLessThan(HALF_SIZE)
+  it('keeps the loop road inside the town and the start on the road', () => {
+    expect(LOOP + ROAD_HALF).toBeLessThan(HALF_SIZE)
+    for (const s of [-1, 1]) {
+      expect(surfaceAt(s * LOOP, 30)).toBe('road')
+      expect(surfaceAt(30, s * LOOP)).toBe('road')
+    }
     expect(surfaceAt(CAR_START.x, CAR_START.z)).toBe('road')
     expect(surfaceAt(0, 0)).toBe('road')
     expect(surfaceAt(6, -40)).toBe('sidewalk')

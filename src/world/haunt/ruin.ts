@@ -64,6 +64,8 @@ export const RUIN: Decay = {
   },
   sign(spec: SignSpec): SignSpec {
     const roll = chance(spec.position.x, spec.position.y, spec.position.z, 7)
+    // Every room number in the ruined motel reads the same.
+    if (spec.lines.length === 1 && /^\d{1,2}$/.test(spec.lines[0]!)) return { ...spec, lines: ['404'], roll: (roll - 0.5) * 0.4 }
     // Only the motel's VACANCY keeps its light; every other sign is dead and hangs crooked.
     if (spec.always) return { ...spec, roll: (roll - 0.5) * 0.08 }
     return { ...spec, glow: 0, roll: (roll - 0.5) * 0.5, background: weather(spec.background, 0.5), ink: weather(spec.ink, 0.35) }

@@ -6,6 +6,7 @@ import { RUIN } from './haunt/ruin.ts'
 import type { KitMaterial } from './architecture/kit.ts'
 import { registerGlow, strike } from './glow.ts'
 import { useSurface } from './materials.ts'
+import { townMaterials } from './townMaterials.ts'
 import { signTexture, type SignStyle } from './signs.ts'
 
 interface SignProps {
@@ -106,6 +107,9 @@ export function Town({ roadName, ruined = false }: { roadName: string; ruined?: 
   const kit = getTown(ruined ? RUIN : undefined)
   const geometries = useMemo(() => kit.merged(), [kit])
   const materials = useKitMaterials()
+  useEffect(() => {
+    townMaterials.current = materials
+  }, [materials])
 
   // Windows and neon follow the clock: dark glass by day, warm light and colour after dusk.
   useEffect(() => {

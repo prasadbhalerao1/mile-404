@@ -39,14 +39,12 @@ export interface TownSounds {
   readonly emitters: readonly Omit<Emitter, 'loop'>[]
   readonly diner: Vec
   readonly church: Vec
-  readonly redLine: readonly [number, number][]
-  readonly ramp: Vec
   readonly trailers: Vec
   readonly payphone: Vec
 }
 
-/** How long after nightfall the payphone starts ringing: after June, the bell and the first motif. */
-const RING_AFTER = 34_000
+/** How long after a back-door visitor arrives before the payphone starts ringing. */
+const RING_AFTER = 75_000
 const RING_REACH = 60
 
 class Soundscape {
@@ -64,7 +62,7 @@ class Soundscape {
   private surface: SurfaceKind = 'road'
   /** After nightfall the whole town holds its breath for a few seconds before the night begins. */
   private hushUntil = 0
-  private nightAt = 0
+  private ringFrom = 0
   /** Lets the page keep a lasting, silent cue while the phone rings. */
   onRing: (() => void) | null = null
   private ring: Loop | null = null
@@ -105,6 +103,7 @@ class Soundscape {
       { at: town.trailers, radius: 26, when: 'night', play: () => void audio.play(W('dogs'), 'ambience', 0.35, { position: { ...town.trailers, x: town.trailers.x + 30 }, near: 20 }) },
     ]
     this.dark = lost
+    if (lost) this.ringFrom = performance.now() + RING_AFTER
     this.setLot(lost)
   }
 
@@ -138,7 +137,6 @@ class Soundscape {
   nightfall(): void {
     if (this.night) return
     this.night = true
-    this.nightAt = performance.now()
     this.beds.cicadas?.fade(0, 0.06)
     this.beds.wind?.fade(0.03, 1)
     // Not only the insects: the diner, the radios, the neon, everything stops with them.
@@ -161,6 +159,17 @@ class Soundscape {
       this.beds.pulse ??= audio.loop(W('pulse'), { bus: 'music', level: 0 })
     }, 13000)
     window.setTimeout(() => void audio.play(W('motif-night'), 'music', 0.55), 26000)
+  }
+
+  /** Total silence: every bus but the voice drops away for a moment, then comes back as it was. */
+  silence(ms: number): void {
+    const buses = ['ambience', 'music', 'effects'] as const
+    for (const bus of buses) audio.setBus(bus, 0, 0.15)
+    window.setTimeout(() => {
+      audio.setBus('ambience', 0.8, 2.5)
+      audio.setBus('music', 0.7, 2.5)
+      audio.setBus('effects', 1, 1.5)
+    }, ms)
   }
 
   /** The way out: everything that frightened falls away, and the motif finally resolves. */
@@ -226,7 +235,6 @@ class Soundscape {
     audio.listen(car.x, car.z, forward.x, forward.z)
     this.drive(car)
     this.place(car)
-    this.redLine(car)
   }
 
   /** After dark the payphone by the gas station rings for the visitor, and keeps ringing until answered. */
@@ -234,7 +242,7 @@ class Soundscape {
     const town = this.town
     if (!town || this.phone === 'answered') return
     const d = Math.hypot(car.x - town.payphone.x, car.z - town.payphone.z)
-    const due = this.night && performance.now() - this.nightAt > RING_AFTER && !this.inLot && !this.escaped
+    const due = this.ringFrom > 0 && performance.now() > this.ringFrom && !this.inLot && !this.escaped
     if (due && this.phone === 'waiting' && d < RING_REACH) {
       voice.caption('[A payphone is ringing by the gas station.]', 4500)
       this.phone = 'ringing'
@@ -293,18 +301,6 @@ class Soundscape {
         cue.play()
       }
     }
-  }
-
-  /** At night the red line has a heartbeat; it quickens and climbs as the old road gets close. */
-  private redLine(car: { x: number; z: number }): void {
-    const pulse = this.beds.pulse
-    const town = this.town
-    if (!pulse || !town || this.escaped) return
-    let nearest = Infinity
-    for (const [x, z] of town.redLine) nearest = Math.min(nearest, Math.hypot(car.x - x, car.z - z))
-    const toRamp = Math.hypot(car.x - town.ramp.x, car.z - town.ramp.z)
-    pulse.fade(Math.max(0, Math.min(0.55, (40 - nearest) / 40)) * 0.6, 0.8)
-    pulse.rate(1 + Math.max(0, Math.min(0.35, (60 - toRamp) / 60 * 0.35)), 1)
   }
 
   private fragment(): void {

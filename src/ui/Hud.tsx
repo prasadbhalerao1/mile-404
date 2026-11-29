@@ -5,30 +5,29 @@ import type { Stop } from '../world/town.ts'
 import './hud.css'
 
 interface HudProps {
-  readonly objective: string
+  /** Null hides the clipboard: the 404 has nothing to do but look around. */
+  readonly objective: string | null
   readonly stop: Stop | null
   readonly notice: string | null
   readonly soundOn: boolean
   readonly onToggleSound: () => void
   readonly onEnter: () => void
-  readonly onRadio: () => void
 }
 
-/** The in-world HUD: June's clipboard, the parking prompt, captions and the radio. */
-export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, onRadio }: HudProps) {
+/** The in-world HUD: the clipboard, the parking prompt, sound and volume. */
+export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter }: HudProps) {
   const [volume, setVolume] = useState(() => Math.round(audio.masterVolume * 100))
   return (
     <div className="hud">
-      <aside className="hud-clipboard" aria-label="What to do next">
-        <span className="hud-clipboard__clip" aria-hidden="true" />
-        <p className="hud-clipboard__title">To do</p>
-        <p className="hud-clipboard__objective">{objective}</p>
-      </aside>
+      {objective && (
+        <aside className="hud-clipboard" aria-label="What to do next">
+          <span className="hud-clipboard__clip" aria-hidden="true" />
+          <p className="hud-clipboard__title">To do</p>
+          <p className="hud-clipboard__objective">{objective}</p>
+        </aside>
+      )}
 
       <div className="hud-controls">
-        <button type="button" className="hud-button" onClick={onRadio}>
-          📻 Radio <kbd>T</kbd>
-        </button>
         <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound}>
           {soundOn ? '🔊 Sound on' : '🔇 Sound off'}
         </button>

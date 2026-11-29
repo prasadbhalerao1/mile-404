@@ -31,6 +31,11 @@ export function Radio({ roadName, returning, onHeardJune }: RadioProps) {
   const [readout, setReadout] = useState('Static')
   const history = useRef<string[]>([])
   const playing = useRef(0)
+  // Held in a ref: a new callback from the parent must not restart what is already playing.
+  const heard = useRef(onHeardJune)
+  useEffect(() => {
+    heard.current = onHeardJune
+  })
 
   useEffect(() => () => voice.stop(), [])
 
@@ -62,10 +67,10 @@ export function Radio({ roadName, returning, onHeardJune }: RadioProps) {
         if (run !== playing.current) return
         await voice.play(line)
       }
-      if (key === '40.4' && run === playing.current) onHeardJune()
+      if (key === '40.4' && run === playing.current) heard.current()
     }, 450)
     return () => window.clearTimeout(timer)
-  }, [frequency, onHeardJune, returning, roadName])
+  }, [frequency, returning, roadName])
 
   const position = ((frequency - MIN) / (MAX - MIN)) * 100
 
