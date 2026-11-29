@@ -18,7 +18,10 @@ export class DriveInput {
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (this.paused) return
     if (event.ctrlKey || event.metaKey || event.altKey) return
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+    // Arrow keys belong to whatever form control has focus (the picture picker, a note).
+    const target = event.target
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return
+    if (target instanceof HTMLElement && target.isContentEditable) return
     if (Object.values(KEYS).some((codes) => (codes as readonly string[]).includes(event.code))) {
       event.preventDefault()
       this.held.add(event.code)

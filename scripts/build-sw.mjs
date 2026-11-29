@@ -87,7 +87,8 @@ async function precache() {
         await cache.put(url, previous)
         continue
       }
-      const response = await fetch(url)
+      // Revalidated, so an unhashed file (audio, models) is never an older copy from the HTTP cache.
+      const response = await fetch(url, { cache: 'no-cache' })
       if (!response.ok || response.type !== 'basic') throw new Error(url + ' answered ' + response.status)
       await cache.put(url, response)
     }
@@ -98,7 +99,9 @@ async function precache() {
 
 self.addEventListener('install', (event) => {
   // If any file fails, the install fails and the previous copy keeps working untouched.
-  event.waitUntil(precache().then(() => self.skipWaiting()))
+  // No skipWaiting: open tabs keep the version they started with (and its code chunks) until they
+  // are closed; the new copy takes over on the next visit.
+  event.waitUntil(precache())
 })
 
 self.addEventListener('activate', (event) => {
@@ -124,8 +127,10 @@ async function navigate(request) {
     }
     // Offline, the origin cannot be asked, so the 404 is made here: the same document, the same status.
     const missing = await cache.match('/404.html')
-    const headers = { 'Content-Type': 'text/html; charset=utf-8' }
-    headers[OFFLINE] = '1'
+    // The cached document's own headers, security policy included.
+    const headers = new Headers(missing ? missing.headers : undefined)
+    headers.set('Content-Type', 'text/html; charset=utf-8')
+    headers.set(OFFLINE, '1')
     return new Response(missing ? await missing.blob() : 'Not found', { status: 404, statusText: 'Not Found', headers })
   }
 }

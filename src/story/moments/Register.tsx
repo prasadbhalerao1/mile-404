@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchPage, newRequestId, ownEntries, postEntry, rememberEntry, reportEntry } from '../../register/client.ts'
-import { MESSAGE_LIMIT, NAME_LIMIT, type RegisterEntry } from '../../register/validate.ts'
+import { MESSAGE_LIMIT, NAME_LIMIT, length, type RegisterEntry } from '../../register/validate.ts'
 
 const OLD_ENTRIES = [
   ['M. Carter', '1961', 'Stayed one night.'],
@@ -192,6 +192,25 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
             You signed the register. Key 404 is lying on the desk. Nobody took it off the hook.
           </p>
           <SendStatus sending={sending} onRetry={() => void send(note.trim())} />
+          {/* The key is already given; a note the desk refused can be written again. */}
+          {sending.state === 'rejected' && (
+            <form
+              className="register__form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (note.trim() && length(note) <= MESSAGE_LIMIT) void send(note.trim())
+              }}
+            >
+              <label htmlFor="register-again">Write your note again</label>
+              <textarea id="register-again" rows={2} value={note} onChange={(event) => setNote(event.target.value)} />
+              <small>{MESSAGE_LIMIT - length(note)} characters left.</small>
+              <div className="register__actions">
+                <button type="submit" className="action" disabled={!note.trim() || length(note) > MESSAGE_LIMIT}>
+                  Add it to the register
+                </button>
+              </div>
+            </form>
+          )}
         </>
       ) : (
         <form
@@ -199,6 +218,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
           onSubmit={(event) => {
             event.preventDefault()
             const words = note.trim()
+            if (length(words) > MESSAGE_LIMIT) return
             onSign(words)
             if (words) void send(words)
           }}
@@ -206,9 +226,9 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
           <label htmlFor="register-name">Name (optional)</label>
           <input id="register-name" maxLength={NAME_LIMIT} value={name} autoComplete="off" onChange={(event) => setName(event.target.value)} />
           <label htmlFor="register-note">Leave a note for the next traveller who gets lost (optional)</label>
-          <textarea id="register-note" maxLength={MESSAGE_LIMIT} rows={2} value={note} onChange={(event) => setNote(event.target.value)} aria-describedby="register-note-help" />
+          <textarea id="register-note" maxLength={MESSAGE_LIMIT * 2} rows={2} value={note} onChange={(event) => setNote(event.target.value)} aria-describedby="register-note-help" />
           <small id="register-note-help">
-            {MESSAGE_LIMIT - note.length} characters left. Every traveller after you will read it. Please leave out names, addresses and phone numbers.
+            {MESSAGE_LIMIT - length(note)} characters left. Every traveller after you will read it. Please leave out names, addresses and phone numbers.
           </small>
           <div className="register__actions">
             <button type="submit" className="action">

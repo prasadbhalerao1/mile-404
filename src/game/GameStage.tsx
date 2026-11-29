@@ -153,7 +153,9 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       // Never steal browser shortcuts such as Ctrl+R or Cmd+R.
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
-      if ((event.key === 'Enter' || event.key === 'e') && reachable) {
+      // Enter on a focused link or button (the Home link above all) must do what that control says.
+      const control = event.target instanceof Element && event.target.closest('a, button, select, [role="button"]')
+      if ((event.key === 'Enter' || event.key === 'e') && reachable && !control) {
         event.preventDefault()
         enter(reachable.place)
       }

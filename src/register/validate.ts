@@ -14,7 +14,11 @@ export const DEFAULT_NAME = 'a traveller'
 export function clean(text: string): string {
   return text
     .normalize('NFKC')
-    .replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ')
+    // Every control and format character goes, except a joiner inside an emoji sequence.
+    .replace(/(?!\u200D)[\p{C}\p{Zl}\p{Zp}]/gu, ' ')
+    .replace(/(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, '')
+    // Hangul and Braille fillers draw nothing.
+    .replace(/[\u115F\u1160\u3164\uFFA0\u2800]/gu, ' ')
     .replace(/(\p{M}{2})\p{M}+/gu, '$1')
     .replace(/\s+/gu, ' ')
     .trim()
@@ -23,7 +27,7 @@ export function clean(text: string): string {
 /** Length as a reader counts it: code points, not UTF-16 units. */
 export const length = (text: string): number => [...text].length
 
-const LINK = /(https?:|www\.|:\/\/|\b[a-z0-9-]{2,}\s?\.\s?(com|net|org|io|ru|cn|xyz|ly|gg|co|me|app|dev|link|site|info|biz|top|tk|in|uk|us)\b)/i
+const LINK = /(https?:|www\.|:\/\/|\b[a-z0-9-]{2,}\s?\.\s?[a-z]{2,}\b)/i
 const REPEATED = /(.)\1{7,}/u
 
 // Stems matched inside the letters-only form of the text. Kept short and deliberate: the register
@@ -45,7 +49,9 @@ function folded(text: string): { letters: string; words: string[] } {
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .replace(/[013457@$!]/g, (c) => LEET[c] ?? c)
-  return { letters: lower.replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1'), words: lower.split(/[^a-z]+/).filter(Boolean) }
+  // "n.a.z.i" and "k y s" are read as the words they spell.
+  const joined = lower.replace(/(?<=\b[a-z])[^a-z0-9]+(?=[a-z]\b)/g, '')
+  return { letters: lower.replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1'), words: joined.split(/[^a-z]+/).filter(Boolean) }
 }
 
 function blocked(text: string): boolean {
@@ -64,10 +70,12 @@ export type Verdict =
 export function validate(rawName: unknown, rawMessage: unknown): Verdict {
   const message = clean(typeof rawMessage === 'string' ? rawMessage : '')
   const name = clean(typeof rawName === 'string' ? rawName : '')
-  if (!message) return { ok: false, reason: 'empty' }
+  // A note of nothing but marks or invisible characters is still a blank page.
+  if (!/[\p{L}\p{N}\p{S}\p{P}]/u.test(message.replace(/\p{M}/gu, ''))) return { ok: false, reason: 'empty' }
   if (length(message) > MESSAGE_LIMIT) return { ok: false, reason: 'too-long' }
   if (length(name) > NAME_LIMIT) return { ok: false, reason: 'name-too-long' }
-  const both = `${name} ${message}`
+  // Ideographic full stops are dots too, as far as addresses go.
+  const both = `${name} ${message}`.replace(/[\u3002\uFF61]/g, '.')
   if (LINK.test(both)) return { ok: false, reason: 'link' }
   if (REPEATED.test(both)) return { ok: false, reason: 'repetitive' }
   if (blocked(name) || blocked(message)) return { ok: false, reason: 'blocked' }

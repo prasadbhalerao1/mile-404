@@ -32,10 +32,11 @@ const LIMITS = {
   daily: { span: 24 * 60 * MINUTE, max: 12 },
   /** Everyone together, so a botnet cannot fill the register in one night. */
   everyone: { span: 10 * MINUTE, max: 240 },
-  reports: { span: 10 * MINUTE, max: 10 },
+  /** Few enough that a handful of addresses cannot empty the register. */
+  reports: { span: 60 * MINUTE, max: 5 },
 } as const
 /** Reports from this many different visitors take an entry down until someone looks at it. */
-const HIDE_AFTER = 3
+const HIDE_AFTER = 5
 const MAX_BODY = 2048
 
 const HEADERS = {
@@ -149,17 +150,17 @@ export async function create(request: Request, env: RegisterEnv): Promise<Respon
   if (!verdict.ok) return fail(verdict.reason, 422)
 
   const now = Date.now()
-  if (!(await allow(db, client, LIMITS.burst, now)) || !(await allow(db, client, LIMITS.daily, now))) {
-    return fail('rate', 429, { 'Retry-After': '600' })
-  }
-  if (!(await allow(db, 'all', LIMITS.everyone, now))) return fail('full', 503, { 'Retry-After': '600' })
-
   // Identical words from different visitors are fine; the same visitor repeating them is not.
+  // Checked before the rate limit, so a refused repeat does not use up the visitor's allowance.
   const repeat = await db
     .prepare('SELECT 1 AS x FROM entries WHERE client = ?1 AND message = ?2 AND created_at > ?3 LIMIT 1')
     .bind(client, verdict.message, now - LIMITS.daily.span)
     .first()
   if (repeat) return fail('duplicate', 409)
+  if (!(await allow(db, client, LIMITS.burst, now)) || !(await allow(db, client, LIMITS.daily, now))) {
+    return fail('rate', 429, { 'Retry-After': '600' })
+  }
+  if (!(await allow(db, 'all', LIMITS.everyone, now))) return fail('full', 503, { 'Retry-After': '600' })
 
   await db
     .prepare('INSERT INTO entries (id, name, message, created_at, client, request_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (client, request_id) DO NOTHING')
@@ -202,14 +203,19 @@ function sameToken(a: string, b: string): boolean {
   return diff === 0
 }
 
-/** Removal by the operator: `DELETE /api/register?id=…` with `Authorization: Bearer <ADMIN_TOKEN>`. */
+/**
+ * The operator: `DELETE /api/register?id=…` hides an entry, `PATCH /api/register?id=…` restores one
+ * that reports took down. Both need `Authorization: Bearer <ADMIN_TOKEN>`.
+ */
 export async function remove(request: Request, env: RegisterEnv): Promise<Response> {
   const token = env.ADMIN_TOKEN
   const given = (request.headers.get('Authorization') ?? '').replace(/^Bearer /, '')
   if (!token || !env.DB || !sameToken(given, token)) return fail('not-found', 404)
   const id = new URL(request.url).searchParams.get('id') ?? ''
   if (!/^[0-9a-f-]{36}$/.test(id)) return fail('bad-request', 400)
-  await env.DB.prepare('UPDATE entries SET hidden = 1 WHERE id = ?1').bind(id).run()
+  const restore = request.method === 'PATCH'
+  await env.DB.prepare(restore ? 'UPDATE entries SET hidden = 0, reports = 0 WHERE id = ?1' : 'UPDATE entries SET hidden = 1 WHERE id = ?1').bind(id).run()
+  if (restore) await env.DB.prepare('DELETE FROM reports WHERE entry_id = ?1').bind(id).run()
   return json({ ok: true })
 }
 
@@ -219,8 +225,8 @@ export async function handle(request: Request, env: RegisterEnv, route: 'entries
     if (route === 'report') return request.method === 'POST' ? await report(request, env) : fail('method', 405, { Allow: 'POST' })
     if (request.method === 'GET' || request.method === 'HEAD') return await list(request, env)
     if (request.method === 'POST') return await create(request, env)
-    if (request.method === 'DELETE') return await remove(request, env)
-    return fail('method', 405, { Allow: 'GET, POST' })
+    if (request.method === 'DELETE' || request.method === 'PATCH') return await remove(request, env)
+    return fail('method', 405, { Allow: 'GET, HEAD, POST, DELETE, PATCH' })
   } catch {
     return fail('unavailable', 503)
   }

@@ -77,4 +77,4 @@ re-processed from this project's own voice recordings.
 ## Phase 4: the payphone
 The payphone's bell ringer, the hang-up and the dial tone are synthesised with ffmpeg in
 `tools/audio/make_world_audio.sh`. June's and the operator's lines on the phone are this project's own
-voice recordings (J3, N8) filtered down a telephone band in the same script. No new samples.
+voice recording (N2) filtered down a telephone band in the same script; June's line on the phone is text only for now. No new samples.
