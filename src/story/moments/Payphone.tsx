@@ -44,11 +44,13 @@ export function Payphone({ roadName, onHeard }: { roadName: string; onHeard: () 
   return (
     <>
       <p>The receiver is warm, as if someone has only just put it down. Above the dial, a small window is lit. It reads:</p>
-      <p className="payphone__window" aria-label={`The window reads: calling from ${roadName}`}>
+      <p className="payphone__window">
         <span className="payphone__label">Calling from</span>
+        <span className="visually-hidden">: </span>
         {roadName}
       </p>
-      <div className="payphone__line">
+      {/* The dialog's own live region: captions outside a modal may not be read. */}
+      <div className="payphone__line" aria-live="polite">
         {beat === 'lifted' && <p>Breathing on the line.</p>}
         {beat !== 'lifted' && (
           <p>

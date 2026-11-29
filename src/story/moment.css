@@ -95,6 +95,7 @@
 }
 
 .moment__leave {
+  min-height: 44px;
   margin-top: 24px;
   padding: 8px 0;
   border: 0;
@@ -113,6 +114,7 @@
 }
 
 .moment .handwriting {
+  overflow-wrap: anywhere;
   font-family: 'Homemade Apple', cursive;
   font-size: 1.05rem;
   line-height: 1.9;
@@ -213,8 +215,8 @@
 .register__heading { margin: 14px 0 6px; font-family: var(--font-record); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tourism-red); }
 .register__state { font-family: var(--font-record); font-size: 0.85rem; }
 .register__entry { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
-.register__more, .register__report { min-height: 24px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 3px; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
-.register__report { opacity: 0.6; flex: none; }
+.register__more, .register__report { min-height: 44px; min-width: 44px; padding: 4px 10px; border: 1px solid currentColor; border-radius: 3px; background: transparent; color: var(--ink-soft); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.register__report { flex: none; }
 .register__form input { padding: 8px 10px; border: 1px solid var(--asphalt); border-radius: 3px; background: #fffdf6; font: inherit; }
 
 /* The payphone's impossible caller-ID window: a lit strip of green glass. */

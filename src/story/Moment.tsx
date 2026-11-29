@@ -19,13 +19,22 @@ export function Moment({ title, kicker, onClose, children }: MomentProps) {
     const previous = document.activeElement as HTMLElement | null
     // Focus the scene, not its first action: the key that opened it must not also press a button.
     panel.current?.focus()
+    // The town behind the scene card is out of reach until the visitor goes back to the car.
+    const behind = [...document.querySelectorAll<HTMLElement>('.hud, .stage-overlay, .stage canvas')]
+    for (const element of behind) element.inert = true
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose()
+      const target = event.target
+      // Escape in a half-written note would throw the note away.
+      const drafting = (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) && target.value.trim() !== ''
+      if (event.key === 'Escape' && !drafting) onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      previous?.focus?.()
+      for (const element of behind) element.inert = false
+      // The button that opened the scene may have gone; fall back to the HUD's first control.
+      if (previous?.isConnected) previous.focus()
+      else window.setTimeout(() => document.querySelector<HTMLElement>('.hud-enter, .hud-button')?.focus(), 0)
     }
   }, [onClose])
 

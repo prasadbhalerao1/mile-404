@@ -63,6 +63,8 @@ class Soundscape {
   /** After nightfall the whole town holds its breath for a few seconds before the night begins. */
   private hushUntil = 0
   private nightAt = 0
+  /** Lets the page keep a lasting, silent cue while the phone rings. */
+  onRing: (() => void) | null = null
   private ring: Loop | null = null
   private phone: 'waiting' | 'ringing' | 'answered' = 'waiting'
 
@@ -226,6 +228,7 @@ class Soundscape {
     if (due && this.phone === 'waiting' && d < RING_REACH) {
       voice.caption('[A payphone is ringing by the gas station.]', 4500)
       this.phone = 'ringing'
+      this.onRing?.()
     }
     if (due && d < RING_REACH && !this.ring && audio.unlocked) {
       this.ring = audio.loop(W('ring'), { bus: 'ambience', level: 0, position: { ...town.payphone, y: 1.5 }, near: 5 })

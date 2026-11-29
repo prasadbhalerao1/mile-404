@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { fetchPage, newRequestId, ownEntries, postEntry, rememberEntry, reportEntry } from '../../register/client.ts'
 import { MESSAGE_LIMIT, NAME_LIMIT, type RegisterEntry } from '../../register/validate.ts'
 
@@ -44,6 +44,13 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
   const [reported, setReported] = useState<readonly string[]>([])
   const [attempt, setAttempt] = useState(0)
   const [reportNote, setReportNote] = useState(false)
+  const confirmation = useRef<HTMLParagraphElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+
+  // Signing removes the form; keep the keyboard inside the scene, on what just happened.
+  useEffect(() => {
+    if (signed) confirmation.current?.focus()
+  }, [signed])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -92,6 +99,8 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
   const report = async (id: string): Promise<void> => {
     setReported((ids) => [...ids, id])
     setReportNote(true)
+    // The reported line disappears; focus moves to the page heading rather than into nothing.
+    heading.current?.focus()
     await reportEntry(id)
   }
 
@@ -103,7 +112,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
         A leather register lies open on the front desk. The pen is still uncapped. Behind the desk, every hook on the
         key rack is empty except one: 404.
       </p>
-      <div className="register" tabIndex={0} aria-label="The register's pages">
+      <div className="register" role="region" tabIndex={0} aria-label="The register's pages">
         <ol className="register__page" aria-label="Guests in 1961">
           {OLD_ENTRIES.map(([who, year, text]) => (
             <li key={text} className="handwriting">
@@ -113,7 +122,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
         </ol>
 
         <section className="register__since" aria-labelledby="register-since" aria-busy={shared.state === 'loading'}>
-          <h3 id="register-since" className="register__heading">
+          <h3 id="register-since" className="register__heading" ref={heading} tabIndex={-1}>
             {shared.state === 'ready' && shared.total > 0
               ? `Signed since 1961: ${shared.total} ${shared.total === 1 ? 'traveller' : 'travellers'}`
               : 'Signed since 1961'}
@@ -179,7 +188,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
 
       {signed ? (
         <>
-          <p className="found" role="status">
+          <p className="found" role="status" ref={confirmation} tabIndex={-1}>
             You signed the register. Key 404 is lying on the desk. Nobody took it off the hook.
           </p>
           <SendStatus sending={sending} onRetry={() => void send(note.trim())} />

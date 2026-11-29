@@ -89,7 +89,7 @@
 }
 
 .controls__close:focus-visible {
-  outline: 3px solid var(--sun);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -109,7 +109,8 @@
 @media (max-width: 640px) {
   .controls {
     bottom: auto;
-    top: 76px;
+    /* Below the radio and sound buttons, so they stay reachable while the card is open. */
+    top: 184px;
   }
 }
 
@@ -135,7 +136,7 @@
 }
 
 .controls__quality select:focus-visible {
-  outline: 3px solid var(--sun);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

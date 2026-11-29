@@ -91,6 +91,14 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
 
   // After dark the town's doors stop answering; only the payphone does, and only once.
   const nightNow = story.act === 'night'
+  const [ringing, setRinging] = useState(false)
+  useEffect(() => {
+    soundscape.onRing = () => setRinging(true)
+    return () => {
+      soundscape.onRing = null
+    }
+  }, [])
+  const phoneWaiting = ringing && nightNow && !story.visited.includes('payphone')
   const reachable = stop && (stop.place === 'payphone' ? canEnter(story, 'payphone') : !nightNow) ? stop : null
 
   useEffect(() => {
@@ -150,9 +158,10 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         enter(reachable.place)
       }
       // After dark the radio is no refuge either.
-      if ((event.key === 't' || event.key === 'T') && story.act !== 'night') {
+      if (event.key === 't' || event.key === 'T') {
         event.preventDefault()
-        enter('radio')
+        if (story.act === 'night') setNotice('The radio only hisses tonight.')
+        else enter('radio')
       }
     }
     window.addEventListener('keydown', onKey)
@@ -275,13 +284,19 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         />
       ) : (
         <Hud
-          objective={escaping ? 'You are somewhere nobody was supposed to reach. Drive back into town.' : objective(story)}
+          objective={
+            escaping
+              ? 'You are somewhere nobody was supposed to reach. Drive back into town.'
+              : phoneWaiting
+                ? `${objective(story)} A payphone is ringing by the gas station.`
+                : objective(story)
+          }
           stop={open || (escaping && reachable?.place !== 'payphone') ? null : reachable}
           notice={notice}
           soundOn={soundOn}
           onToggleSound={() => setSound(!soundOn)}
           onEnter={() => reachable && enter(reachable.place)}
-          onRadio={() => story.act !== 'night' && enter('radio')}
+          onRadio={() => (story.act === 'night' ? setNotice('The radio only hisses tonight.') : enter('radio'))}
         />
       )}
 

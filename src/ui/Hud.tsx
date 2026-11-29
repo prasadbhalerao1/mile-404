@@ -50,11 +50,10 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
       </div>
 
       <div className="hud-bottom">
-        {notice && (
-          <p className="hud-notice" role="status">
-            {notice}
-          </p>
-        )}
+        {/* Always mounted, so screen readers announce each new notice. */}
+        <p className={notice ? 'hud-notice' : 'visually-hidden'} role="status">
+          {notice}
+        </p>
         {stop ? (
           <button type="button" className="hud-enter" onClick={onEnter}>
             {stop.label} · <kbd>Enter</kbd> {stop.place === 'payphone' ? 'to answer' : 'to go inside'}
