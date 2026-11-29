@@ -1,56 +1,45 @@
-"""Render lines from docs/VOICE_SCRIPT.md with the ElevenLabs API.
+"""Render the voice script (tools/voice/script.py) with ElevenLabs, then apply each line's
+period treatment. Final clips land in public/audio/voice/<ID>.mp3.
 
-Credits are scarce (90 s budget), so every clip is cached: an existing file is never
-re-requested unless --force is given. The API key is read from the repo's gitignored
-.env file; it is never printed or written anywhere.
+Credits are scarce, so raw renders are cached in .asset-cache/voice/ and never re-requested
+unless --force is given. The API key is read from the repo's gitignored .env and never printed.
 
-Usage (stdlib only):
-  python tools/voice/elevenlabs_render.py --list-voices
-  python tools/voice/elevenlabs_render.py --out ../voicelab/eleven \
-      --june VOICE_ID --announcer VOICE_ID --lines J3,N11
+Usage (stdlib + ffmpeg only):
+  python tools/voice/elevenlabs_render.py --dry-run          # show cost, spend nothing
+  python tools/voice/elevenlabs_render.py --lines J3,N5,R1   # render some lines
+  python tools/voice/elevenlabs_render.py                    # render everything not cached
 """
 
 import argparse
 import json
+import subprocess
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-API = "https://api.elevenlabs.io/v1"
-MODEL = "eleven_v3"  # understands audio tags such as [sighs] and [whispers]
+sys.path.insert(0, str(Path(__file__).parent))
+from script import CAST, LINES  # noqa: E402
 
-# (speaker, text). Audio tags steer delivery; they are not spoken.
-LINES: dict[str, tuple[str, str]] = {
-    "N1": ("announcer", "Welcome to Hollow Mile... America's little place to stop."),
-    "N2": ("announcer", "Whether you're staying for the afternoon..."),
-    "N3": ("announcer", "...or a little longer."),
-    "N4": ("announcer", "Our comfortable rooms are always ready for guests."),
-    "N5": ("announcer", "And our friendly staff are always here to help."),
-    "N6": ("announcer", "So if you're passing through Hollow Mile..."),
-    "N7": ("announcer", "...please remember..."),
-    "N8": ("announcer", "We hope you'll stay a little longer."),
-    "N9": ("announcer", "Sunny skies today. Sunny skies tomorrow."),
-    "N10": ("announcer", "The diner is now serving breakfast."),
-    "N11": ("announcer", "Your table is ready."),
-    "N12": ("announcer", "Two hundred? [pause] No. Still four-oh-four."),
-    "J1": ("june", "[quietly] If you're hearing this... [pause] you're already here."),
-    "J2": (
-        "june",
-        "[tired] If you're hearing this, you found the wrong road. [pause] Don't panic. "
-        "[pause] That's what they want. The town will tell you that you're welcome. "
-        "It isn't true. The diner will tell you where to go. The motel will tell you who "
-        "came before you. The map will tell you how to leave. But don't follow the road "
-        "you came in on. [long pause] Find the red line. And whatever you do... [breathes] "
-        "don't answer the phone.",
-    ),
-    "J3": ("june", "[quietly] You're not supposed to be listening to this."),
-    "J4": (
-        "june",
-        "[tired] If you found this room, you already know what the town is. [pause] "
-        "It doesn't keep people. It keeps places. [pause] That's why you're here.",
-    ),
-    "H1": ("june", "[quietly] अगर आप यह सुन रहे हैं... तो आप पहले से यहाँ हैं।"),
-    "H2": ("june", "[quietly] これを聞いているなら……あなたはもう、ここにいる。"),
+API = "https://api.elevenlabs.io/v1"
+MODEL = "eleven_v3"  # understands audio tags such as [pause] and [whispers]
+ROOT = Path(__file__).resolve().parents[2]
+CACHE = ROOT / ".asset-cache" / "voice"
+OUT = ROOT / "public" / "audio" / "voice"
+
+NOISE = "anoisesrc=d=60:c=pink:a={amp},highpass=f={hp},lowpass=f={lp}[n];[v][n]amix=inputs=2:duration=first:normalize=0"
+TREATMENTS = {
+    # WHM broadcast: AM band, light saturation, a slowly fading signal, static underneath.
+    "radio": "highpass=f=300,lowpass=f=3200,acompressor=threshold=-20dB:ratio=4,asoftclip=type=tanh:param=1.4,"
+    "tremolo=f=0.15:d=0.2,aecho=0.7:0.4:16:0.15[v];" + NOISE.format(amp=0.012, hp=1000, lp=4500),
+    # Room 404 reel-to-reel: wider band, wow and flutter, tape hiss, a small quiet room.
+    "tape": "highpass=f=90,lowpass=f=7000,vibrato=f=0.8:d=0.012,aecho=0.8:0.55:22|47:0.22|0.1,"
+    "asoftclip=type=atan:param=1.2[v];" + NOISE.format(amp=0.006, hp=2500, lp=12000),
+    # 1961 newsreel optical sound: very narrow, bright, crackling.
+    "newsreel": "highpass=f=400,lowpass=f=4200,acompressor=threshold=-18dB:ratio=6,asoftclip=type=tanh:param=2,"
+    "vibrato=f=6:d=0.004[v];" + NOISE.format(amp=0.02, hp=1500, lp=6000),
+    # Clean: in-world speakers add their own colour in the engine.
+    "clean": "anull[v];" + NOISE.format(amp=0.0, hp=1000, lp=4000),
 }
 
 
@@ -76,40 +65,57 @@ def request(key: str, path: str, body: dict | None = None) -> bytes:
         raise SystemExit(f"ElevenLabs {error.code}: {error.read().decode(errors='replace')[:300]}")
 
 
+def account_voices(key: str) -> dict[str, str]:
+    """Our account's copy of each cast voice; library voices are added once (free)."""
+    existing = {v["name"]: v["voice_id"] for v in json.loads(request(key, "/voices"))["voices"]}
+    ids = {}
+    for role, voice in CAST.items():
+        if voice.name not in existing:
+            added = json.loads(request(key, f"/voices/add/{voice.owner}/{voice.library_id}", {"new_name": voice.name}))
+            existing[voice.name] = added["voice_id"]
+        ids[role] = existing[voice.name]
+    return ids
+
+
+def treat(raw: Path, target: Path, treatment: str) -> None:
+    graph = f"[0:a]{TREATMENTS[treatment]},loudnorm=I=-18:TP=-2"
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-filter_complex", graph,
+         "-ar", "44100", "-b:a", "128k", str(target)],
+        check=True,
+    )
+
+
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--env", type=Path, default=Path(__file__).resolve().parents[2] / ".env")
-    parser.add_argument("--out", type=Path)
-    parser.add_argument("--list-voices", action="store_true")
-    parser.add_argument("--june")
-    parser.add_argument("--announcer")
     parser.add_argument("--lines", default=",".join(LINES))
+    parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
-    key = read_key(args.env)
 
-    if args.list_voices:
-        user = json.loads(request(key, "/user/subscription"))
-        print(f"credits used {user.get('character_count')} of {user.get('character_limit')}")
-        for voice in json.loads(request(key, "/voices"))["voices"]:
-            labels = ", ".join(f"{k}={v}" for k, v in (voice.get("labels") or {}).items())
-            print(f"{voice['voice_id']}  {voice['name']}  [{labels}]")
+    wanted = args.lines.split(",")
+    todo = [i for i in wanted if args.force or not (CACHE / f"{i}.mp3").exists()]
+    cost = sum(len(LINES[i].text) for i in todo)
+    print(f"{len(todo)} line(s) to render, {cost} characters")
+    if args.dry_run:
         return
 
-    voices = {"june": args.june, "announcer": args.announcer}
-    args.out.mkdir(parents=True, exist_ok=True)
-    for line_id in args.lines.split(","):
-        speaker, text = LINES[line_id]
-        target = args.out / f"{line_id}.mp3"
-        if target.exists() and not args.force:
-            print(f"{line_id}: cached")
-            continue
-        if not voices[speaker]:
-            raise SystemExit(f"--{speaker} voice id needed for {line_id}")
-        audio = request(key, f"/text-to-speech/{voices[speaker]}?output_format=mp3_44100_128",
-                        {"text": text, "model_id": MODEL})
-        target.write_bytes(audio)
-        print(f"{line_id}: {len(text)} chars -> {target.name}")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    key = read_key(ROOT / ".env")
+    voices = account_voices(key) if todo else {}
+    for line_id in wanted:
+        line = LINES[line_id]
+        raw = CACHE / f"{line_id}.mp3"
+        if line_id in todo:
+            raw.write_bytes(
+                request(key, f"/text-to-speech/{voices[line.speaker]}?output_format=mp3_44100_128",
+                        {"text": line.text, "model_id": MODEL,
+                         "voice_settings": {"stability": CAST[line.speaker].stability}})
+            )
+        treat(raw, OUT / f"{line_id}.mp3", line.treatment)
+        print(f"{line_id} ({line.speaker}, {line.treatment}) -> public/audio/voice/{line_id}.mp3")
 
 
 if __name__ == "__main__":

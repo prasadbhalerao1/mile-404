@@ -1,0 +1,11 @@
+{
+  "models": [
+    {
+      "id": "hero_car",
+      "uid": "e08f2486cc0c49a7a2102561fb9b3377",
+      "textureSize": 2048,
+      "use": "The car you drive: dusty 1953 Cadillac 75"
+    }
+  ],
+  "licenseRule": "Only CC0 or CC BY. No NonCommercial (prize money makes NC unsafe)."
+}
