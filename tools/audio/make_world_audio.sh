@@ -121,8 +121,8 @@ encode hiss 1 48
 q -f lavfi -i "aevalsrc='(sin(2*PI*1040*t)+0.55*sin(2*PI*1385*t)+0.25*sin(2*PI*2290*t))*exp(-mod(t\,0.05)*55)*lt(mod(t\,6)\,2)*0.4':d=6:s=44100" \
   -af "aecho=0.8:0.4:9|17:0.35|0.2,lowpass=f=5000" -ac 1 "$TMP/ring.wav"
 encode ring 1 64
-# June and the operator, down a 1961 telephone line: 300 to 3400 Hz, a little grit, line hiss.
-for line in J3 N8; do
+# The town's voice, down a 1961 telephone line: 300 to 3400 Hz, a little grit, line hiss.
+for line in N2; do
   q -i "public/audio/voice/$line.mp3" -f lavfi -i "anoisesrc=d=12:c=pink:a=0.03" \
     -filter_complex "[0]apad=pad_dur=0.4,highpass=f=320,lowpass=f=3300,acrusher=bits=11:mix=0.35,volume=1.6[v];[1]bandpass=f=1800:w=2500[h];[v][h]amix=inputs=2:duration=first:normalize=0" \
     -ac 1 "$TMP/phone-$line.wav"

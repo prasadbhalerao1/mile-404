@@ -131,7 +131,8 @@ class Soundscape {
     this.beds.cicadas?.fade(0, 0.06)
     this.beds.wind?.fade(0.03, 1)
     // Not only the insects: the diner, the radios, the neon, everything stops with them.
-    this.hushUntil = performance.now() + 9000
+    // Long enough for June and the announcer to speak into the silence before the night begins.
+    this.hushUntil = performance.now() + 13000
     for (const e of this.emitters) e.loop?.fade(0, 0.08)
     voice.caption('[The cicadas stop.]', 3000)
     const town = this.town
@@ -146,7 +147,7 @@ class Soundscape {
       this.beds.drone = audio.loop(W('drone-night'), { bus: 'music', level: 0 })
       this.beds.drone.fade(0.32, 16)
       this.beds.pulse = audio.loop(W('pulse'), { bus: 'music', level: 0 })
-    }, 9000)
+    }, 13000)
     window.setTimeout(() => void audio.play(W('motif-night'), 'music', 0.55), 26000)
   }
 
@@ -191,9 +192,9 @@ class Soundscape {
     void audio.play('/audio/sfx/hit-plastic.mp3', 'effects', 0.5, { rate: 0.7 })
   }
 
-  /** The line goes dead: the receiver slammed down somewhere, then the dial tone. */
+  /** The line goes dead: a soft click at the other end, then the dial tone. */
   hangUp(): void {
-    void audio.play(W('hangup'), 'voice', 0.8)
+    void audio.play(W('hangup'), 'voice', 0.35)
   }
 
   crow(at: Vec): void {
@@ -206,12 +207,14 @@ class Soundscape {
 
   /** Called every frame with the car's state. */
   update(car: { x: number; z: number; speed: number; throttle: number; surface: SurfaceKind }, forward: { x: number; z: number }): void {
-    if (!this.started || !audio.unlocked) return
+    if (!this.started) return
+    // The ring is captioned on the same schedule whether or not the sound is on.
+    this.payphone(car)
+    if (!audio.unlocked) return
     audio.listen(car.x, car.z, forward.x, forward.z)
     this.drive(car)
     this.place(car)
     this.redLine(car)
-    this.payphone(car)
   }
 
   /** After dark the payphone by the gas station rings for the visitor, and keeps ringing until answered. */
@@ -220,10 +223,12 @@ class Soundscape {
     if (!town || this.phone === 'answered') return
     const d = Math.hypot(car.x - town.payphone.x, car.z - town.payphone.z)
     const due = this.night && performance.now() - this.nightAt > RING_AFTER && !this.inLot && !this.escaped
-    if (due && d < RING_REACH && !this.ring) {
-      this.ring = audio.loop(W('ring'), { bus: 'ambience', level: 0, position: { ...town.payphone, y: 1.5 }, near: 5 })
-      if (this.phone === 'waiting') voice.caption('[A payphone is ringing by the gas station.]', 4500)
+    if (due && this.phone === 'waiting' && d < RING_REACH) {
+      voice.caption('[A payphone is ringing by the gas station.]', 4500)
       this.phone = 'ringing'
+    }
+    if (due && d < RING_REACH && !this.ring && audio.unlocked) {
+      this.ring = audio.loop(W('ring'), { bus: 'ambience', level: 0, position: { ...town.payphone, y: 1.5 }, near: 5 })
     }
     if (this.ring) {
       const edge = Math.min(1, Math.max(0, (RING_REACH - d) / (RING_REACH * 0.3)))

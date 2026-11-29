@@ -8,7 +8,7 @@ const OLD_ENTRIES = [
   ['M. Carter', '1961', 'Stopped remembering why.'],
   ['R. & D. Ollie', '1961', "Don't take Route 6."],
   ['anonymous', '19??', 'There is no Route 6.'],
-  ['J. Bell', '1961', 'Room 404. Checked out.'],
+  ['J. Bell', '1961', 'Left the station on.'],
 ] as const
 
 interface RegisterProps {
@@ -43,6 +43,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
   const [mine, setMine] = useState(ownEntries)
   const [reported, setReported] = useState<readonly string[]>([])
   const [attempt, setAttempt] = useState(0)
+  const [reportNote, setReportNote] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -90,6 +91,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
 
   const report = async (id: string): Promise<void> => {
     setReported((ids) => [...ids, id])
+    setReportNote(true)
     await reportEntry(id)
   }
 
@@ -99,7 +101,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
     <>
       <p>
         A leather register lies open on the front desk. The pen is still uncapped. Behind the desk, every hook on the
-        key rack is full except one.
+        key rack is empty except one: 404.
       </p>
       <div className="register" tabIndex={0} aria-label="The register's pages">
         <ol className="register__page" aria-label="Guests in 1961">
@@ -113,8 +115,8 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
         <section className="register__since" aria-labelledby="register-since" aria-busy={shared.state === 'loading'}>
           <h3 id="register-since" className="register__heading">
             {shared.state === 'ready' && shared.total > 0
-              ? `Signed since: ${shared.total} ${shared.total === 1 ? 'traveller' : 'travellers'}. None checked out.`
-              : 'Signed since'}
+              ? `Signed since 1961: ${shared.total} ${shared.total === 1 ? 'traveller' : 'travellers'}`
+              : 'Signed since 1961'}
           </h3>
           {shared.state === 'ready' && shared.next && (
             <button type="button" className="register__more" onClick={() => void loadOlder()} disabled={older}>
@@ -137,6 +139,11 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
                 : 'No line out of Hollow Mile right now, so the later pages will not open.'}
             </p>
           )}
+          {reportNote && (
+            <p className="register__state" role="status">
+              Thank you. The desk will look at that page.
+            </p>
+          )}
           {shared.state === 'ready' && visible.length === 0 && (
             <p className="register__state">Nobody else has signed yet. You would be the first.</p>
           )}
@@ -146,7 +153,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
                 <li key={entry.id} className="register__entry">
                   <span className="handwriting">
                     {entry.name}
-                    {mine.includes(entry.id) ? ' (you)' : ''}, {when(entry.at)}: {entry.message}
+                    {mine.includes(entry.id) ? ' (you)' : ''}, {when(entry.at)} · 17:17: {entry.message}
                   </span>
                   {!mine.includes(entry.id) && (
                     <button type="button" className="register__report" onClick={() => void report(entry.id)} aria-label={`Report the note from ${entry.name}`}>
@@ -173,7 +180,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
       {signed ? (
         <>
           <p className="found" role="status">
-            You signed the register. Key 404 has been taken off its hook and left on the desk for you.
+            You signed the register. Key 404 is lying on the desk. Nobody took it off the hook.
           </p>
           <SendStatus sending={sending} onRetry={() => void send(note.trim())} />
         </>
@@ -192,7 +199,7 @@ export function Register({ signed, previousNotes, onSign }: RegisterProps) {
           <label htmlFor="register-note">Leave a note for the next traveller who gets lost (optional)</label>
           <textarea id="register-note" maxLength={MESSAGE_LIMIT} rows={2} value={note} onChange={(event) => setNote(event.target.value)} aria-describedby="register-note-help" />
           <small id="register-note-help">
-            {MESSAGE_LIMIT - note.length} characters left. Every traveller after you will read it. No addresses.
+            {MESSAGE_LIMIT - note.length} characters left. Every traveller after you will read it. Please leave out names, addresses and phone numbers.
           </small>
           <div className="register__actions">
             <button type="submit" className="action">

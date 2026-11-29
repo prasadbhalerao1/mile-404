@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { TOWN_SOUNDS } from '../world/townSounds.ts'
@@ -105,13 +105,14 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   const enter = useCallback(
     (place: Place) => {
       if (!canEnter(story, place)) {
-        setNotice('The door is locked. Please sign the register at the front desk first.')
+        setNotice('Room 404 is locked. Its key is still behind the front desk.')
         return
       }
       setNotice(null)
       setOpen(place)
       soundscape.enter(place)
-      dispatch({ type: 'visited', place })
+      // The payphone counts only once the call has been heard to the end.
+      if (place !== 'payphone') dispatch({ type: 'visited', place })
     },
     [story],
   )
@@ -123,7 +124,14 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   }, [])
 
   // Said once, quietly, the moment the whole town is saved on this device.
-  const offline = useOfflineReady(() => setNotice('Hollow Mile has settled into this device. It will still be here without a signal.'))
+  // Never during the night, where silence is the point.
+  const actRef = useRef(story.act)
+  useEffect(() => {
+    actRef.current = story.act
+  })
+  const offline = useOfflineReady(() => {
+    if (actRef.current === 'arrival') setNotice('Hollow Mile will still be here when the signal goes.')
+  })
 
   useEffect(() => {
     if (!notice) return
@@ -141,7 +149,8 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         event.preventDefault()
         enter(reachable.place)
       }
-      if (event.key === 't' || event.key === 'T') {
+      // After dark the radio is no refuge either.
+      if ((event.key === 't' || event.key === 'T') && story.act !== 'night') {
         event.preventDefault()
         enter('radio')
       }
@@ -272,7 +281,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
           soundOn={soundOn}
           onToggleSound={() => setSound(!soundOn)}
           onEnter={() => reachable && enter(reachable.place)}
-          onRadio={() => enter('radio')}
+          onRadio={() => story.act !== 'night' && enter('radio')}
         />
       )}
 
@@ -288,7 +297,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
         <Moment kicker={TITLES[open][0]} title={TITLES[open][1]} onClose={close}>
           {open === 'diner' && <Diner />}
           {open === 'drivein' && <DriveIn roadName={roadName} />}
-          {open === 'payphone' && <Payphone roadName={roadName} />}
+          {open === 'payphone' && <Payphone roadName={roadName} onHeard={() => dispatch({ type: 'visited', place: 'payphone' })} />}
           {open === 'radio' && (
             <Radio roadName={roadName} returning={returning} onHeardJune={() => dispatch({ type: 'heardJune' })} />
           )}

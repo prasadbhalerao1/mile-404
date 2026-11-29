@@ -45,3 +45,8 @@ Delivery tags in [brackets] steer ElevenLabs v3 and are not spoken.
 ## Not voiced by ElevenLabs
 - **The payphone** reads the visitor's own broken URL back to them, live, in the browser's built-in speech voice through a telephone filter: the town imitating you.
 - Every line is also shown as a caption.
+
+## To record (once the plan is final)
+| Id | Voice | Line | Where |
+|---|---|---|---|
+| J8 | June, through a bad phone line, barely audible | "Don't pick up if it rings again." | The payphone after dark (text and caption only until recorded) |

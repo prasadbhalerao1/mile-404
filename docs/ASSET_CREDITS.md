@@ -7,8 +7,43 @@ Every external asset is recorded here before it is committed.
 | Remotion | npm | Remotion AG | Remotion License (free for individuals and companies of up to 3 people) | https://www.remotion.dev/docs/license | Welcome film |
 | Dirty Car - Cadillac 75 Sedan 1953 | Sketchfab | ROH3D (@roh3d) | CC Attribution | https://sketchfab.com/3d-models/dirty-car-cadillac-75-sedan-1953-e08f2486cc0c49a7a2102561fb9b3377 | The car you drive: dusty 1953 Cadillac 75 |
 
+## Poly Haven (CC0 1.0)
+All from [Poly Haven](https://polyhaven.com), released CC0 (https://polyhaven.com/license). Downloaded by `tools/assets/fetch-polyhaven.mjs`; textures resized to WebP, models compressed with glTF-Transform.
+
+| Asset | Kind | URL | Where used |
+|---|---|---|---|
+| goegap_road | HDRI | https://polyhaven.com/a/goegap_road | Golden-hour sky and lighting |
+| asphalt_02 | Texture | https://polyhaven.com/a/asphalt_02 | Main Street |
+| concrete_floor_worn_001 | Texture | https://polyhaven.com/a/concrete_floor_worn_001 | Sidewalks, parking lots |
+| aerial_grass_rock | Texture | https://polyhaven.com/a/aerial_grass_rock | Dry ground around town |
+| white_stucco | Texture | https://polyhaven.com/a/white_stucco | Diner and motel walls |
+| red_brick | Texture | https://polyhaven.com/a/red_brick | WHM radio station |
+| corrugated_iron | Texture | https://polyhaven.com/a/corrugated_iron | Gas station canopy |
+| weathered_brown_planks | Texture | https://polyhaven.com/a/weathered_brown_planks | Fences, porch |
+| floor_tiles_06 | Texture | https://polyhaven.com/a/floor_tiles_06 | Diner floor |
+| vintage_radio_transceiver | Model | https://polyhaven.com/a/vintage_radio_transceiver | June's radio at WHM |
+| mid_century_lounge_chair | Model | https://polyhaven.com/a/mid_century_lounge_chair | The two chairs in Room 404 |
+| covered_car | Model | https://polyhaven.com/a/covered_car | The car under a tarp in the motel lot |
+| old_bed_frame | Model | https://polyhaven.com/a/old_bed_frame | Room 404 bed |
+| metal_office_desk | Model | https://polyhaven.com/a/metal_office_desk | Room 404 and WHM desks |
+| desk_lamp_arm_01 | Model | https://polyhaven.com/a/desk_lamp_arm_01 | Desk lamps |
+| binder_notebook | Model | https://polyhaven.com/a/binder_notebook | June's logbook |
+| CashRegister_01 | Model | https://polyhaven.com/a/CashRegister_01 | Diner register |
+| bar_chair_round_01 | Model | https://polyhaven.com/a/bar_chair_round_01 | Diner stools |
+| vintage_telephone_wall_clock | Model | https://polyhaven.com/a/vintage_telephone_wall_clock | Motel reception |
+| Television_01 | Model | https://polyhaven.com/a/Television_01 | Motel room |
+| alarm_clock_01 | Model | https://polyhaven.com/a/alarm_clock_01 | Clocks stopped at 17:17 |
+| street_lamp_01 | Model | https://polyhaven.com/a/street_lamp_01 | Main Street lamps |
+| dead_tree_trunk | Model | https://polyhaven.com/a/dead_tree_trunk | Dead trees |
+| wild_rooibos_bush | Model | https://polyhaven.com/a/wild_rooibos_bush | Desert bushes |
+| wooden_crate_01 | Model | https://polyhaven.com/a/wooden_crate_01 | Clutter |
+| Barrel_01 | Model | https://polyhaven.com/a/Barrel_01 | Gas station clutter |
+| postcard_set_01 | Model | https://polyhaven.com/a/postcard_set_01 | Tourism postcards |
+| painted_wooden_bench | Model | https://polyhaven.com/a/painted_wooden_bench | Bench with the 1961 newspaper |
+| Lantern_01 | Model | https://polyhaven.com/a/Lantern_01 | Offline mode lantern |
+
 ## Phase 2: the town
-- **Architecture:** every building, sign pylon, the water tower, the drive-in and the trailer court is generated in code (`src/world/architecture/`) from boxes and cylinders, textured with the Poly Haven CC0 surfaces above. No downloaded building models.
+- **Architecture:** every building, sign pylon, the water tower, the drive-in and the trailer court is generated in code (`src/world/architecture/`) from boxes and cylinders, textured with the Poly Haven CC0 surfaces listed above. No downloaded building models.
 - **Physics:** [Rapier](https://rapier.rs) (`@dimforge/rapier3d-compat`), Apache-2.0, by Dimforge.
 - **Impact sounds:** synthesised with ffmpeg in `tools/audio/make_sfx.sh`; no samples.
 
@@ -38,3 +73,8 @@ filtered, crossfaded into seamless loops and loudness-matched by `tools/audio/ma
 The score (jingle, day, night and escape motifs, jukebox, drone, pulse), the tuning sweep, room tone and
 tyre hiss are composed in code in the same script. The motel television and the drive-in newsreel are
 re-processed from this project's own voice recordings.
+
+## Phase 4: the payphone
+The payphone's bell ringer, the hang-up and the dial tone are synthesised with ffmpeg in
+`tools/audio/make_world_audio.sh`. June's and the operator's lines on the phone are this project's own
+voice recordings (J3, N8) filtered down a telephone band in the same script. No new samples.

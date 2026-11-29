@@ -2,60 +2,62 @@ import { useEffect, useState } from 'react'
 import { soundscape } from '../../audio/soundscape.ts'
 import { voice } from '../../audio/voice.ts'
 
-type Beat = 'lifted' | 'june' | 'operator' | 'dead'
+type Beat = 'lifted' | 'june' | 'town' | 'dead'
 
 /**
- * The payphone by the gas station rings once, after dark. A little window nobody fitted in 1961
- * shows the road the visitor came in on; June gets two seconds on the line before the town does.
+ * The payphone by the gas station, after dark. It rings until it is answered. A small lit window
+ * shows the road the visitor came in on; June is barely there before the town's own voice takes
+ * the line.
  */
-export function Payphone({ roadName }: { roadName: string }) {
+export function Payphone({ roadName, onHeard }: { roadName: string; onHeard: () => void }) {
   const [beat, setBeat] = useState<Beat>('lifted')
 
   useEffect(() => {
     let live = true
-    const timer = window.setTimeout(() => {
-      void (async () => {
-        if (!live) return
-        setBeat('june')
-        await voice.play('J3', { phone: true })
-        if (!live) return
-        // Somebody else picks up on the same line.
-        voice.playEffect('static', 0.4)
-        setBeat('operator')
-        await voice.play('N8', { phone: true })
-        if (!live) return
-        soundscape.hangUp()
-        voice.caption('[The line goes dead. A dial tone.]', 3500)
-        setBeat('dead')
-      })()
-    }, 1400)
+    const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms))
+    void (async () => {
+      await wait(1400)
+      if (!live) return
+      setBeat('june')
+      voice.caption('[A woman, too faint to make out.]', 3200)
+      await wait(3600)
+      if (!live) return
+      // A moment of dead line, then somebody else is there.
+      await wait(600)
+      if (!live) return
+      setBeat('town')
+      await voice.play('N2', { phone: true })
+      if (!live) return
+      soundscape.hangUp()
+      voice.caption('[A click. The dial tone.]', 3500)
+      setBeat('dead')
+      onHeard()
+    })()
     return () => {
       live = false
-      window.clearTimeout(timer)
       voice.stop()
     }
+    // The call plays once, from the moment the receiver is lifted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (
     <>
-      <p>
-        The receiver is warm, as if someone has only just put it down. Above the dial there is a small glass window
-        that payphones did not have in 1961. It is lit, and it reads:
-      </p>
-      <p className="payphone__window" aria-label={`The phone's window reads: calling from ${roadName}`}>
+      <p>The receiver is warm, as if someone has only just put it down. Above the dial, a small window is lit. It reads:</p>
+      <p className="payphone__window" aria-label={`The window reads: calling from ${roadName}`}>
         <span className="payphone__label">Calling from</span>
         {roadName}
       </p>
-      <div className="payphone__line" role="log" aria-live="polite">
-        {beat === 'lifted' && <p>Breathing on the line. Then a woman, close to the mouthpiece:</p>}
+      <div className="payphone__line">
+        {beat === 'lifted' && <p>Breathing on the line.</p>}
         {beat !== 'lifted' && (
           <p>
-            <span className="payphone__who">June:</span> <em>"You're not supposed to be listening to this."</em>
+            <span className="payphone__who">A woman, too faint to hear:</span> <em>"Don't pick up if it rings again."</em>
           </p>
         )}
-        {(beat === 'operator' || beat === 'dead') && (
+        {(beat === 'town' || beat === 'dead') && (
           <p>
-            <span className="payphone__who">The operator, cutting in:</span> <em>"Two hundred? Oh, no, dear. Still four-oh-four."</em>
+            <span className="payphone__who">Another voice, warm, on the same line:</span> <em>"We hope you'll stay... a little longer."</em>
           </p>
         )}
         {beat === 'dead' && <p className="found">The line is dead. The little window still reads {roadName}.</p>}
