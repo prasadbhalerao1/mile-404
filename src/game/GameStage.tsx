@@ -22,6 +22,7 @@ import { TouchStick } from '../ui/TouchStick.tsx'
 import { DriveInput } from '../world/input.ts'
 import { quality } from '../world/quality.ts'
 import type { FilmShot } from '../world/IntroCamera.tsx'
+import type { Haunt } from '../world/haunt/Residents.tsx'
 import { teleport } from '../world/teleport.ts'
 import { carTelemetry } from '../world/telemetry.ts'
 import { CAR_START, FORBIDDEN, OLD_RAMP, STOPS, type Stop } from '../world/town.ts'
@@ -80,6 +81,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   const [showControls, setShowControls] = useState(false)
   // Each crossing of the town edge replays a short heat-haze dissolve.
   const [haze, setHaze] = useState(0)
+  const [wraps, setWraps] = useState(0)
   // Lost visitors start in the forbidden lot; driving out of it returns the town's daylight.
   const [inForbidden, setInForbidden] = useState(lost)
   // Where the car starts; the loading island and the film camera are placed around it.
@@ -246,7 +248,12 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   const guide = objectiveTarget(story)
   const escaping = inForbidden && story.act === 'arrival'
   const target = escaping ? TOWN_CENTRE : guide === 'ramp' ? OLD_RAMP : (STOPS.find((s) => s.place === guide) ?? null)
-  const night = story.act === 'night' || story.act === 'escaped' || escaping
+  // The back door is night from the first second; the front door only after Room 404.
+  const night = story.act === 'night' || story.act === 'escaped' || lost
+  const ramp = story.act === 'night' || story.act === 'escaped'
+  const haunt: Haunt = lost ? 'back' : ramp ? 'night' : 'off'
+  // The more the visitor has done, and the more times the road has brought them back, the more are out.
+  const escalation = wraps + story.visited.length + (story.signed ? 1 : 0)
   const film: FilmShot | null =
     story.act !== 'intro' ? null : phase === null || phase === 'gate' ? 'gate' : phase === 'title' ? 'settle' : 'crane'
 
@@ -266,9 +273,13 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
           onStop={setStop}
           onWrap={() => {
             setHaze((count) => count + 1)
+            setWraps((count) => count + 1)
             setNotice('The road brought you back into town.')
           }}
           night={night}
+          ramp={ramp}
+          haunt={haunt}
+          escalation={escalation}
           onExit={onExit}
           film={film}
           filmNight={story.act === 'intro' && (lost || phase !== 'title')}

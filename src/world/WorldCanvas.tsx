@@ -24,6 +24,7 @@ import { carTelemetry } from './telemetry.ts'
 import { teleport } from './teleport.ts'
 import { Town } from './Town.tsx'
 import { Arrived, Warmup } from './Warmup.tsx'
+import { Residents, type Haunt } from './haunt/Residents.tsx'
 import { HALF_SIZE, type Stop } from './town.ts'
 
 const HDRI = '/assets/hdri/goegap_road'
@@ -32,7 +33,7 @@ const HDRI = '/assets/hdri/goegap_road'
 const SUN: [number, number, number] = [81, 20, 54]
 const HAZE = '#b8a47f'
 
-function Lighting({ night, duration }: { night: boolean; duration: number }) {
+function Lighting({ night, ramp, duration }: { night: boolean; ramp: boolean; duration: number }) {
   const { shadowMap } = useQuality()
   return (
     <>
@@ -54,7 +55,7 @@ function Lighting({ night, duration }: { night: boolean; duration: number }) {
         shadow-camera-far={300}
       />
       <fog attach="fog" args={[HAZE, 35, HALF_SIZE + 10]} />
-      <Night night={night} duration={duration} />
+      <Night night={night} ramp={ramp} duration={duration} />
     </>
   )
 }
@@ -66,6 +67,11 @@ export interface WorldCanvasProps {
   readonly input: DriveInput
   /** Act III: the sun sets and the old road opens. */
   readonly night: boolean
+  /** The way out is open: the red line, the old road, and the doors closed for the night. */
+  readonly ramp: boolean
+  /** Who is out in the streets (see haunt/Residents.tsx). */
+  readonly haunt: Haunt
+  readonly escalation: number
   readonly onExit: () => void
   /** The intro film's current shot, or null once the visitor is driving. */
   readonly film: FilmShot | null
@@ -77,7 +83,7 @@ export interface WorldCanvasProps {
   readonly island: boolean
 }
 
-export default function WorldCanvas({ roadName, onStop, onWrap, input, night, onExit, film, filmNight, anchor, island }: WorldCanvasProps) {
+export default function WorldCanvas({ roadName, onStop, onWrap, input, night, ramp, haunt, escalation, onExit, film, filmNight, anchor, island }: WorldCanvasProps) {
   // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
   const duration = film ? (filmNight ? 0.01 : 5) : night ? 40 : 4
   useEffect(() => {
@@ -112,7 +118,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
       aria-hidden="true"
     >
         <color attach="background" args={[HAZE]} />
-        <Lighting night={night || filmNight} duration={duration} />
+        <Lighting night={night || filmNight} ramp={ramp} duration={duration} />
         <LoadingIsland at={anchor} visible={island} />
         <Suspense fallback={null}>
           <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
@@ -121,13 +127,14 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
           <Props />
           <Billboards />
           <Graveyard roadName={roadName} />
-          <Entrances night={night} />
+          <Entrances night={ramp} />
+          <Residents haunt={haunt} escalation={escalation} leaving={ramp} />
           <Ambient />
           <Arrived part="town" />
         </Suspense>
         <Suspense fallback={null}>
           <PhysicalProps />
-          <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={night} onExit={onExit} cinematic={film !== null} />
+          <Car input={input} onStop={onStop} onWrap={onWrap} rampOpen={ramp} onExit={onExit} cinematic={film !== null} />
           <Arrived part="car" />
         </Suspense>
         <Warmup />

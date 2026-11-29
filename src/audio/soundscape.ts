@@ -57,6 +57,8 @@ class Soundscape {
   private town: TownSounds | null = null
   private night = false
   private inLot = false
+  /** Came in the back way: the town is already dark, with no cicadas at all. */
+  private dark = false
   private started = false
   private escaped = false
   private surface: SurfaceKind = 'road'
@@ -102,6 +104,7 @@ class Soundscape {
       { at: town.church, radius: 18, when: 'day', play: () => this.bell(town.church) },
       { at: town.trailers, radius: 26, when: 'night', play: () => void audio.play(W('dogs'), 'ambience', 0.35, { position: { ...town.trailers, x: town.trailers.x + 30 }, near: 20 }) },
     ]
+    this.dark = lost
     this.setLot(lost)
   }
 
@@ -115,7 +118,13 @@ class Soundscape {
       this.beds.cicadas?.fade(0, 2)
     } else {
       this.beds.carrier?.fade(0, 4)
-      if (!this.night) {
+      if (this.dark && !this.night) {
+        this.beds.wind?.fade(0.16, 5)
+        this.beds.crickets ??= audio.loop(W('crickets'), { bus: 'ambience', level: 0 })
+        this.beds.crickets.fade(0.3, 6)
+        this.beds.drone ??= audio.loop(W('drone-night'), { bus: 'music', level: 0 })
+        this.beds.drone.fade(0.2, 10)
+      } else if (!this.night) {
         this.beds.wind?.fade(0.45, 5)
         this.beds.cicadas?.fade(0.55, 6)
       }
@@ -143,12 +152,13 @@ class Soundscape {
       voice.caption('[A distant church bell rings once.]', 3500)
     }, 4200)
     window.setTimeout(() => {
-      this.beds.crickets = audio.loop(W('crickets'), { bus: 'ambience', level: 0 })
+      // ??=: a back-door visitor already has the night's beds running.
+      this.beds.crickets ??= audio.loop(W('crickets'), { bus: 'ambience', level: 0 })
       this.beds.crickets.fade(0.3, 10)
       this.beds.wind?.fade(0.16, 12)
-      this.beds.drone = audio.loop(W('drone-night'), { bus: 'music', level: 0 })
+      this.beds.drone ??= audio.loop(W('drone-night'), { bus: 'music', level: 0 })
       this.beds.drone.fade(0.32, 16)
-      this.beds.pulse = audio.loop(W('pulse'), { bus: 'music', level: 0 })
+      this.beds.pulse ??= audio.loop(W('pulse'), { bus: 'music', level: 0 })
     }, 13000)
     window.setTimeout(() => void audio.play(W('motif-night'), 'music', 0.55), 26000)
   }
@@ -267,7 +277,7 @@ class Soundscape {
   private place(car: { x: number; z: number }): void {
     for (const e of this.emitters) {
       const d = Math.hypot(car.x - e.at.x, car.z - e.at.z)
-      const time = e.when === 'always' || (e.when === 'night') === this.night
+      const time = e.when === 'always' || (e.when === 'night') === (this.night || this.dark)
       const audible = time && !this.inLot && !this.escaped && d < e.reach && performance.now() > this.hushUntil
       if (audible && !e.loop) e.loop = audio.loop(W(e.name), { bus: 'ambience', level: 0, position: e.at, near: e.near ?? 6, filter: e.filter })
       if (e.loop) {
@@ -277,7 +287,7 @@ class Soundscape {
       }
     }
     for (const cue of this.cues) {
-      if (cue.done || (cue.when === 'night') !== this.night || this.inLot) continue
+      if (cue.done || (cue.when === 'night') !== (this.night || this.dark) || this.inLot) continue
       if (Math.hypot(car.x - cue.at.x, car.z - cue.at.z) < cue.radius) {
         cue.done = true
         cue.play()

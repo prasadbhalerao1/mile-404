@@ -12,6 +12,8 @@ const LAMP_POSITIONS: [number, number, number][] = LAMPS.map((l) => [l.x, 5.2, l
 
 interface NightProps {
   readonly night: boolean
+  /** The way out is open: the red line and its light. */
+  readonly ramp: boolean
   /** Seconds for a full day-to-night (or back) transition. */
   readonly duration?: number
 }
@@ -23,7 +25,7 @@ export const SUN_NAME = 'sun'
  * The clock moves past 17:17: over about forty seconds the light drains to night,
  * streetlights come on, and the red line appears behind the motel.
  */
-export function Night({ night, duration = 40 }: NightProps) {
+export function Night({ night, ramp, duration = 40 }: NightProps) {
   // Start in the right light, so the first frame never flashes daylight before night settles.
   const progress = useRef(night ? 1 : 0)
   const lamps = useRef<(PointLight | null)[]>([])
@@ -79,7 +81,7 @@ export function Night({ night, duration = 40 }: NightProps) {
         />
       ))}
       {/* Always mounted: adding or removing a light recompiles every material in the town. */}
-      <group visible={night}>
+      <group visible={ramp}>
         <>
           <mesh geometry={redLine}>
             <meshStandardMaterial color="#8a1410" emissive="#ff2a1a" emissiveIntensity={2.2} />
@@ -91,7 +93,7 @@ export function Night({ night, duration = 40 }: NightProps) {
           </mesh>
         </>
       </group>
-      <pointLight position={[OLD_RAMP.x, 3, OLD_RAMP.z]} color="#ff3020" intensity={night ? 80 : 0} distance={30} />
+      <pointLight position={[OLD_RAMP.x, 3, OLD_RAMP.z]} color="#ff3020" intensity={ramp ? 80 : 0} distance={30} />
     </group>
   )
 }
