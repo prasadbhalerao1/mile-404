@@ -1,0 +1,101 @@
+{
+  "license": "CC0 1.0 (all files verified on their Freesound pages)",
+  "sounds": [
+    {
+      "key": "wind",
+      "id": 697217,
+      "author": "dhallcomposer",
+      "use": "Daytime desert wind bed"
+    },
+    {
+      "key": "cicadas",
+      "id": 592110,
+      "author": "pablodavilla",
+      "use": "Golden-hour cicadas; they stop when the clock moves"
+    },
+    {
+      "key": "crickets",
+      "id": 550313,
+      "author": "visionear",
+      "use": "Night crickets, with the interstate audible far off"
+    },
+    {
+      "key": "crow1",
+      "id": 741366,
+      "author": "Mish7913",
+      "use": "Crows lifting off the wires"
+    },
+    {
+      "key": "crow2",
+      "id": 813115,
+      "author": "qubodup",
+      "use": "Crows lifting off the wires"
+    },
+    {
+      "key": "dogs",
+      "id": 820267,
+      "author": "IENBA",
+      "use": "A dog somewhere at night"
+    },
+    {
+      "key": "neon",
+      "id": 637729,
+      "author": "kyles",
+      "use": "Neon sign buzz"
+    },
+    {
+      "key": "bell",
+      "id": 527484,
+      "author": "ohmgvideo",
+      "use": "The church bell at 17:17"
+    },
+    {
+      "key": "gravel",
+      "id": 251661,
+      "author": "OBXJohn",
+      "use": "Tyres on gravel and dirt"
+    },
+    {
+      "key": "ice",
+      "id": 412192,
+      "author": "jimmyfisher",
+      "use": "The motel's ice machine"
+    },
+    {
+      "key": "chatter",
+      "id": 474740,
+      "author": "mycompasstv",
+      "use": "Voices in the empty diner"
+    },
+    {
+      "key": "idle",
+      "id": 348430,
+      "author": "jackthemurray",
+      "use": "Cadillac idle (engine layer 1)"
+    },
+    {
+      "key": "motor",
+      "id": 481694,
+      "author": "craigsmith",
+      "use": "Cadillac under way (engine layer 2)"
+    },
+    {
+      "key": "chime",
+      "id": 879804,
+      "author": "Qvantor",
+      "use": "Shop door chime when entering a place"
+    },
+    {
+      "key": "knob",
+      "id": 629301,
+      "author": "greatsoundstube",
+      "use": "The TUNE IN click and the radio knob"
+    },
+    {
+      "key": "carrier",
+      "id": 156953,
+      "author": "cognito perceptu",
+      "use": "Radio carrier hum: WHM and the 404 road"
+    }
+  ]
+}

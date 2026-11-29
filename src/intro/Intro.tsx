@@ -1,6 +1,8 @@
 import { useProgress } from '@react-three/drei'
 import { Player, type PlayerRef } from '@remotion/player'
 import { useEffect, useRef, useState } from 'react'
+import { audio } from '../audio/engine.ts'
+import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { LOST_DURATION, LOST_FPS, LostSequence } from '../film/LostSequence.tsx'
 import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
@@ -65,6 +67,18 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
 
   useEffect(() => onPhase(phase), [phase, onPhase])
 
+  // The films play through Remotion's own audio tags: the master volume and mute reach them here.
+  useEffect(() => {
+    const apply = (): void => {
+      const level = audio.filmLevel
+      player.current?.setVolume(Math.max(0.0001, level))
+      if (level === 0) player.current?.mute()
+      else player.current?.unmute()
+    }
+    apply()
+    return audio.onChange(apply)
+  }, [phase])
+
   useEffect(() => {
     const current = player.current
     if (phase !== 'film' || !current) return
@@ -85,7 +99,10 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
   }
 
   const start = async (sound: boolean): Promise<void> => {
+    // The one user gesture: the AudioContext must be created and resumed right here.
+    audio.unlock()
     onSound(sound)
+    if (sound) soundscape.tuneIn()
     setWithSound(sound)
     const step = async (next: Phase, action: () => Promise<void>): Promise<boolean> => {
       if (cancelled.current) return false
@@ -110,7 +127,7 @@ export function Intro({ roadName, path = '/', variant, onSound, onDone, onPhase 
       filmEnded.current = resolve
     })))) return
     if (!(await step('title', async () => {
-      voice.playEffect('jingle')
+      soundscape.jingle()
       await wait(1800)
       await voice.play('N1')
       await voice.play('N2')

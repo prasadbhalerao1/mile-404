@@ -145,3 +145,33 @@
     transform: none;
   }
 }
+
+/* Master volume: a plain range control beside the sound toggle. */
+.hud-volume {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgb(241 233 214 / 0.6);
+  border-radius: 3px;
+  background: rgb(28 26 24 / 0.78);
+  color: var(--cream);
+}
+
+.hud-volume__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hud-volume input {
+  width: 96px;
+  accent-color: var(--sun);
+}
+
+.hud-volume input:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}

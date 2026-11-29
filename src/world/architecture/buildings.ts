@@ -1,5 +1,9 @@
 import { BUILDINGS, DRIVE_IN, FRONTAGE, MOTEL_ROOMS, TRAILER_COURT, WATER_TOWER, roomDoorZ, type Building, type Wall } from '../town.ts'
+import { CAMERA_OFFSET } from '../camera.ts'
 import { Kit } from './kit.ts'
+
+/** Free-standing signs face the camera, which looks in from the south-east and never turns. */
+const TO_CAMERA = Math.atan2(CAMERA_OFFSET.x, CAMERA_OFFSET.z)
 
 // Hollow Mile, 1961, built from the kit. Local frame for every building: the front faces +z,
 // the facade spans x in [-w/2, w/2], the body runs back to z = -d, the ground is y = 0.
@@ -216,8 +220,8 @@ function motelOffice(k: Kit, w: number, d: number): void {
 
 /** The motel's googie sign on the corner, and its VACANCY that has never switched off. */
 function motelSign(k: Kit, x: number, z: number): void {
-  k.at(x, z, -Math.PI / 2, () => {
-    k.cylinder('metal', 0, 5, 0, 0.18, 10, '#8a8a86')
+  k.at(x, z, TO_CAMERA, () => {
+    k.cylinder('metal', 0, 5, -0.2, 0.18, 10, '#8a8a86')
     k.post(0, 0, 0.4)
     k.sign({ lines: ['MILEPOST', 'MOTEL'], background: '#2f5d4a', ink: CREAM, font: SLAB, border: '#d7a94a', x: 0, y: 8.2, z: 0.15, size: [4.6, 2.4], glow: 1.1, delay: 1 })
     k.sign({ lines: ['VACANCY'], background: '#1a1715', ink: '#ff4a5a', font: SLAB, x: 0.4, y: 6.3, z: 0.15, size: [3, 0.8], glow: 1.6, always: true })
@@ -291,8 +295,9 @@ function gasStation(k: Kit, w: number, d: number): void {
     k.post(x, 4.6, 0.45)
   }
   k.light(0, 4.2, 4.6, '#fff1d0', 18, 12)
-  k.at(-w / 2 + 0.5, 8.6, 0, () => {
-    k.cylinder('metal', 0, 3.5, 0, 0.14, 7, '#8a8a86')
+  // Turned from the station's frame (facing west) to face the camera.
+  k.at(-w / 2 + 0.5, 8.6, TO_CAMERA + Math.PI / 2, () => {
+    k.cylinder('metal', 0, 3.5, -0.2, 0.14, 7, '#8a8a86')
     k.post(0, 0, 0.35)
     k.sign({ lines: ['REGULAR 31¢', 'ETHYL 34¢'], background: CREAM, ink: INK, font: SLAB, border: RED, x: 0, y: 6.2, z: 0.12, size: [2.8, 1.4], glow: 0.7, delay: 1 })
   })
@@ -389,7 +394,7 @@ function driveIn(k: Kit): void {
       k.post(x, z, 0.12)
     }
   }
-  k.at(DRIVE_IN.x + 14, DRIVE_IN.z - 14, Math.PI, () => {
+  k.at(DRIVE_IN.x + 14, DRIVE_IN.z - 14, TO_CAMERA, () => {
     k.box('stucco', 0, 1.3, -1, 2.4, 2.6, 2, '#e9dcc0')
     k.box('lit', 0, 1.5, 0.02, 1.4, 0.9, 0.04)
     k.solid(0, -1, 2.4, 2)

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { audio } from '../audio/engine.ts'
 import type { Stop } from '../world/town.ts'
 import './hud.css'
 
@@ -13,6 +15,7 @@ interface HudProps {
 
 /** The in-world HUD: June's clipboard, the parking prompt, captions and the radio. */
 export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, onRadio }: HudProps) {
+  const [volume, setVolume] = useState(() => Math.round(audio.masterVolume * 100))
   return (
     <div className="hud">
       <aside className="hud-clipboard" aria-label="What to do next">
@@ -28,6 +31,21 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
         <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound}>
           {soundOn ? '🔊 Sound on' : '🔇 Sound off'}
         </button>
+        <label className="hud-volume">
+          <span className="hud-volume__label">Volume</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={volume}
+            disabled={!soundOn}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              setVolume(next)
+              audio.setVolume(next / 100)
+            }}
+          />
+        </label>
       </div>
 
       <div className="hud-bottom">

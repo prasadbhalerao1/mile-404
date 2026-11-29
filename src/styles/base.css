@@ -51,3 +51,20 @@ code,
     scroll-behavior: auto !important;
   }
 }
+
+/* Everything you can press shows the hand; anything switched off says so. */
+button,
+[role='button'],
+summary,
+select,
+input[type='range'],
+input[type='checkbox'],
+input[type='radio'],
+label:has(> input[type='range']) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled {
+  cursor: not-allowed;
+}

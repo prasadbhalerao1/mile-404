@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { CanvasTexture, Color, DoubleSide, Euler, Matrix4, OctahedronGeometry, PlaneGeometry, Quaternion, SRGBColorSpace, Vector3, type InstancedMesh } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { soundscape } from '../audio/soundscape.ts'
 import { Kit } from './architecture/kit.ts'
 import { POLES, POWER_LINE_X } from './furniture.ts'
 import { carTelemetry } from './telemetry.ts'
@@ -107,6 +108,7 @@ function Crows() {
       const near = Math.hypot(carTelemetry.x - bird.home.x, carTelemetry.z - bird.home.z)
       if (!bird.flying && !bird.gone && near < 15) {
         bird.flying = 0.001
+        soundscape.crow(bird.at)
         bird.velocity.set(Math.sign(bird.home.x - carTelemetry.x || 1) * (3 + bird.seed * 3), 4 + bird.seed * 2, (bird.seed - 0.5) * 6)
       }
       if (bird.flying) {

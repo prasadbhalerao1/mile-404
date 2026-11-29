@@ -1,5 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
+import { TOWN_SOUNDS } from '../world/townSounds.ts'
 import { Intro, type IntroPhase } from '../intro/Intro.tsx'
 import { readMemory, writeMemory } from '../story/memory.ts'
 import { Moment } from '../story/Moment.tsx'
@@ -99,6 +101,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       }
       setNotice(null)
       setOpen(place)
+      soundscape.enter(place)
       dispatch({ type: 'visited', place })
     },
     [story],
@@ -106,6 +109,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
 
   const close = useCallback(() => {
     voice.stop()
+    soundscape.leave()
     setOpen(null)
   }, [])
 
@@ -137,6 +141,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   // Act III: the clock moves. June warns, the town keeps smiling.
   useEffect(() => {
     if (story.act !== 'night') return
+    soundscape.nightfall()
     void (async () => {
       await voice.play('J5')
       await voice.play('N7')
@@ -159,6 +164,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
       const outside = Math.hypot(carTelemetry.x - FORBIDDEN.x, carTelemetry.z - FORBIDDEN.z) > FORBIDDEN.radius
       if (outside) {
         setInForbidden(false)
+        soundscape.setLot(false)
         setNotice('Hollow Mile. It is 17:17. It is always 17:17.')
       }
     }, 400)
@@ -178,6 +184,7 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
   }, [setSound])
 
   const onExit = useCallback(() => {
+    soundscape.escape()
     dispatch({ type: 'escaped' })
     writeMemory((m) => ({ ...m, escaped: true }))
     setLeaving(true)
@@ -188,6 +195,11 @@ export function GameStage({ roadName, startAt, lost = false, arrivalPath }: Game
     dispatch({ type: 'signed', note })
     if (note.trim()) writeMemory((m) => ({ ...m, notes: [...m.notes, note.trim()].slice(-5) }))
   }, [])
+
+  // The town's sound comes up under the title card, as the film hands the screen to the world.
+  useEffect(() => {
+    if (phase === 'title' || story.act !== 'intro') soundscape.enterTown(TOWN_SOUNDS, lost)
+  }, [phase, story.act, lost])
 
   const guide = objectiveTarget(story)
   const escaping = inForbidden && story.act === 'arrival'

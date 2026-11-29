@@ -24,27 +24,33 @@ interface SignProps {
 export function Sign({ lines, style, position, rotation = 0, size, glow = 0, delay = 2, always = false }: SignProps) {
   const texture = useMemo(() => signTexture(lines, style), [lines, style])
   const material = useRef<MeshStandardMaterial>(null)
+  const back = useRef<MeshStandardMaterial>(null)
   useEffect(() => {
     if (!glow) return
     return registerGlow((night, time) => {
-      if (!material.current) return
       const lit = always ? 1 : strike(night, delay, time, position[0])
-      material.current.emissiveIntensity = glow * (0.08 + lit * (always ? 0.9 : 1.1))
+      const intensity = glow * (0.08 + lit * (always ? 0.9 : 1.1))
+      if (material.current) material.current.emissiveIntensity = intensity
+      if (back.current) back.current.emissiveIntensity = intensity
     })
   }, [glow, delay, always, position])
+  // Two faces back to back, each the right way round, so the sign never reads mirrored.
   return (
-    <mesh position={position} rotation-y={rotation} castShadow>
-      <planeGeometry args={size} />
-      <meshStandardMaterial
-        ref={material}
-        map={texture}
-        emissiveMap={glow ? texture : null}
-        emissive={glow ? '#ffffff' : '#000000'}
-        emissiveIntensity={glow * 0.08}
-        roughness={0.55}
-        side={DoubleSide}
-      />
-    </mesh>
+    <group position={position} rotation-y={rotation}>
+      {[0, Math.PI].map((turn) => (
+        <mesh key={turn} rotation-y={turn} castShadow={turn === 0}>
+          <planeGeometry args={size} />
+          <meshStandardMaterial
+            ref={turn === 0 ? material : back}
+            map={texture}
+            emissiveMap={glow ? texture : null}
+            emissive={glow ? '#ffffff' : '#000000'}
+            emissiveIntensity={glow * 0.08}
+            roughness={0.55}
+          />
+        </mesh>
+      ))}
+    </group>
   )
 }
 

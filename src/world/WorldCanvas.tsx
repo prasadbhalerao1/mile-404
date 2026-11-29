@@ -16,6 +16,8 @@ import { Night, SUN_NAME } from './Night.tsx'
 import { PhysicalProps } from './PhysicalProps.tsx'
 import { DriveInput } from './input.ts'
 import { Props } from './Props.tsx'
+import { audio } from '../audio/engine.ts'
+import { soundscape } from '../audio/soundscape.ts'
 import { loadSimulation } from './simulation.ts'
 import { carTelemetry } from './telemetry.ts'
 import { teleport } from './teleport.ts'
@@ -80,7 +82,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
 
   useEffect(() => {
     if (!import.meta.env.DEV) return
-    Object.assign(window, { hollowMile: { teleport, telemetry: carTelemetry, simulation: loadSimulation } })
+    Object.assign(window, { hollowMile: { teleport, telemetry: carTelemetry, simulation: loadSimulation, soundscape, audio } })
   }, [])
 
   const camera = useMemo(() => ({ fov: 34, near: 0.1, far: 600, position: [12, 22, -104] as [number, number, number] }), [])

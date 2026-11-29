@@ -1,4 +1,5 @@
 import type { ColliderSpec } from './architecture/kit.ts'
+import { CAMERA_OFFSET } from './camera.ts'
 import { DRIVE_IN, FRONTAGE, HALF_SIZE, ROAD_WIDTH, TRAILER_COURT } from './town.ts'
 
 // Street furniture and loose props, as data: the scene draws them, the physics world collides
@@ -16,6 +17,17 @@ const KERB = ROAD_WIDTH / 2 + 0.6
 export const LAMPS: readonly Placement[] = [
   ...[-62, -40, -18, 18, 40, 62].flatMap((z, i) => [{ x: i % 2 ? KERB : -KERB, z, rotation: i % 2 ? -Math.PI / 2 : Math.PI / 2 }]),
   ...[-40, -18, 18, 40].map((x, i) => ({ x, z: i % 2 ? KERB : -KERB, rotation: i % 2 ? Math.PI : 0 })),
+]
+
+/** Faces the camera, which looks in from the south-east and never turns. */
+const TO_CAMERA = Math.atan2(CAMERA_OFFSET.x, CAMERA_OFFSET.z)
+
+/** Roadside billboards on open ground at the edges of town. */
+export const BILLBOARDS: readonly Placement[] = [
+  { x: -15, z: -72, rotation: TO_CAMERA },
+  { x: 15, z: -62, rotation: TO_CAMERA },
+  { x: -15, z: 72, rotation: TO_CAMERA },
+  { x: 15, z: 62, rotation: TO_CAMERA },
 ]
 
 export const POWER_LINE_X = -32
@@ -57,6 +69,7 @@ export function furnitureColliders(): ColliderSpec[] {
   return [
     ...LAMPS.map((l): ColliderSpec => ({ kind: 'post', x: l.x, z: l.z, radius: 0.18 })),
     ...POLES.map((z): ColliderSpec => ({ kind: 'post', x: POWER_LINE_X, z, radius: 0.22 })),
+    ...BILLBOARDS.flatMap((b) => [-3.2, 3.2].map((o): ColliderSpec => ({ kind: 'post', x: b.x + Math.cos(b.rotation) * o, z: b.z - Math.sin(b.rotation) * o, radius: 0.2 }))),
     // The parked twin Cadillac, the covered car, the phone booth, the bench and the Bells' mailbox.
     { kind: 'box', x: -11.4, z: -10.6, halfW: 0.95, halfD: 2.8, rotation: Math.PI / 2 + 0.08 },
     { kind: 'box', x: 11, z: 36, halfW: 1, halfD: 2.6, rotation: Math.PI / 2 },

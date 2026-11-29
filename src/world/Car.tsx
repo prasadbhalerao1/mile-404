@@ -3,6 +3,7 @@ import { Clone, useGLTF } from '@react-three/drei'
 import { CAR_MODEL, useOpaqueCar } from './carModel.ts'
 import { use, useMemo, useRef } from 'react'
 import { Vector3, type Group, type SpotLight } from 'three'
+import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { CAMERA_OFFSET, LOOK_HEIGHT, shake } from './camera.ts'
 import { HANDLING, stepCar, wrapIntoTown, type CarState } from './car.ts'
@@ -14,6 +15,13 @@ import { teleportRequest } from './teleport.ts'
 import { CAR_START, HALF_SIZE, OLD_RAMP, stopAt, surfaceAt, type Stop, type SurfaceKind } from './town.ts'
 
 const START: CarState = { ...CAR_START, heading: 0, speed: 0 }
+/** The listener faces where the camera looks, so a sound on the left of the screen is on the left. */
+const LISTEN = (() => {
+  const length = Math.hypot(CAMERA_OFFSET.x, CAMERA_OFFSET.z)
+  return { x: -CAMERA_OFFSET.x / length, z: -CAMERA_OFFSET.z / length }
+})()
+/** Impacts nudge the camera, unless the visitor asked for less motion. */
+const SHAKE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
 /** Off the pavement the Cadillac wallows: lower top speed and a little shimmy. */
 const OFF_ROAD_SPEED = HANDLING.maxSpeed * 0.62
 
@@ -50,6 +58,7 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
     pitch: 0,
     roll: 0,
     placed: false,
+    throttle: 0,
   })
   const scratch = useMemo(() => ({ desired: new Vector3(), lookAt: new Vector3() }), [])
 
@@ -70,6 +79,7 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
       s.accumulator -= STEP
       s.previous = s.car
       const controls = input.read()
+      s.throttle = controls.throttle
       let wanted = stepCar(s.car, controls, STEP)
       const surface = surfaceAt(s.car.x, s.car.z)
       if ((surface === 'dirt' || surface === 'gravel') && Math.abs(wanted.speed) > OFF_ROAD_SPEED) {
@@ -154,6 +164,7 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
     carTelemetry.x = x
     carTelemetry.z = z
     carTelemetry.heading = heading
+    soundscape.update({ x, z, speed: s.car.speed, throttle: s.throttle, surface: s.surface }, LISTEN)
     if (rig.current) {
       rig.current.position.set(x, 0, z)
       rig.current.rotation.y = heading
@@ -177,8 +188,8 @@ export function Car({ input, onStop, onWrap, rampOpen, onExit, cinematic }: CarP
     lookAt.set(camera.position.x - CAMERA_OFFSET.x, LOOK_HEIGHT, camera.position.z - CAMERA_OFFSET.z)
     camera.lookAt(lookAt)
     if (shake.amount > 0.002) {
-      camera.position.x += (Math.random() - 0.5) * shake.amount
-      camera.position.y += (Math.random() - 0.5) * shake.amount
+      camera.position.x += (Math.random() - 0.5) * shake.amount * SHAKE
+      camera.position.y += (Math.random() - 0.5) * shake.amount * SHAKE
       shake.amount *= Math.exp(-delta * 9)
     }
   })

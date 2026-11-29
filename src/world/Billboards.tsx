@@ -1,3 +1,4 @@
+import { BILLBOARDS } from './furniture.ts'
 import { useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 
@@ -81,7 +82,7 @@ function Billboard({ poster, position, rotation }: BillboardProps) {
   return (
     <group position={position} rotation-y={rotation}>
       {[-3.2, 3.2].map((x) => (
-        <mesh key={x} position={[x, 3, 0.15]} castShadow>
+        <mesh key={x} position={[x, 3, -0.25]} castShadow>
           <boxGeometry args={[0.22, 6, 0.22]} />
           <meshStandardMaterial color="#4e3d2c" roughness={0.95} />
         </mesh>
@@ -90,7 +91,7 @@ function Billboard({ poster, position, rotation }: BillboardProps) {
         <boxGeometry args={[8.4, 4.4, 0.18]} />
         <meshStandardMaterial color="#3c3026" roughness={0.9} />
       </mesh>
-      <mesh position={[0, 4.6, -0.1]}>
+      <mesh position={[0, 4.6, 0.1]}>
         <planeGeometry args={[8, 4]} />
         <meshStandardMaterial map={texture} roughness={0.75} />
       </mesh>
@@ -98,14 +99,13 @@ function Billboard({ poster, position, rotation }: BillboardProps) {
   )
 }
 
-/** Tourism posters on the roadside, all facing traffic on Main Street. */
+/** Tourism posters on open ground beside the road, all turned to face the (never-rotating) camera. */
 export function Billboards() {
   return (
     <group>
-      <Billboard poster={POSTERS[0]!} position={[-11, 0, -66]} rotation={Math.PI * 0.85} />
-      <Billboard poster={POSTERS[1]!} position={[11, 0, -48]} rotation={Math.PI * 1.15} />
-      <Billboard poster={POSTERS[2]!} position={[-11, 0, -2]} rotation={Math.PI * 0.85} />
-      <Billboard poster={POSTERS[3]!} position={[11, 0, 50]} rotation={Math.PI * 1.15} />
+      {BILLBOARDS.map((b, i) => (
+        <Billboard key={i} poster={POSTERS[i % POSTERS.length]!} position={[b.x, 0, b.z]} rotation={b.rotation} />
+      ))}
     </group>
   )
 }
