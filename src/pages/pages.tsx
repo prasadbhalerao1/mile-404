@@ -1,14 +1,5 @@
 // First-pass copy for the five real pages. Each becomes its own module once it gets its scene.
 
-export function HomePage() {
-  return (
-    <>
-      <h1>Visit Hollow Mile.</h1>
-      <p>America's little place to stop. You'll never want to leave.</p>
-    </>
-  )
-}
-
 export function DinerPage() {
   return (
     <>

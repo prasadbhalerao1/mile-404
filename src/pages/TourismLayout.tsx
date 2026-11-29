@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { REAL_ROUTES, normalizePath } from '../routing/routes.ts'
+import { readMemory } from '../story/memory.ts'
 import './tourism.css'
 
 interface TourismLayoutProps {
@@ -8,6 +9,8 @@ interface TourismLayoutProps {
 
 export function TourismLayout({ children }: TourismLayoutProps) {
   const current = normalizePath(window.location.pathname)
+  // One more visitor, one fewer resident. Nobody explains it.
+  const population = readMemory().escaped ? '1,213' : '1,214'
 
   return (
     <>
@@ -34,7 +37,7 @@ export function TourismLayout({ children }: TourismLayoutProps) {
         {children}
       </main>
       <footer className="tourism-footer">
-        <p>Hollow Mile Tourism Bureau · Est. 1958 · Pop. 1,214</p>
+        <p>Hollow Mile Tourism Bureau · Est. 1958 · Pop. {population}</p>
       </footer>
     </>
   )
