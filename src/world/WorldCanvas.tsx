@@ -16,6 +16,7 @@ import { Night, SUN_NAME } from './Night.tsx'
 import { PhysicalProps } from './PhysicalProps.tsx'
 import { DriveInput } from './input.ts'
 import { Props } from './Props.tsx'
+import { useQuality } from './quality.ts'
 import { audio } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { loadSimulation } from './simulation.ts'
@@ -31,15 +32,18 @@ const SUN: [number, number, number] = [81, 20, 54]
 const HAZE = '#b8a47f'
 
 function Lighting({ night, duration }: { night: boolean; duration: number }) {
+  const { shadowMap } = useQuality()
   return (
     <>
+      {/* Keyed on the map size: a shadow map is only allocated when its light is created. */}
       <directionalLight
+        key={shadowMap}
         name={SUN_NAME}
         position={SUN}
         intensity={2.6}
         color="#ffdcae"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[shadowMap, shadowMap]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.03}
         shadow-camera-left={-90}
@@ -85,12 +89,13 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, on
     Object.assign(window, { hollowMile: { teleport, telemetry: carTelemetry, simulation: loadSimulation, soundscape, audio } })
   }, [])
 
+  const { dpr } = useQuality()
   const camera = useMemo(() => ({ fov: 34, near: 0.1, far: 600, position: [12, 22, -104] as [number, number, number] }), [])
 
   return (
     <Canvas
       shadows="percentage"
-      dpr={[1, 1.75]}
+      dpr={Math.min(window.devicePixelRatio || 1, dpr)}
       camera={camera}
       gl={async (props) => {
         // WebGPU where available; three.js falls back to its WebGL2 backend on its own.

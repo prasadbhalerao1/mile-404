@@ -1,0 +1,11 @@
+# Cloudflare Pages: the built site plus the register's database.
+name = "mile-404"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mile-404-register"
+# Replaced with the real id once the production database is created (wrangler d1 create).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

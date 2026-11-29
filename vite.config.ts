@@ -19,7 +19,7 @@ const pageEntries = Object.fromEntries(
 function isDocumentRequest(req: Connect.IncomingMessage): boolean {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false
   const url = new URL(req.url ?? '/', 'http://local')
-  if (url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules/')) return false
+  if (url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules/') || url.pathname.startsWith('/api/')) return false
   const hasExtension = /\.[a-z0-9]+$/i.test(url.pathname) && !url.pathname.endsWith('.html')
   return (req.headers.accept ?? '').includes('text/html') || !hasExtension
 }

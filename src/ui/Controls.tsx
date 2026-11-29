@@ -1,3 +1,4 @@
+import { quality, useQuality, type QualityMode } from '../world/quality.ts'
 import { isTouch } from './pointer.ts'
 import './controls.css'
 
@@ -26,6 +27,7 @@ interface ControlsProps {
 
 /** The controls card, pinned to the dashboard like a note the last driver left behind. */
 export function Controls({ onClose }: ControlsProps) {
+  const { mode, tier } = useQuality()
   return (
     <aside className="controls" aria-labelledby="controls-title">
       <p className="controls__kicker">Left on the dashboard</p>
@@ -44,6 +46,15 @@ export function Controls({ onClose }: ControlsProps) {
           </div>
         ))}
       </dl>
+      <label className="controls__quality">
+        Picture
+        <select value={mode} onChange={(event) => quality.setMode(event.target.value as QualityMode)}>
+          <option value="auto">Automatic ({tier})</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low: for older phones</option>
+        </select>
+      </label>
       <p className="controls__note">Follow the red marker on the map. Don't stay after dark.</p>
       <button type="button" className="controls__close" onClick={onClose}>
         Got it

@@ -207,3 +207,12 @@
   outline: 3px solid var(--sun);
   outline-offset: 4px;
 }
+
+.register { max-height: 46vh; overflow-y: auto; }
+.register__page { margin: 0; padding: 0 0 0 22px; }
+.register__heading { margin: 14px 0 6px; font-family: var(--font-record); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tourism-red); }
+.register__state { font-family: var(--font-record); font-size: 0.85rem; }
+.register__entry { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.register__more, .register__report { min-height: 24px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 3px; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.register__report { opacity: 0.6; flex: none; }
+.register__form input { padding: 8px 10px; border: 1px solid var(--asphalt); border-radius: 3px; background: #fffdf6; font: inherit; }

@@ -56,3 +56,6 @@ __pycache__/
 
 # Wrangler local state
 /.wrangler/
+
+# Local Pages Function secrets
+.dev.vars

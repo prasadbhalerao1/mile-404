@@ -112,3 +112,29 @@
     top: 76px;
   }
 }
+
+.controls__quality {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-family: var(--font-record);
+  font-size: 0.85rem;
+}
+
+.controls__quality select {
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 2px solid var(--asphalt);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.controls__quality select:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}

@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { CanvasTexture, Color, DoubleSide, Euler, Matrix4, OctahedronGeometry, PlaneGeometry, Quaternion, SRGBColorSpace, Vector3, type InstancedMesh } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { soundscape } from '../audio/soundscape.ts'
@@ -7,6 +7,7 @@ import { Kit } from './architecture/kit.ts'
 import { POLES, POWER_LINE_X } from './furniture.ts'
 import { carTelemetry } from './telemetry.ts'
 import { HALF_SIZE, buildingAt, surfaceAt } from './town.ts'
+import { useQuality } from './quality.ts'
 
 // The town's small movements: dry grass, crows on the wires, tumbleweeds, dust in the air.
 // Everything here is instanced and animated from the frame loop, never through React state.
@@ -78,6 +79,11 @@ function Grass() {
     mesh.current.computeBoundingSphere()
     ready.current = true
   })
+  // Lower tiers draw fewer tufts; the list is in random order, so cutting it thins evenly.
+  const { detail } = useQuality()
+  useEffect(() => {
+    if (mesh.current) mesh.current.count = Math.round(count.length * detail)
+  }, [count, detail])
   return (
     <instancedMesh ref={mesh} args={[geometry, undefined, count.length]} receiveShadow>
       <meshStandardMaterial map={texture} alphaTest={0.45} side={DoubleSide} roughness={1} />
@@ -187,7 +193,7 @@ function Tumbleweeds() {
 
 /** Fine dust hanging in the air around the car; it catches the low sun and the headlights. */
 function Dust() {
-  const count = DUST_COUNT
+  const count = Math.round(DUST_COUNT * useQuality().detail)
   const motes = MOTES
   const geometry = useMemo(() => new OctahedronGeometry(0.035, 0), [])
   const mesh = useRef<InstancedMesh>(null)
@@ -195,6 +201,7 @@ function Dust() {
     if (!mesh.current) return
     const t = clock.elapsedTime
     motes.forEach((mote, i) => {
+      if (i >= count) return
       mote.x += (0.35 + Math.sin(t * 0.3 + i) * 0.2) * delta
       mote.y += Math.sin(t * 0.8 + i * 1.7) * 0.05 * delta
       // Keep a cube of dust centred on the car, wrapping motes round its edges.
@@ -206,7 +213,7 @@ function Dust() {
     mesh.current.instanceMatrix.needsUpdate = true
   })
   return (
-    <instancedMesh ref={mesh} args={[geometry, undefined, count]} frustumCulled={false}>
+    <instancedMesh ref={mesh} key={count} args={[geometry, undefined, count]} frustumCulled={false}>
       <meshStandardMaterial color="#e6d4b0" emissive="#6b5a40" emissiveIntensity={0.4} transparent opacity={0.55} roughness={1} depthWrite={false} />
     </instancedMesh>
   )
