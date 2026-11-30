@@ -54,7 +54,7 @@ const BARRIERS = [
 ]
 
 /** A scan of any scale, stood on the ground with its longest side `size` metres. */
-function Scan({ id, size, position, rotation = 0 }: { id: string; size: number; position: Vec3; rotation?: number }) {
+export function Scan({ id, size, position, rotation = 0 }: { id: string; size: number; position: Vec3; rotation?: number }) {
   const scene = flatten(useModel(model(id)).scene)
   const fit = useMemo(() => {
     const box = new Box3().setFromObject(scene)

@@ -9,11 +9,12 @@ import { voice } from '../audio/voice.ts'
 import { GATE, SOUND_CAPTIONS, TELEGRAM_TIMES as T, firstTelegram, secondTelegram } from '../lore/telegram.ts'
 import { frequencyFor } from '../lore/transmission.ts'
 import { reducedMotion } from '../world/haunt/scares.ts'
-import { carTelemetry } from '../world/telemetry.ts'
 import { SCARE_WARNING } from '../lore/scares.ts'
 import { END, film } from '../world/film/drive.ts'
 import { teleport } from '../world/teleport.ts'
 import { GateClock } from './GateClock.tsx'
+import { Teleprinter } from './Teleprinter.tsx'
+import { readArrivalRoute } from '../routing/arrival.ts'
 import { Telegram } from './Telegram.tsx'
 import { freezeFilmAudio, preloadFilmAudio } from '../film/filmAudio.ts'
 import { FILM_CAPTIONS } from '../film/captions.ts'
@@ -81,8 +82,6 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   const [blink, setBlink] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [keyboard, setKeyboard] = useState(false)
-  // The Telegram's splice cuts: a 90 ms black frame, during which a figure is placed nearer.
-  const [splice, setSplice] = useState(false)
   // The first seconds after tuning in: the needle sweeps with the static and locks.
   const [locking, setLocking] = useState(false)
   const ignite = useRef<(() => void) | null>(null)
@@ -91,6 +90,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   // The gate stays a moment after the visitor tunes in, fading out over the first frames of the
   // film: a crossfade, never a cut.
   const [gateOut, setGateOut] = useState(false)
+  // The 404's telegram has finished printing: the stamp comes down.
+  const [printed, setPrinted] = useState(false)
+  const [arrivalPath] = useState(() => readArrivalRoute(window.location.pathname).display)
 
   // The film's sound, fetched into seekable blobs while the visitor reads the gate.
   useEffect(() => {
@@ -386,21 +388,6 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       setDial('tuned')
       void voice.play('J1')
     }))) return
-    // The montage: three splice cuts on the dark road, someone closer in each.
-    const nearer = (metres: number | null): void => {
-      setSplice(true)
-      synth.splice()
-      const { x, z, heading } = carTelemetry
-      film.figure = metres === null ? null : { x: x + Math.sin(heading) * metres, z: z + Math.cos(heading) * metres, yaw: heading + Math.PI }
-      window.setTimeout(() => setSplice(false), 90)
-    }
-    if (!(await cue(T.montage, () => {
-      synth.riser(T.stopped - T.montage)
-      nearer(40)
-    }))) return
-    if (!(await cue(T.montage + 1, () => nearer(22)))) return
-    if (!(await cue(T.montage + 2, () => nearer(9)))) return
-    if (!(await cue(T.stopped - 0.3, () => nearer(null)))) return
     if (!(await cue(T.stopped, () => {
       // The riser slams into absolute zero as the lights die.
       audio.vacuum(1.6)
@@ -483,13 +470,31 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
           {variant === 'lost' ? (
             // The 404: a telegram that could not be delivered.
             <div className="slip-hold">
-              <div className="slip">
-                <p className="slip__head">Western Union · Hollow Mile · 17 Nov 1961</p>
+              <div className={`slip${printed ? ' is-printed' : ''}`}>
+                <header className="slip__mast">
+                  <span className="slip__brand">Western Union</span>
+                  <span className="slip__kind">Telegram</span>
+                </header>
+                <dl className="slip__fields">
+                  <div>
+                    <dt>No.</dt>
+                    <dd>404</dd>
+                  </div>
+                  <div>
+                    <dt>Filed</dt>
+                    <dd>17 Nov 1961 · 17:17</dd>
+                  </div>
+                  <div className="slip__wide">
+                    <dt>To</dt>
+                    <dd className="slip__to">{arrivalPath}</dd>
+                  </div>
+                  <div className="slip__wide">
+                    <dt>From</dt>
+                    <dd>Hollow Mile · Mile 404 · Rt 66</dd>
+                  </div>
+                </dl>
                 <p className="slip__body">
-                  404 · <span>{roadName}</span> does not exist
-                </p>
-                <p className="slip__freq">
-                  Freq {frequencyFor(roadName).toFixed(1)} · No carrier
+                  <Teleprinter text={GATE.message(roadName, frequencyFor(roadName).toFixed(1))} delay={900} onDone={() => setPrinted(true)} />
                 </p>
                 <p className="slip__stamp" aria-hidden="true">
                   Undeliverable
@@ -599,7 +604,6 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
           </div>
         ))}
       {locking && <i className="intro__lock" aria-hidden="true" />}
-      {splice && <i className="intro__splice" aria-hidden="true" />}
       {phase === 'ignition' && (
         <div className="ignition">
           <i className="ignition__bloom" aria-hidden="true" />

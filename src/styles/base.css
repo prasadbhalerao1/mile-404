@@ -68,3 +68,19 @@ button:disabled,
 input:disabled {
   cursor: not-allowed;
 }
+
+/* The cursor: a small warm lens, filling in over anything that can be pressed. Pure CSS, so it
+   moves with the system pointer and never lags. Text fields keep the text cursor. */
+@media (pointer: fine) {
+  html {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><circle cx='14' cy='14' r='9' fill='none' stroke='%23ffd9a8' stroke-width='1.6' opacity='.9'/><circle cx='14' cy='14' r='1.8' fill='%23ffd9a8'/></svg>") 14 14, auto;
+  }
+  a,
+  button,
+  select,
+  summary,
+  label,
+  [role='button'] {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><circle cx='14' cy='14' r='10' fill='%23ffb66b' fill-opacity='.35' stroke='%23ffd9a8' stroke-width='1.8'/><circle cx='14' cy='14' r='2.2' fill='%23fff3e0'/></svg>") 14 14, pointer;
+  }
+}

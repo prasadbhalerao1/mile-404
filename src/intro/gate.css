@@ -291,3 +291,118 @@
   50% { --bx0: 62%; --by0: 34%; }
   100% { --bx0: 72%; --by0: 58%; }
 }
+
+/* ---------- The 404 telegram: a real 1961 form, printed as it arrives ---------- */
+.gate--slip .slip {
+  width: min(600px, 92vw);
+  padding: clamp(18px, 3vw, 28px) clamp(18px, 3.4vw, 34px) clamp(22px, 3.4vw, 32px);
+}
+
+.slip__mast {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgb(43 38 32 / 0.7);
+}
+
+.slip__brand {
+  font-family: 'Alfa Slab One', serif;
+  font-size: clamp(1.05rem, 0.8rem + 1.2vw, 1.45rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #2b2620;
+}
+
+.slip__kind {
+  font-size: var(--step--2);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.slip__fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 22px;
+  margin: 12px 0 14px;
+  font-size: var(--step--1);
+}
+
+.slip__fields > div {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.slip__fields .slip__wide {
+  grid-column: 1 / -1;
+}
+
+.slip__fields dt {
+  min-width: 3.2em;
+  font-size: var(--step--2);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.slip__fields dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.slip__to {
+  font-weight: 700;
+}
+
+.gate--slip .slip__body {
+  min-height: 3.2em;
+  padding-top: 12px;
+  border-top: 1px dashed rgb(43 38 32 / 0.35);
+  font-size: clamp(1rem, 0.85rem + 0.8vw, 1.3rem);
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.teleprinter__head {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: #2b2620;
+  animation: clock-dot 0.8s steps(2) infinite;
+}
+
+/* The stamp waits for the message to finish printing, then comes down hard; the slip jolts. */
+.gate--slip .slip__stamp {
+  opacity: 0;
+  animation: none;
+}
+
+.gate--slip .slip.is-printed .slip__stamp {
+  animation: slip-stamp 0.42s cubic-bezier(0.3, 1.6, 0.6, 1) 0.25s both;
+}
+
+.gate--slip .slip.is-printed {
+  animation: slip-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both, slip-jolt 0.32s ease-out 0.55s;
+}
+
+@keyframes slip-jolt {
+  30% { translate: 0 3px; }
+  60% { translate: 0 -1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate--slip .slip__stamp,
+  .gate--slip .slip.is-printed .slip__stamp {
+    opacity: 0.85;
+    animation: none;
+  }
+  .gate--slip .slip.is-printed { animation: none; }
+  .teleprinter__head { display: none; }
+}

@@ -8,8 +8,6 @@ export const TELEGRAM_TIMES = {
   drive: 8.5,
   /** The radio needle drifts to 40.4 by itself, and June reads the road report. */
   radio: 24.5,
-  /** Three splice cuts on the dark road: someone closer in each. */
-  montage: 30,
   /** The car rolls to a stop in the lot; the headlights die. */
   stopped: 33,
   /** Headlights flicker back: someone at the edge of the light, facing the town. */
@@ -34,13 +32,11 @@ export function secondTelegram(road: string): string[] {
   return ['17 NOV 1961 · 17:17', `TO ${road}`, "YOU WEREN'T SUPPOSED", 'TO BE HERE STOP']
 }
 
-/** The green sign over Interstate 40: the visitor's own address, as a road. */
-export const signLines = (road: string): string[] => [road, 'NEXT RIGHT']
+/** Stencilled on Interstate 40 ahead of the turn: the visitor's own address, as a road. */
+export const stencilLines = (road: string): string[] => [road, 'NEXT RIGHT']
 
-export const BARRICADE_LINES = ['MILE 404', 'CLOSED 1961']
+export const BARRICADE_LINES = ['MILE 404', 'CLOSED']
 
-/** Mile markers counting down toward the turn. */
-export const MILE_MARKERS = ['407', '406', '405'] as const
 
 /** Sounds the captions describe, which the picture contradicts: silent viewers get their own dread. */
 export const SOUND_CAPTIONS = {
@@ -56,7 +52,7 @@ export const SOUND_CAPTIONS = {
 export const GATE = {
   /** Under the start button: what pressing it does, in plain words. */
   hint: {
-    lost: 'Press Receive to play the transmission: a 45-second film, then the town is yours',
+    lost: 'A 45-second film. Then the town is yours',
     town: 'Press to start: a short film, then you drive',
     resume: 'Press to carry on where you left off',
   },
@@ -67,6 +63,8 @@ export const GATE = {
   idleSeconds: 12,
   countSeconds: 5,
   soundOn: 'Sound on',
+  /** The 404 telegram's message, printed on the slip as it arrives. */
+  message: (road: string, freq: string): string => `${road} does not exist stop. Freq ${freq} no carrier stop. We will wait for you stop.`,
   /** The watch in the corner of the gate: the homepage's runs toward 17:17 and never gets there. */
   date: '17 Nov 1961',
   clockFrom: 41,

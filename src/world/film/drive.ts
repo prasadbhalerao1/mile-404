@@ -28,11 +28,12 @@ const LEG_TURN = (Math.PI / 2) * TURN_RADIUS
 const LEG_BACK_ROAD = TURN_CENTRE.x - END.x
 export const PATH_LENGTH = LEG_INTERSTATE + LEG_TURN + LEG_BACK_ROAD
 
-/** The green sign over the interstate, and the barricade across the back road. */
-export const SIGN_Z = -10
+/** The visitor's road, stencilled on the interstate ahead of the turn (z of each line). */
+export const STENCIL_Z = [14, -12] as const
+/** The barricade across the back road, already shoved aside: the car goes through the gap. */
 export const BARRICADE_X = 110
-/** Mile markers beside the southbound lane, counting down toward the turn. */
-export const MARKER_Z = [200, 130, 60] as const
+/** Where the back road leaves the turn, at the interstate. */
+export const TURN_START = { x: INTERSTATE_X, z: TURN_Z } as const
 
 /** Distance travelled at `t` seconds into the drive: fast on the interstate, slowing to a stop. */
 export function distanceAt(t: number): number {

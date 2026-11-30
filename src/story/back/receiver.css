@@ -147,3 +147,21 @@
   font-size: 0.85rem;
   opacity: 0.75;
 }
+
+/* Short laptop screens: the receiver fits without a scrollbar. */
+.receiver {
+  gap: clamp(8px, 1.4vh, 12px);
+}
+
+.receiver__scope {
+  height: clamp(44px, 8vh, 72px);
+}
+
+.receiver__face {
+  gap: clamp(4px, 1vh, 8px);
+  padding: clamp(8px, 1.4vh, 12px);
+}
+
+.receiver__status:empty {
+  display: none;
+}

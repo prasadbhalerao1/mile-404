@@ -240,3 +240,35 @@
 }
 .payphone__label { font-size: 0.7rem; opacity: 0.7; text-transform: uppercase; }
 .payphone__who { font-family: var(--font-record); font-size: 0.85rem; }
+
+/* Fit the screen instead of scrolling: on a laptop at 100% zoom the panel must not need a
+   scrollbar. Vertical sizes follow the window's height, the panel starts below the page's top
+   bar, and the bars thin out on short screens. A scrollbar appears only on a truly tiny window. */
+.moment {
+  padding-top: var(--bar-height, 0px);
+}
+
+.moment__bar {
+  height: clamp(6px, 3vh, 44px);
+}
+
+.moment__panel {
+  max-height: calc(100% - 12px);
+  padding-block: clamp(14px, 3.2vh, 28px);
+  scrollbar-width: thin;
+}
+
+.moment__title {
+  margin-bottom: clamp(8px, 1.8vh, 18px);
+  font-size: clamp(1.4rem, min(4vw, 4.6vh), 2.6rem);
+}
+
+.moment__body {
+  gap: clamp(8px, 1.5vh, 14px);
+  font-size: clamp(0.95rem, 0.82rem + 0.45vh, 1.05rem);
+}
+
+@media (max-height: 820px) {
+  .moment__kicker { margin-bottom: 2px; }
+  .moment .action { min-height: 44px; padding-block: 8px; }
+}
