@@ -1,7 +1,7 @@
 # MILE 404 — agent guide
 
 A haunted 1958 tourism site for Hollow Mile. Five real pages; every other URL is the MILE 404 experience.
-Design source of truth: `docs/BRIEF.md` (rules) and `docs/STORY_BIBLE.md` (lore, film, side quests).
+Design source of truth: `docs/BRIEF.md` (rules), `docs/HOMEPAGE_STORY.md` (the homepage game) and `docs/STORY_BIBLE.md` (lore, the 404).
 
 ## Hard rules
 - Unknown paths (any depth, including `/404` and `/200`) must return **document status 404** from the server. Never redirect to a 404 page. Never rely on client routing for status.
@@ -11,23 +11,27 @@ Design source of truth: `docs/BRIEF.md` (rules) and `docs/STORY_BIBLE.md` (lore,
 - A plain message and a real `href="/"` Home link must be visible before JS loads and at every moment after.
 - Silent until the visitor turns sound on. Respect `prefers-reduced-motion`. Works at 360px, keyboard only, and with a screen reader.
 - No trackers, analytics or secrets in client code. Persistent visitor state is `localStorage` only, wrapped in try/catch.
-- Horror comes from contradiction and stillness. No gore, jumpscares, VHS filters or black-and-red horror UI.
+- Horror comes from contradiction and stillness. No gore, VHS filters or black-and-red horror UI. The only jump moments are the 404's five scares: each fires once, never in the first 40 seconds, after a warning on the gate, with a reduced-motion alternative.
+- No box or primitive geometry for anything the visitor looks at: buildings, people and props are real models (credited), cleaned with the scripts in `tools/blender/`.
 
 ## Layout
 ```
 index.html, 404.html, <page>/index.html   HTML shells (Vite multi-page)
 src/entries/      one entry per HTML shell
 src/routing/      routes, arrival-path parsing, suggestions (unit tested)
-src/pages/        the tourism site
-src/lost/         the 404 experience (world, destinations, interactions)
-src/film/         Remotion composition for the welcome film (played in-page by @remotion/player)
-src/audio/        Web Audio engine and score
-src/state/        narrative state machine and visit memory
+src/game/         GameStage: the shell (canvas, intro, HUD, story moments)
+src/story/front/  the homepage game ("The Welcome Never Ends"): state machine, missions
+src/story/back/   the 404 (exploration, the receiver, road memory, easter eggs)
+src/world/        the 3D town: plan, building models, kit (colliders), car, haunt/, welcome/
+src/intro/        the two films (the homepage newsreel, the 404's Telegram)
+src/film/         Remotion composition for the homepage film
+src/audio/        Web Audio engine, soundscape director, voice player
 src/lore/         all story text and transcripts (no copy hard-coded in components)
-src/a11y/         reduced motion, live regions, captions
-scripts/          verify-404.mjs and other checks
-docs/             brief, story bible, asset credits
-research/         private, gitignored
+src/lost/         the 404 page's help bar (suggestion, translations)
+functions/        Cloudflare Pages Functions: the 404 middleware, the register API
+scripts/          verify-404, the service worker, llms-full.txt, SEO heads
+tools/            asset pipelines: Sketchfab/Poly Haven fetchers, Blender scripts, audio, voices
+docs/             brief, stories, voice script, asset credits, submission
 ```
 
 ## Commands
