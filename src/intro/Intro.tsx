@@ -10,6 +10,7 @@ import { SCARE_WARNING } from '../lore/scares.ts'
 import { END, film } from '../world/film/drive.ts'
 import { teleport } from '../world/teleport.ts'
 import { Telegram } from './Telegram.tsx'
+import { freezeFilmAudio, preloadFilmAudio } from '../film/filmAudio.ts'
 import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
 import './intro.css'
 
@@ -66,6 +67,11 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   // Downloads count for 70%, compiling for 30%: shown as a hairline, never as a wait.
   const readiness = Math.min(1, (progress / 100) * 0.7 + compiled * 0.3)
   const [holding, setHolding] = useState(false)
+
+  // The film's sound, fetched into seekable blobs while the visitor reads the gate.
+  useEffect(() => {
+    if (variant === 'town') preloadFilmAudio()
+  }, [variant])
 
   useEffect(() => {
     // Reset on every mount: StrictMode mounts twice, and the first cleanup must not cancel the real run.
@@ -169,6 +175,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       return
     }
     // The homepage: the title sequence film, then the live town and its name.
+    freezeFilmAudio()
     if (!(await step('film', () => new Promise<void>((resolve) => {
       filmEnded.current = resolve
     })))) return

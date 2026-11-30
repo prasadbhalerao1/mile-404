@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { filmAudio } from './filmAudio.ts'
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, random, useCurrentFrame } from 'remotion'
 
 // The homepage intro as a title sequence: archival, typographic, driven by sound.
@@ -6,8 +7,8 @@ import { AbsoluteFill, Audio, Easing, Sequence, interpolate, random, useCurrentF
 export const FPS = 30
 export const DURATION = 900
 
-const SFX = (name: string): string => `/audio/sfx/${name}.mp3`
-const VOICE = (id: string): string => `/audio/voice/${id}.mp3`
+const SFX = (name: string): string => filmAudio(`/audio/sfx/${name}.mp3`)
+const VOICE = (id: string): string => filmAudio(`/audio/voice/${id}.mp3`)
 const ease = Easing.bezier(0.22, 1, 0.36, 1)
 const SLAB = '"Alfa Slab One", serif'
 const MONO = '"Courier Prime", monospace'
