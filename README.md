@@ -2,11 +2,13 @@
 
 *A missing URL is a road that doesn't go anywhere any more. This one goes to Hollow Mile.*
 
-**Play:** https://midnight-cipher.cv · **The 404:** https://midnight-cipher.cv/this-road-does-not-exist (or any address that does not exist) · Mirror: https://mile-404.pages.dev
+**Play:** https://midnight-cipher.cv · **The 404:** https://midnight-cipher.cv/this-road-does-not-exist (or any address that does not exist) · **Video:** https://youtu.be/Ra9OycMDIg0
+
+Made by **Team Midnight Ciphers**: Prasad Bhalerao, Aayush Deshpande and Vipul Nanaware.
 
 An entry for the [haX.baby Hack404](https://hax.baby/hack404) hackathon, theme **Haunted** (*FILE 04-A · The Last Transmission*).
 
-**New here?** The [game guide](docs/GAME_GUIDE.md) has every level, control, setting and secret; the [lore](docs/LORE.md) is the story alone. **Trailer:** [docs/trailer/mile-404-trailer.mp4](docs/trailer/mile-404-trailer.mp4) (60 s).
+**New here?** The [game guide](docs/GAME_GUIDE.md) has every level, control, setting and secret; the [lore](docs/LORE.md) is the story alone. **Gameplay video:** [youtu.be/Ra9OycMDIg0](https://youtu.be/Ra9OycMDIg0) (2 min; the 404 starts at 0:54).
 
 ![The 404: a billboard lights up with the visitor's broken URL](public/og.jpg)
 
@@ -36,7 +38,7 @@ The brief: *"A missing URL is the last frequency of a station that went silent. 
 6. **Haunted, not just dark.** Townspeople who never move while seen (one more comes out every minute), a wheelchair that is always facing you, a rocking chair and a carousel that move only when you look away, a payphone that starts ringing, five one-time scares that wait 40 seconds before the first (with a warning on the gate and a reduced-motion alternative).
 7. **Secrets for the curious.** The tab title changes while you look away. The developer console holds a telegram. Some words in a broken path (`help`, `june`, `exit`, `home`, `1961`, `room`, `admin`, `leave`) get an answer from the town a minute in.
 
-8. **A gate that is already the place.** The undeliverable slip sits over the ruined street, out of focus; a pointer headlight reveals the graffiti, reaching for Receive racks the street into focus, and a figure down the road comes nearer only while the visitor isn't looking (tab hidden, or a lamp blink). If nobody clicks, the telegram is received anyway, silently with captions.
+8. **A gate that is already the place.** The undeliverable slip sits over the ruined street, out of focus; a pointer headlight reveals the graffiti, reaching for Receive racks the street into focus, and a figure down the road comes nearer only while the visitor isn't looking (tab hidden, or a lamp blink). A Route 66 mile marker reading **404** stands in the foreground, dark until the headlight comes near and its reflective plate flares. The telegram takes a reply: type where you were going and the bureau answers, with a real road when there is one. A strip of 1961 road map along the bottom links the real places and shows your road ending. The slip shows the signal coming in (real loading progress, and time left at your device's own pace) while the film's opening is rehearsed out of sight, so the film never stutters on its first frames. If nobody clicks, the telegram is received anyway, with sound.
 9. **The film ends on a dead engine.** A headlight flash, the dark driver's seat, *Turn the key*.
 
 You never have to do any of it: the plain message, your path, a "did you mean" link and **Road home** are in the HTML before any JavaScript runs, and stay on screen throughout.
@@ -206,6 +208,10 @@ npm run verify:404 -- https://midnight-cipher.cv
 Every push to `main` deploys by itself: `.github/workflows/deploy.yml` runs the tests, builds, deploys to Cloudflare Pages and checks the 404 contract on production. It needs one repository secret, `CLOUDFLARE_API_TOKEN` (a token with Cloudflare Pages: Edit). The domain `midnight-cipher.cv` is a Cloudflare zone pointing at the Pages project: HTTPS is forced, and `www` redirects to the bare domain with the path kept.
 
 `public/_headers` sets a strict Content-Security-Policy (no inline scripts, no third-party origins), `nosniff`, `frame-ancestors 'none'`, a referrer policy and a permissions policy. The API sets its own no-store and CSP headers.
+
+## Team
+
+**Team Midnight Ciphers**: Prasad Bhalerao, Aayush Deshpande, Vipul Nanaware.
 
 ## Credits
 

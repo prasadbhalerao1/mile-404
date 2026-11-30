@@ -156,7 +156,13 @@ Before the film, an undeliverable Western Union slip with your road and its radi
 
 Somebody is standing down the street. They never move while you watch. When the street lamp blinks, or when you switch tabs, they are somewhere nearer.
 
-If you don't click, after about 17 seconds the slip counts down (*RECEIVING IN 5 STOP*) and the film plays silently with captions, with a **Sound on** button in the corner. Hovering or using the help bar, or typing a reply, pauses the countdown. With reduced motion, nothing starts by itself.
+A Route 66 mile marker reading **MILE 404** stands at the left of the street, dark until your headlight (the pointer) comes near; then its reflective plate flares. On a touch screen a passing car lights it now and then. The pulsing rings in the street are things to look at: the fresh paint, the bureau's lights, a humming street lamp.
+
+The telegram takes a **Reply**. Type where you were going (*motel*, *diner*, *map*…) and the bureau answers on the teleprinter, with a link when the place is real. A few words get answers of their own: try *help*, *1961*, *17:17* or *hello*. Along the bottom, a strip of Route 66 links the town's real places and shows your road leaving it and ending.
+
+In the slip's corner the signal comes in: **RECEIVING 64% · ABOUT 5 SEC**, then **SIGNAL CLEAR**. That is real loading, timed at your device's own pace; the film's first shots are prepared out of sight meanwhile, so it plays without a stutter. Press Receive early and it says *still tuning*, then starts the moment the signal is clear.
+
+If you don't click, about 17 seconds after the signal is clear the slip counts down (*RECEIVING IN 5 STOP*) and the film plays with sound (if your browser hasn't allowed sound yet, because you haven't touched the page, a **Sound on** button waits in the corner). Hovering or using the help bar, or typing a reply, pauses the countdown. With reduced motion, nothing starts by itself.
 
 ### The film: *The Telegram* (about 45 seconds)
 
