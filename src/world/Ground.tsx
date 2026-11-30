@@ -131,7 +131,7 @@ export function Ground() {
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[SIZE, SIZE]} />
-        <meshStandardMaterial {...dirt} color="#cdb994" />
+        <meshStandardMaterial {...dirt} color="#e2cfa8" />
       </mesh>
       {ROADS.map((road, i) => (
         <Patch key={i} rect={clip(road)} surface="asphalt_02" y={0.005 + i * 0.0004} />
@@ -140,7 +140,7 @@ export function Ground() {
         <Patch key={`s${i}`} rect={spur} surface="asphalt_02" y={0.0035} tint="#cfc8bb" />
       ))}
       {LOTS.map((lot, i) => (
-        <Patch key={i} rect={lot} surface="concrete_floor_worn_001" y={0.008} tint="#8f897e" />
+        <Patch key={i} rect={lot} surface="concrete_floor_worn_001" y={0.008} tint="#6e6962" />
       ))}
       {ALLEYS.map((alley, i) => (
         <Patch key={i} rect={alley} surface="aerial_grass_rock" y={0.007} tint="#a89878" scale={3} />

@@ -5,6 +5,9 @@ import { audio } from './engine.ts'
 
 type CaptionListener = (caption: string | null) => void
 
+/** How long a line may wait behind another before it has missed its moment. */
+const MAX_WAIT_MS = 9000
+
 class VoicePlayer {
   private audio: HTMLAudioElement | null = null
   private enabled = false
@@ -13,6 +16,9 @@ class VoicePlayer {
   private ducking = false
   /** Resolves the line in progress: a line that is stopped still counts as over. */
   private finish: (() => void) | null = null
+  /** Lines waiting their turn, and a counter that stop() bumps to drop them all. */
+  private queue: Promise<void> = Promise.resolve()
+  private generation = 0
 
   get soundOn(): boolean {
     return this.enabled
@@ -40,8 +46,19 @@ class VoicePlayer {
    * Play a line. Resolves when it finishes (or after its reading time when muted).
    * `phone` plays the copy filtered down a 1961 telephone line.
    */
-  play(id: LineId, { phone = false }: { phone?: boolean } = {}): Promise<void> {
-    this.stop()
+  play(id: LineId, options: { phone?: boolean } = {}): Promise<void> {
+    // One voice at a time, and nobody is cut off mid-sentence: a new line waits for the one being
+    // spoken. A line that has waited too long has missed its moment and is dropped.
+    const generation = this.generation
+    const asked = performance.now()
+    const turn = this.queue.then(() =>
+      generation !== this.generation || performance.now() - asked > MAX_WAIT_MS ? undefined : this.speak(id, options),
+    )
+    this.queue = turn.catch(() => undefined)
+    return turn
+  }
+
+  private speak(id: LineId, { phone = false }: { phone?: boolean }): Promise<void> {
     const caption = LINE_TEXT[id]
     // A sound caption still counting down must not wipe the line off the screen.
     window.clearTimeout(this.clearTimer)
@@ -78,7 +95,6 @@ class VoicePlayer {
    */
   say(line: { id?: LineId; who: string; text: string }): Promise<void> {
     if (line.id) return this.play(line.id)
-    this.stop()
     const ms = Math.max(2400, line.text.length * 70)
     this.caption(`${line.who}: ${line.text}`, ms)
     return new Promise((resolve) => window.setTimeout(resolve, ms))
@@ -91,6 +107,8 @@ class VoicePlayer {
   }
 
   stop(): void {
+    // Anything still waiting its turn is dropped too.
+    this.generation++
     this.finish?.()
     if (this.audio) {
       this.audio.pause()
