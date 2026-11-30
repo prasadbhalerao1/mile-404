@@ -6,8 +6,8 @@ The story alone, without the game, is in [LORE.md](LORE.md).
 
 This is the whole of Mile 404 in one place: the story behind the town, how the homepage game plays from the first frame to the last, what happens on a page that does not exist, and the things hidden for the curious. Spoilers throughout.
 
-- **Play the town:** https://mile-404.pages.dev
-- **Get lost:** any address that doesn't exist, for example https://mile-404.pages.dev/where/is/everybody
+- **Play the town:** https://midnight-cipher.cv
+- **Get lost:** any address that doesn't exist, for example https://midnight-cipher.cv/where/is/everybody
 
 ---
 

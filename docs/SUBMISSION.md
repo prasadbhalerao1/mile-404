@@ -2,9 +2,9 @@
 
 Paste-ready answers for the haX.baby submission form.
 
-**Live URL:** https://mile-404.pages.dev
+**Live URL:** https://midnight-cipher.cv
 
-**A broken link that lands on the 404:** https://mile-404.pages.dev/this-road-does-not-exist (any path works: try `/blog/my-cat` or `/a/b/c`)
+**A broken link that lands on the 404:** https://midnight-cipher.cv/this-road-does-not-exist (any path works: try `/blog/my-cat` or `/a/b/c`)
 
 **Repository:** https://github.com/prasadbhalerao1/mile-404 (README explains how to run it)
 

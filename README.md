@@ -2,7 +2,7 @@
 
 *A missing URL is a road that doesn't go anywhere any more. This one goes to Hollow Mile.*
 
-**Play:** https://mile-404.pages.dev · **The 404:** https://mile-404.pages.dev/this-road-does-not-exist (or any address that doesn't exist)
+**Play:** https://midnight-cipher.cv · **The 404:** https://midnight-cipher.cv/this-road-does-not-exist (or any address that does not exist) · Mirror: https://mile-404.pages.dev
 
 An entry for the [haX.baby Hack404](https://hax.baby/hack404) hackathon, theme **Haunted** (*FILE 04-A · The Last Transmission*).
 
@@ -68,7 +68,7 @@ Side quests: the **guestbook of the lost** (the motel register, shared through D
 - The visitor's path is untrusted. It is parsed in `src/routing/arrival.ts`, turned into a road name in `src/lore/road.ts`, and only ever rendered as React text. "Did you mean" links only to the five real routes.
 
 ```bash
-npm run verify:404 -- https://mile-404.pages.dev   # the judges' bench test, GET and HEAD
+npm run verify:404 -- https://midnight-cipher.cv   # the judges' bench test, GET and HEAD
 ```
 
 ## Architecture
@@ -204,8 +204,10 @@ npx wrangler d1 migrations apply mile-404-register --remote
 npx wrangler pages secret put REGISTER_SALT --project-name mile-404
 npx wrangler pages secret put ADMIN_TOKEN   --project-name mile-404
 npm run deploy
-npm run verify:404 -- https://mile-404.pages.dev
+npm run verify:404 -- https://midnight-cipher.cv
 ```
+
+Every push to `main` deploys by itself: `.github/workflows/deploy.yml` runs the tests, builds, deploys to Cloudflare Pages and checks the 404 contract on production. It needs one repository secret, `CLOUDFLARE_API_TOKEN` (a token with Cloudflare Pages: Edit). The domain `midnight-cipher.cv` is a Cloudflare zone pointing at the Pages project: HTTPS is forced, and `www` redirects to the bare domain with the path kept.
 
 `public/_headers` sets a strict Content-Security-Policy (no inline scripts, no third-party origins), `nosniff`, `frame-ancestors 'none'`, a referrer policy and a permissions policy. The API sets its own no-store and CSP headers.
 

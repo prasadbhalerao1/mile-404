@@ -6,9 +6,9 @@ Built for the haX.baby Hack404 hackathon (theme: Haunted, "The Last Transmission
 
 ## Play
 
-- [Hollow Mile (homepage)](https://mile-404.pages.dev/): the 3D town. An intro film, then three missions: stop the drive-in projector, shut down the WHM transmitter, turn off the motel sign. Then drive home to "the guest of honour".
-- [Bell's Diner](https://mile-404.pages.dev/diner/), [Milepost Motel](https://mile-404.pages.dev/motel/), [Visitor Map](https://mile-404.pages.dev/map/), [Visitor Register](https://mile-404.pages.dev/visitors/): the town's other real pages; each starts the car parked at that place.
-- Any other path, for example [/this-road-does-not-exist](https://mile-404.pages.dev/this-road-does-not-exist): the 404 experience (HTTP status 404).
+- [Hollow Mile (homepage)](https://midnight-cipher.cv/): the 3D town. An intro film, then three missions: stop the drive-in projector, shut down the WHM transmitter, turn off the motel sign. Then drive home to "the guest of honour".
+- [Bell's Diner](https://midnight-cipher.cv/diner/), [Milepost Motel](https://midnight-cipher.cv/motel/), [Visitor Map](https://midnight-cipher.cv/map/), [Visitor Register](https://midnight-cipher.cv/visitors/): the town's other real pages; each starts the car parked at that place.
+- Any other path, for example [/this-road-does-not-exist](https://midnight-cipher.cv/this-road-does-not-exist): the 404 experience (HTTP status 404).
 
 ## How the 404 works
 
@@ -45,5 +45,5 @@ Built for the haX.baby Hack404 hackathon (theme: Haunted, "The Last Transmission
 
 ## Optional
 
-- [llms-full.txt](https://mile-404.pages.dev/llms-full.txt): the full story and design notes.
-- [Sitemap](https://mile-404.pages.dev/sitemap.xml)
+- [llms-full.txt](https://midnight-cipher.cv/llms-full.txt): the full story and design notes.
+- [Sitemap](https://midnight-cipher.cv/sitemap.xml)

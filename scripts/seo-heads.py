@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-SITE = "https://mile-404.pages.dev"
+SITE = "https://midnight-cipher.cv"
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = {"/": "index.html", "/diner": "diner/index.html", "/motel": "motel/index.html", "/map": "map/index.html", "/visitors": "visitors/index.html"}
 START, END = "<!-- seo:start -->", "<!-- seo:end -->"
