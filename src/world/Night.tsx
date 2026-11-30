@@ -62,7 +62,8 @@ export function Night({ night, duration = 40 }: NightProps) {
           }}
           position={position}
           color="#ffb060"
-          distance={16}
+          // No cut-off radius: physical falloff fades across every surface instead of stopping dead.
+          distance={0}
           decay={2}
           intensity={0}
         />

@@ -46,7 +46,7 @@ function Sidewalks() {
         return (
           <mesh key={i} position={[(p.x0 + p.x1) / 2, CURB / 2, (p.z0 + p.z1) / 2]} receiveShadow castShadow>
             <boxGeometry args={[w, CURB, d]} />
-            <meshStandardMaterial {...concrete} color="#e2dccd" />
+            <meshStandardMaterial {...concrete} color="#a39c8f" />
           </mesh>
         )
       })}
@@ -140,7 +140,7 @@ export function Ground() {
         <Patch key={`s${i}`} rect={spur} surface="asphalt_02" y={0.0035} tint="#cfc8bb" />
       ))}
       {LOTS.map((lot, i) => (
-        <Patch key={i} rect={lot} surface="concrete_floor_worn_001" y={0.008} tint="#d8d2c4" />
+        <Patch key={i} rect={lot} surface="concrete_floor_worn_001" y={0.008} tint="#8f897e" />
       ))}
       {ALLEYS.map((alley, i) => (
         <Patch key={i} rect={alley} surface="aerial_grass_rock" y={0.007} tint="#a89878" scale={3} />

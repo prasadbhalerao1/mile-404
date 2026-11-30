@@ -32,8 +32,14 @@ export const warmup = {
   hurry(): void {
     priority = true
   },
+  get released(): boolean {
+    return released
+  },
+  /** Set by the warm-up: puts every object back as it was, the instant drawing is released. */
+  onRelease: null as (() => void) | null,
   release(): void {
     released = true
+    this.onRelease?.()
     for (const listener of listeners) listener()
   },
   finish(): void {

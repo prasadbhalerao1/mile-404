@@ -52,6 +52,14 @@ export function Warmup() {
         }
         if ((object as Mesh).isMesh) meshes.push(object)
       })
+      const restore = (): void => {
+        for (const mesh of meshes) mesh.visible = true
+        for (const object of hidden) object.visible = false
+        for (const object of culled) object.frustumCulled = true
+        hidden.length = 0
+        culled.length = 0
+      }
+      warmup.onRelease = restore
       const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()))
       const textureList: Texture[] = []
       const seen = new Set<Texture>()
@@ -72,13 +80,20 @@ export function Warmup() {
         // until the town is warm, see WorldCanvas), so the toggling is never seen.
         const size = Math.ceil(meshes.length / BATCHES)
         for (let i = 0; i < BATCHES; i++) {
+          // Released early (the film couldn't wait): the world is being drawn now, so never leave
+          // anything hidden. Put everything back as it was and compile the rest in one pass.
+          if (warmup.released) {
+            restore()
+            await renderer.compileAsync(scene, camera)
+            break
+          }
           const batch = new Set(meshes.slice(i * size, (i + 1) * size))
           for (const mesh of meshes) mesh.visible = batch.has(mesh)
           await renderer.compileAsync(scene, camera)
           warmup.setProgress(++step / total)
           if (!warmup.priority) await frame()
         }
-        for (const mesh of meshes) mesh.visible = true
+        if (!warmup.released) for (const mesh of meshes) mesh.visible = true
         for (let i = 0; i < textureList.length; i += 6) {
           for (const texture of textureList.slice(i, i + 6)) renderer.initTexture(texture)
           warmup.setProgress(++step / total)

@@ -37,7 +37,7 @@ export function Entrances({ night }: { night: boolean }) {
       // After dark the doors stop answering: the pools go out, but the lights stay in the scene at zero.
       if (pool) pool.opacity = night ? 0 : 0.18 + near * 0.55
       const bulb = bulbs.current[i]
-      if (bulb) bulb.intensity = night ? 0 : 6 + near * 22
+      if (bulb) bulb.intensity = night ? 0 : 4 + near * 12
     })
   })
 
@@ -72,7 +72,7 @@ export function Entrances({ night }: { night: boolean }) {
               }}
               position={[stop.door.x + out * 1.2, 2.6, stop.door.z]}
               color="#ffb868"
-              distance={10}
+              distance={0}
               decay={2}
               intensity={6}
             />
