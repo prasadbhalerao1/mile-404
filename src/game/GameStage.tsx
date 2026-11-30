@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useOfflineReady } from '../app/offline.ts'
 import { whenEngaged } from '../app/whenEngaged.ts'
 import { soundscape } from '../audio/soundscape.ts'
@@ -78,6 +78,8 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   // The gate and the film are ready at once; the 3D world (the heavy part) starts loading on the
   // visitor's first movement, tap or key, or after a few seconds, long before the film needs it.
   const [worldWanted, setWorldWanted] = useState(false)
+  const [townWanted, setTownWanted] = useState(!lost)
+  const prepareTown = useCallback(() => startTransition(() => setTownWanted(true)), [])
   useEffect(() => {
     let live = true
     void whenEngaged(3500).then(() => live && setWorldWanted(true))
@@ -236,6 +238,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   }
 
   const title = open ? TITLES[open] : undefined
+  const opening = lost && !playing && phase !== 'handoff' && phase !== 'ignition' && phase !== 'done'
 
   return (
     <section className="stage" aria-label="Hollow Mile, a town you can drive around">
@@ -260,6 +263,9 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           filmNight={!playing && (lost || phase !== 'title')}
           anchor={anchor}
           island={!playing && (phase === null || phase === 'gate')}
+          opening={opening}
+          openingRunning={phase !== null && phase !== 'gate'}
+          loadTown={townWanted}
         />}
       </Suspense>
 
@@ -270,6 +276,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           variant={lost ? 'lost' : 'town'}
           onSound={setSound}
           onPhase={setPhase}
+          onPrepareTown={prepareTown}
           onDone={() => {
             setPlaying(true)
             if (lost) {
@@ -290,6 +297,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           soundOn={soundOn}
           onToggleSound={() => setSound(!soundOn)}
           onEnter={() => reachable && enter(reachable.place)}
+          onControls={() => setShowControls((shown) => !shown)}
           onRadio={lost ? () => setOpen('receiver') : undefined}
         />
       )}
@@ -299,7 +307,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           <Minimap target={target} night={night} />
           {!open && <Guide target={target} />}
           {!open && <TouchStick input={input} />}
-          {showControls && !open && <Controls offlineReady={offline.ready} onClose={() => setShowControls(false)} />}
+          {showControls && !open && <Controls offlineReady={offline.ready} offlineStatus={offline.status} onSaveOffline={offline.save} onClose={() => setShowControls(false)} />}
         </div>
       )}
 

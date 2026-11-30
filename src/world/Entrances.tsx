@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { CanvasTexture, SRGBColorSpace, type MeshBasicMaterial, type PointLight } from 'three'
+import { CanvasTexture, SRGBColorSpace, type MeshBasicMaterial } from 'three'
 import { carTelemetry } from './telemetry.ts'
 import { STOPS } from './town.ts'
 
@@ -27,17 +27,14 @@ function poolTexture(): CanvasTexture {
 export function Entrances({ night }: { night: boolean }) {
   const texture = useMemo(() => poolTexture(), [])
   const pools = useRef<(MeshBasicMaterial | null)[]>([])
-  const bulbs = useRef<(PointLight | null)[]>([])
 
   useFrame(() => {
     STOPS.forEach((stop, i) => {
       const distance = Math.hypot(carTelemetry.x - stop.x, carTelemetry.z - stop.z)
       const near = Math.max(0, Math.min(1, 1 - (distance - stop.radius) / (stop.radius * 3)))
       const pool = pools.current[i]
-      // After dark the doors stop answering: the pools go out, but the lights stay in the scene at zero.
+      // The pool carries the entry cue without adding a light to every material in the town.
       if (pool) pool.opacity = night ? 0 : 0.18 + near * 0.55
-      const bulb = bulbs.current[i]
-      if (bulb) bulb.intensity = night ? 0 : 4 + near * 12
     })
   })
 
@@ -68,16 +65,6 @@ export function Entrances({ night }: { night: boolean }) {
                 <meshBasicMaterial color="#ffd08a" toneMapped={false} />
               </mesh>
             )}
-            <pointLight
-              ref={(l) => {
-                bulbs.current[i] = l
-              }}
-              position={[stop.door.x + out * 1.2, 2.6, stop.door.z]}
-              color="#ffb868"
-              distance={0}
-              decay={2}
-              intensity={6}
-            />
           </group>
         )
       })}

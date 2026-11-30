@@ -16,6 +16,8 @@ const ROUTES = { '/': 'index.html', '/diner': 'diner/index.html', '/motel': 'mot
 const KEEP = /\.(js|css|woff2?|glb|gltf|bin|webp|png|jpe?g|ktx2|hdr|mp3|ogg|svg|json|wasm)$/i
 // Not needed to play: source maps, host config, and the documents (listed separately above).
 const SKIP = /(\.map$|^_headers$|^_redirects$|^sw\.js$|\.html$)/
+// KTX2Loader requests the deliberate public /basis files, not Vite's duplicated URL fallbacks.
+const UNUSED = /^assets\/basis_transcoder-[^/]+\.(js|wasm)$/
 
 async function walk(dir) {
   const out = []
@@ -29,7 +31,7 @@ async function walk(dir) {
 
 const files = (await walk(DIST))
   .map((path) => relative(DIST, path).split(sep).join('/'))
-  .filter((path) => KEEP.test(path) && !SKIP.test(path))
+  .filter((path) => KEEP.test(path) && !SKIP.test(path) && !UNUSED.test(path))
   .sort()
 
 const hash = createHash('sha256')

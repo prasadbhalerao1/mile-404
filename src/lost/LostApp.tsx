@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { whenEngaged } from '../app/whenEngaged.ts'
 import { HELP_TRANSLATIONS, helpLanguage } from '../lore/help.ts'
@@ -58,8 +58,10 @@ export function LostApp({ arrival }: LostAppProps) {
       live = false
     }
   }, [])
+  useLayoutEffect(() => {
+    document.getElementById('help-default')?.remove()
+  }, [])
   const slot = document.getElementById('help-suggestion')
-  if (slot) slot.textContent = ''
   const bar = document.getElementById('lost')
   const back = document.getElementById('help-back')
 

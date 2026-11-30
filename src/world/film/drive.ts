@@ -35,16 +35,18 @@ export const BARRICADE_X = 110
 /** Where the back road leaves the turn, at the interstate. */
 export const TURN_START = { x: INTERSTATE_X, z: TURN_Z } as const
 
-/** Distance travelled at `t` seconds into the drive: fast on the interstate, slowing to a stop. */
-export function distanceAt(t: number): number {
-  // [seconds, metres]: straight lines between, eased out on the last stretch.
-  const keys: [number, number][] = [
+// [seconds, metres]: straight lines between, eased out on the last stretch.
+const DISTANCE_KEYS = [
     [0, 0],
     [11.5, LEG_INTERSTATE],
     [15, LEG_INTERSTATE + LEG_TURN],
     [21, LEG_INTERSTATE + LEG_TURN + 46],
     [DRIVE_SECONDS, PATH_LENGTH],
-  ]
+] as const
+
+/** Distance travelled at `t` seconds into the drive: fast on the interstate, slowing to a stop. */
+export function distanceAt(t: number): number {
+  const keys = DISTANCE_KEYS
   if (t <= 0) return 0
   for (let i = 1; i < keys.length; i++) {
     const [t1, d1] = keys[i]!

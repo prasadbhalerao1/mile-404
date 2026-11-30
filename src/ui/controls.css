@@ -142,8 +142,12 @@
 }
 
 .controls__offline {
-  margin: 10px 0 0;
+  margin: 0 0 6px;
   font-family: var(--font-record);
   font-size: 0.75rem;
   opacity: 0.75;
+}
+
+.controls__save {
+  margin-bottom: 12px;
 }

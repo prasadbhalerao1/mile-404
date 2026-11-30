@@ -3,13 +3,11 @@ import { useSyncExternalStore } from 'react'
 
 let warm = false
 let progress = 0
-/** Skipped film: nothing left to keep smooth, so the warm-up stops yielding between batches. */
-let priority = false
 /** Set when a hold ran out of patience: draw now, the remaining batches finish in the background. */
 let released = false
 const listeners = new Set<() => void>()
 /** The Suspense boundaries that must all have resolved before the warm-up can see everything. */
-export const PARTS = ['town', 'car'] as const
+export const PARTS = ['town', 'car', 'ground'] as const
 const arrived = new Set<string>()
 
 export const warmup = {
@@ -18,7 +16,7 @@ export const warmup = {
   get done(): boolean {
     return warm
   },
-  /** 0 to 1 across the compile and upload batches. */
+  /** 0 until the first camera's compile finishes, then 1. */
   get progress(): number {
     return progress
   },
@@ -26,20 +24,11 @@ export const warmup = {
     progress = value
     for (const listener of listeners) listener()
   },
-  get priority(): boolean {
-    return priority
-  },
-  hurry(): void {
-    priority = true
-  },
   get released(): boolean {
     return released
   },
-  /** Set by the warm-up: puts every object back as it was, the instant drawing is released. */
-  onRelease: null as (() => void) | null,
   release(): void {
     released = true
-    this.onRelease?.()
     for (const listener of listeners) listener()
   },
   finish(): void {
@@ -56,6 +45,28 @@ export const warmup = {
   subscribe(listener: () => void): () => void {
     listeners.add(listener)
     return () => listeners.delete(listener)
+  },
+}
+
+/** Completion of the independent road scene, before the town or Rapier are needed. */
+export const roadOpening = {
+  ready: false,
+  listeners: new Set<() => void>(),
+  arrive(): void {
+    this.ready = true
+    for (const listener of this.listeners) listener()
+  },
+  wait(cap: number): Promise<void> {
+    if (this.ready) return Promise.resolve()
+    return new Promise((resolve) => {
+      const done = (): void => {
+        window.clearTimeout(timer)
+        this.listeners.delete(done)
+        resolve()
+      }
+      const timer = window.setTimeout(done, cap)
+      this.listeners.add(done)
+    })
   },
 }
 

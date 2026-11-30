@@ -6,6 +6,7 @@ import { Sign } from '../Town.tsx'
 import { Billboard } from './Billboard.tsx'
 import { Graffiti } from './Graffiti.tsx'
 import { Rubble } from './Rubble.tsx'
+import { ParkingDressing } from './ParkingDressing.tsx'
 import { useOpaqueCar } from '../carModel.ts'
 import { Clone } from '@react-three/drei'
 import { FORBIDDEN, FRONTAGE, WATER_TOWER } from '../town.ts'
@@ -46,21 +47,30 @@ interface BackDoorProps {
   readonly road: string
   /** Every broken road this browser has found, oldest first, this one included. */
   readonly roads: readonly string[]
+  readonly playing: boolean
 }
 
-export function BackDoor({ roadName, road, roads }: BackDoorProps) {
+export function ForbiddenParking({ roadName, road, roads, playing }: BackDoorProps) {
   const visits = roads.length
   // The chalk in the empty bay: this road, then (from the second visit) the ones before it.
   const chalk = useMemo(() => [roadName, ...roads.filter((r) => r !== road).slice(-2).reverse()], [roadName, road, roads])
+  return (
+    <group>
+      <ParkingDressing />
+      <Billboard road={road} visits={visits} position={[FORBIDDEN.x - 10 + Math.sin(TO_CAMERA) * 7, FORBIDDEN.z - 6 + Math.cos(TO_CAMERA) * 7]} rotation={TO_CAMERA} playing={playing} />
+      {visits >= 3 && <WrongCar />}
+      <Instanced id="covered_car" items={TARPED} />
+      <Chalk lines={chalk} x={EMPTY_BAY.x} z={EMPTY_BAY.z} rotation={TO_CAMERA} />
+    </group>
+  )
+}
+
+export function BackDoor({ roadName }: { roadName: string }) {
   const tank = { x: WATER_TOWER.x + Math.sin(TO_CAMERA) * 3.66, z: WATER_TOWER.z + Math.cos(TO_CAMERA) * 3.66 }
   return (
     <group>
       <Rubble />
       <Graffiti />
-      <Billboard road={road} visits={visits} position={[FORBIDDEN.x - 10 + Math.sin(TO_CAMERA) * 7, FORBIDDEN.z - 6 + Math.cos(TO_CAMERA) * 7]} rotation={TO_CAMERA} />
-      {visits >= 3 && <WrongCar />}
-      <Instanced id="covered_car" items={TARPED} />
-      <Chalk lines={chalk} x={EMPTY_BAY.x} z={EMPTY_BAY.z} rotation={TO_CAMERA} />
       {/* Bell's Diner has a special tonight. */}
       <Sign
         lines={["TODAY'S SPECIAL", roadName]}

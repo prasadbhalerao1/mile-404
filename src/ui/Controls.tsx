@@ -25,10 +25,12 @@ interface ControlsProps {
   readonly onClose: () => void
   /** Every file the town needs is saved on this device. */
   readonly offlineReady?: boolean
+  readonly offlineStatus?: 'idle' | 'saving' | 'failed'
+  readonly onSaveOffline?: () => void
 }
 
 /** The controls card, pinned to the dashboard like a note the last driver left behind. */
-export function Controls({ onClose, offlineReady = false }: ControlsProps) {
+export function Controls({ onClose, offlineReady = false, offlineStatus = 'idle', onSaveOffline }: ControlsProps) {
   const { mode, tier } = useQuality()
   return (
     <aside className="controls" aria-labelledby="controls-title">
@@ -36,6 +38,14 @@ export function Controls({ onClose, offlineReady = false }: ControlsProps) {
       <h2 id="controls-title" className="controls__title">
         How to drive out of here
       </h2>
+      {onSaveOffline && (
+        <>
+          <p className="controls__offline" role="status">
+            {offlineReady ? 'Saved on this device: Hollow Mile works without a signal.' : offlineStatus === 'saving' ? 'Saving Hollow Mile…' : offlineStatus === 'failed' ? 'The download stopped. You can try again.' : 'Not saved for offline yet.'}
+          </p>
+          {!offlineReady && offlineStatus !== 'saving' && <button type="button" className="controls__close controls__save" onClick={onSaveOffline}>Save town for offline</button>}
+        </>
+      )}
       <dl className="controls__list">
         {(isTouch() ? TOUCH_BINDINGS : BINDINGS).map(([keys, action]) => (
           <div key={action} className="controls__row">
@@ -57,9 +67,6 @@ export function Controls({ onClose, offlineReady = false }: ControlsProps) {
           <option value="low">Low: for older phones</option>
         </select>
       </label>
-      <p className="controls__offline">
-        {offlineReady ? 'Saved on this device: Hollow Mile works without a signal.' : 'Not saved for offline yet.'}
-      </p>
       <p className="controls__note">Follow the red marker on the map. Don't stay after dark.</p>
       <button type="button" className="controls__close" onClick={onClose}>
         Got it

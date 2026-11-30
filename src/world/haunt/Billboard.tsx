@@ -1,7 +1,7 @@
 import { useModel } from '../loadModel.ts'
 import { Clone } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { Box3, Mesh, type Object3D, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three'
 import { BILLBOARD } from '../../lore/scares.ts'
 import { reducedMotion } from './scares.ts'
@@ -11,7 +11,7 @@ import { signTexture } from '../signs.ts'
 // visitor can drive, its lamps stutter on and it is advertising the road they typed.
 
 const SCALE = 1.3
-/** Seconds after mounting before the lamps catch, and how long they stutter. */
+/** Seconds after the visitor takes the wheel before the lamps catch. */
 const LIGHT_AT = 6
 const STUTTER = 1.6
 
@@ -21,9 +21,10 @@ interface BillboardProps {
   readonly visits: number
   readonly position: readonly [number, number]
   readonly rotation: number
+  readonly playing: boolean
 }
 
-export function Billboard({ road, visits, position, rotation }: BillboardProps) {
+export function Billboard({ road, visits, position, rotation, playing }: BillboardProps) {
   const { scene: source } = useModel('/assets/models/billboard.glb')
   // The scan came with someone else's advert on it: paper over every printed face.
   const scene = useMemo(() => {
@@ -35,15 +36,21 @@ export function Billboard({ road, visits, position, rotation }: BillboardProps) 
   }, [source])
   const box = useMemo(() => new Box3().setFromObject(scene), [scene])
   const size = box.getSize(new Vector3())
-  const lines = BILLBOARD(road, visits)
   const face = useMemo(() => {
+    const lines = BILLBOARD(road, visits)
     const texture = signTexture(lines, { background: '#f1e6d6', ink: '#12090c', font: '"Alfa Slab One", serif', border: '#ff5c61' }, 1024, 512)
     return new MeshBasicMaterial({ map: texture, toneMapped: false, color: '#050505' })
-  }, [lines])
+  }, [road, visits])
   const still = useMemo(() => reducedMotion(), [])
+  const revealAt = useRef<number | null>(null)
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime - LIGHT_AT
+    if (!playing) {
+      face.color.setScalar(0.025)
+      return
+    }
+    revealAt.current ??= clock.elapsedTime + LIGHT_AT
+    const t = clock.elapsedTime - revealAt.current
     // Dark, then a stutter, then steady with the faint hum of old tubes.
     const on = t < 0 ? 0 : t < STUTTER && !still ? (Math.sin(t * 47) + Math.sin(t * 23) > 0.6 ? 1 : 0.08) : 0.92 + (still ? 0 : Math.sin(t * 90) * 0.04)
     face.color.setScalar(0.04 + on * 0.9)

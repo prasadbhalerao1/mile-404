@@ -13,7 +13,7 @@ All from [Poly Haven](https://polyhaven.com), released CC0 (https://polyhaven.co
 | Asset | Kind | URL | Where used |
 |---|---|---|---|
 | goegap_road | HDRI | https://polyhaven.com/a/goegap_road | Golden-hour sky and lighting |
-| asphalt_02 | Texture | https://polyhaven.com/a/asphalt_02 | Main Street |
+| asphalt_02 | Texture | https://polyhaven.com/a/asphalt_02 | Weathered roads and pavement |
 | concrete_floor_worn_001 | Texture | https://polyhaven.com/a/concrete_floor_worn_001 | Sidewalks, parking lots |
 | aerial_grass_rock | Texture | https://polyhaven.com/a/aerial_grass_rock | Dry ground around town |
 | white_stucco | Texture | https://polyhaven.com/a/white_stucco | Diner and motel walls |
@@ -91,7 +91,7 @@ voice recording (N2) filtered down a telephone band in the same script; June's l
 | Abandoned House | Sketchfab | Sengchor (@Sengchor) | CC Attribution | https://sketchfab.com/3d-models/abandoned-house-a0c01ce35a474545b805c0739806aace | 404: the residential row, gutted |
 | Abandoned Carousel | Sketchfab | sergeilihandristov (@sergeilihandristov) | CC Attribution | https://sketchfab.com/3d-models/abandoned-carousel-f472e10e4ed54bd5a0871da3ec753fcc | 404: the playground carousel that turns only unseen |
 | Abandoned children's slide | Sketchfab | sergeilihandristov (@sergeilihandristov) | CC Attribution | https://sketchfab.com/3d-models/abandoned-childrens-slide-11de2b21ec264c0a814ac024c45ab425 | 404: the playground slide |
-| DINER | Sketchfab | Elbolillo (@Elbolilloduro) | CC Attribution | https://sketchfab.com/3d-models/diner-15789955fbe642b19994da3cd9e725a8 | Bell's Diner |
+| DINER | Sketchfab | Elbolillo (@Elbolilloduro) | CC Attribution | https://sketchfab.com/3d-models/diner-15789955fbe642b19994da3cd9e725a8 | Bell's Diner. The 404 exterior variant retains the shell, doors and outdoor details, and removes interior props and their textures. |
 | Motel | Sketchfab | YD92 (@YD92) | CC Attribution | https://sketchfab.com/3d-models/motel-ca86a44635054d9aa43f91b49694c3cc | Milepost Motel office |
 | old Gas Station | Sketchfab | Wardster (@WardsterSAW) | CC Attribution | https://sketchfab.com/3d-models/old-gas-station-ad5f6816d35a4944a034b80443a62cfa | The gas station |
 | Brick Shop Building · Lowpoly | Sketchfab | Frid.blend (@Fridqeir) | CC Attribution | https://sketchfab.com/3d-models/brick-shop-building-lowpoly-548d4a0e62b54efcab4483fb6d0c3611 | Main Street brick storefronts |

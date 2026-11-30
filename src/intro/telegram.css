@@ -82,6 +82,23 @@
   color: #ffd9a8;
 }
 
+/* The prop, controls and subtitles each need their own row on a narrow screen. */
+@media (max-width: 720px) {
+  .intro--drive .intro__sound,
+  .intro--drive .intro__skip {
+    bottom: calc(max(11vh + 14px, 106px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .film-dial {
+    bottom: calc(max(11vh + 14px, 106px) + 56px + env(safe-area-inset-bottom, 0px));
+    height: 46px;
+  }
+
+  .stage:has(.intro--drive) .captions {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .film-dial__needle {
     transition: none;
