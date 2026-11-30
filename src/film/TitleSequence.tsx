@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { filmAudio } from './filmAudio.ts'
-import { SOUND_CAPTIONS } from '../lore/telegram.ts'
+import { FILM_CAPTIONS } from './captions.ts'
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, random, useCurrentFrame } from 'remotion'
 
 // The homepage intro as a title sequence: archival, typographic, driven by sound.
@@ -155,7 +155,7 @@ function Dial() {
   )
 }
 
-export function TitleSequence() {
+export function TitleSequence({ burnCaptions = true }: { burnCaptions?: boolean }) {
   const frame = useCurrentFrame()
   // The last second dissolves to nothing, revealing the live town behind the film.
   const out = interpolate(frame, [DURATION - 40, DURATION], [1, 0], { extrapolateLeft: 'clamp' })
@@ -197,18 +197,12 @@ export function TitleSequence() {
         <Audio src={VOICE('J1')} />
       </Sequence>
 
-      <Sequence from={110} durationInFrames={195}>
-        <Caption>Interstate Forty, opening today, will carry the motorist from Barstow to Oklahoma City… without a single stop!</Caption>
-      </Sequence>
-      <Sequence from={315} durationInFrames={140}>
-        <Caption>And the old roads? Why, they'll simply… fade away.</Caption>
-      </Sequence>
-      <Sequence from={460} durationInFrames={100}>
-        <Caption>{SOUND_CAPTIONS.applause}</Caption>
-      </Sequence>
-      <Sequence from={670} durationInFrames={190}>
-        <Caption>WHM, forty point four. Road report… All roads open.</Caption>
-      </Sequence>
+      {burnCaptions &&
+        FILM_CAPTIONS.map((cue) => (
+          <Sequence key={cue.from} from={cue.from} durationInFrames={cue.frames}>
+            <Caption>{cue.text}</Caption>
+          </Sequence>
+        ))}
     </AbsoluteFill>
   )
 }

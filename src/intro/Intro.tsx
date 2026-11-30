@@ -1,7 +1,7 @@
 import { useProgress } from '@react-three/drei'
 import { useWarmProgress, warmup } from '../world/warmState.ts'
 import { Player, type PlayerRef } from '@remotion/player'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { audio } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { synth } from '../audio/synth.ts'
@@ -13,11 +13,14 @@ import { carTelemetry } from '../world/telemetry.ts'
 import { SCARE_WARNING } from '../lore/scares.ts'
 import { END, film } from '../world/film/drive.ts'
 import { teleport } from '../world/teleport.ts'
+import { GateClock } from './GateClock.tsx'
 import { Telegram } from './Telegram.tsx'
 import { freezeFilmAudio, preloadFilmAudio } from '../film/filmAudio.ts'
+import { FILM_CAPTIONS } from '../film/captions.ts'
 import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
 import './intro.css'
 import './ruin.css'
+import './gate.css'
 
 // The homepage plays 'film' then 'title'; a 404 plays The Telegram: 'telegram' → 'drive' → 'ending' → 'window' → 'blink'.
 type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'telegram' | 'drive' | 'ending' | 'window' | 'blink' | 'ignition' | 'done'
@@ -85,6 +88,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   const ignite = useRef<(() => void) | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const startRef = useRef<(sound: boolean) => void>(() => undefined)
+  // The gate stays a moment after the visitor tunes in, fading out over the first frames of the
+  // film: a crossfade, never a cut.
+  const [gateOut, setGateOut] = useState(false)
 
   // The film's sound, fetched into seekable blobs while the visitor reads the gate.
   useEffect(() => {
@@ -219,6 +225,21 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     return () => current.removeEventListener('ended', ended)
   }, [phase])
 
+  // The film's captions go to the page's caption bar, cue by cue, from the player's own clock.
+  useEffect(() => {
+    const current = player.current
+    if (phase !== 'film' || !current) return
+    let next = 0
+    const onFrame = (event: { detail: { frame: number } }): void => {
+      const cue = FILM_CAPTIONS[next]
+      if (!cue || event.detail.frame < cue.from) return
+      next++
+      if (event.detail.frame < cue.from + cue.frames) voice.caption(cue.text, ((cue.from + cue.frames - event.detail.frame) / FPS) * 1000)
+    }
+    current.addEventListener('frameupdate', onFrame)
+    return () => current.removeEventListener('frameupdate', onFrame)
+  }, [phase])
+
   /** Resolves when the town is compiled, or after `cap` ms regardless: nothing ever waits forever. */
   const untilWarm = (cap: number): Promise<void> =>
     new Promise((resolve) => {
@@ -278,6 +299,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   const start = async (sound: boolean, continuing = false): Promise<void> => {
     // The one user gesture: the AudioContext must be created and resumed right here.
     audio.unlock()
+    setGateOut(true)
+    window.setTimeout(() => setGateOut(false), 900)
     onSound(sound)
     if (sound) {
       soundscape.tuneIn()
@@ -420,6 +443,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   if (phase === 'done') return null
 
   const scene = variant === 'lost' ? 'ruin' : 'town'
+  // Each frame fades up once decoded, over the tiny one the page shell painted: nothing pops in.
+  const loaded = (event: SyntheticEvent<HTMLImageElement>): void => event.currentTarget.classList.add('is-loaded')
 
   const turnOnSound = (): void => {
     audio.unlock()
@@ -429,13 +454,13 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
 
   return (
     <div ref={root} className={`intro intro--${phase}${leaving ? ' intro--leaving' : ''}${keyboard ? ' is-keyboard' : ''}`}>
-      {phase === 'gate' && (
+      {(phase === 'gate' || gateOut) && (
         // The town behind the gate, out of focus until the visitor reaches for the dial: at golden
         // hour on the homepage, ruined and dark behind the 404's telegram.
-        <div className={`ruin ruin--${variant === 'lost' ? 'lost' : 'town'}`} aria-hidden="true">
-          <img className="ruin__layer ruin__layer--blur" src={`/gate/${scene}-blur.webp`} alt="" decoding="async" fetchPriority="low" />
-          <img className="ruin__layer ruin__layer--beam" src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
-          <img className="ruin__layer ruin__layer--sharp" src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
+        <div className={`ruin ruin--${variant === 'lost' ? 'lost' : 'town'}${phase !== 'gate' ? ' is-out' : ''}`} aria-hidden="true">
+          <img className="ruin__layer ruin__layer--blur" onLoad={loaded} src={`/gate/${scene}-blur.webp`} alt="" decoding="async" fetchPriority="low" />
+          <img className="ruin__layer ruin__layer--beam" onLoad={loaded} src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
+          <img className="ruin__layer ruin__layer--sharp" onLoad={loaded} src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
           {variant === 'lost' && <svg className="ruin__figure" data-step={step} viewBox="0 0 40 110">
             <ellipse cx="20" cy="14" rx="11" ry="2.2" fill="#050404" />
             <path d="M13 14 L14 5 Q20 3 26 5 L27 14 Z" fill="#050404" />
@@ -452,8 +477,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
           <i className="ruin__bar ruin__bar--bottom" />
         </div>
       )}
-      {phase === 'gate' && (
-        <div className={`gate gate--${variant === 'lost' ? 'slip' : 'radio'}`}>
+      {(phase === 'gate' || gateOut) && <GateClock stopped={variant === 'lost'} out={phase !== 'gate'} />}
+      {(phase === 'gate' || gateOut) && (
+        <div className={`gate gate--${variant === 'lost' ? 'slip' : 'radio'}${phase !== 'gate' ? ' is-out' : ''}`} inert={phase !== 'gate'}>
           {variant === 'lost' ? (
             // The 404: a telegram that could not be delivered.
             <div className="slip-hold">
@@ -475,13 +501,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
           ) : (
             // The homepage: the town's name over a radio dial.
             <>
-              <h2 className="gate__title" aria-label="Hollow Mile">
-                {'HOLLOW MILE'.split('').map((letter, i) => (
-                  <span key={i} aria-hidden="true" style={{ animationDelay: `${0.15 + i * 0.06}s` }}>
-                    {letter === ' ' ? ' ' : letter}
-                  </span>
-                ))}
-              </h2>
+              <h2 className="gate__title gate__title--window">Hollow Mile</h2>
               <p className="intro__kicker">Mile 404 · Interstate 40 · Closed since 1961</p>
             </>
           )}
@@ -503,7 +523,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
               <span className="gate__label">{variant === 'lost' ? 'Receive' : resume ? `Continue · ${resume.label}` : 'Tune in · 40.4'}</span>
             </span>
           </button>
-          <p className="gate__waiting" role="status">
+          <p className={`gate__waiting${countdown !== null ? ' is-counting' : ''}`} role="status">
             {countdown !== null
               ? variant === 'lost'
                 ? GATE.counting(countdown)
@@ -527,7 +547,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
             </p>
           )}
           <p className="intro__small">
-            Sound on. Or <button type="button" onClick={() => void start(false, Boolean(resume))}>watch silently</button> with captions.
+            Best with sound. Or <button type="button" onClick={() => void start(false, Boolean(resume))}>watch silently</button>, with captions.
           </p>
         </div>
       )}
@@ -547,6 +567,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
               fps={FPS}
               {...PLAYER_SETTINGS}
               initiallyMuted={!withSound}
+              inputProps={{ burnCaptions: false }}
             />
           </div>
         </div>

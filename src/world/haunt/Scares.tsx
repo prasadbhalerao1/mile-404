@@ -14,6 +14,7 @@ import { DRIVE_IN, FRONTAGE, WATER_TOWER, roomDoorZ } from '../town.ts'
 import { figureGeometry } from './figures.ts'
 import { reducedMotion, scareFlash } from './scares.ts'
 import { visit, windowVisit } from './visit.ts'
+import { onWrap } from '../teleport.ts'
 
 // The 404's jump scares. Each one waits in a place, fires once per visit, and only after the
 // visitor has had time to settle: the town lets them think it is only a quiet ruin first.
@@ -67,6 +68,15 @@ const STATE = {
   /** A scare chosen and waiting out its vacuum: the town goes silent first. */
   pending: null as { id: ScareId; at: number } | null,
 }
+
+// Across the town's seam the car moves 200 m in a frame: carry the trackers too, or that reads as
+// a burst of speed.
+onWrap((dx, dz) => {
+  STATE.prev.x += dx
+  STATE.prev.z += dz
+  STATE.still.x += dx
+  STATE.still.z += dz
+})
 
 /** How long every sound is held at absolute zero before a scare lands. */
 const VACUUM_MS = 1500

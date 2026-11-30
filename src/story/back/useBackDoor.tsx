@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { soundscape } from '../../audio/soundscape.ts'
 import { readArrivalRoute } from '../../routing/arrival.ts'
 import { suggestRoute } from '../../routing/suggest.ts'
+import { isTouch } from '../../ui/pointer.ts'
 import { Payphone } from '../moments/Payphone.tsx'
 import { recordRoad } from './lostMemory.ts'
 import { Receiver } from './Receiver.tsx'
@@ -42,7 +43,7 @@ export function useBackDoor({ enabled, roadName }: { enabled: boolean; roadName:
 
   return {
     objective: null,
-    cue: ringing && !answered ? 'A payphone is ringing by the gas station.' : 'Your car radio is picking something up. Press R to tune it.',
+    cue: ringing && !answered ? 'A payphone is ringing by the gas station.' : `Your car radio is picking something up. ${isTouch() ? 'Tap Car radio' : 'Press R'} to tune it.`,
     roads: arrival.roads,
     road: arrival.route.display,
     canEnter: (place) => enabled && ((place === 'payphone' && ringing && !answered) || place === 'receiver'),

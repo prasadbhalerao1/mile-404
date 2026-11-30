@@ -41,7 +41,7 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
       <div className="hud-controls">
         {onRadio && (
           <button type="button" className="hud-button hud-button--radio" onClick={onRadio} aria-keyshortcuts="R">
-            <span aria-hidden="true">📻</span> Car radio <kbd aria-hidden="true">R</kbd>
+            <span aria-hidden="true">📻</span> Car radio {!isTouch() && <kbd aria-hidden="true">R</kbd>}
           </button>
         )}
         <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound} aria-keyshortcuts="M">
@@ -71,7 +71,7 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
         </p>
         {stop ? (
           <button type="button" className="hud-enter" onClick={onEnter}>
-            {stop.label} · <kbd>Enter</kbd> {stop.place === 'payphone' ? 'to answer' : 'to go inside'}
+            {stop.label} · {isTouch() ? 'Tap' : <kbd>Enter</kbd>} {stop.place === 'payphone' ? 'to answer' : 'to go inside'}
           </button>
         ) : (
           <p className="hud-hint">{isTouch() ? 'Drag the stick to drive' : 'Drive with the arrow keys or W A S D'}</p>

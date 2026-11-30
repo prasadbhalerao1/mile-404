@@ -1,11 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { carTelemetry } from '../world/telemetry.ts'
-import { BUILDINGS, LOTS, ROADS, STOPS, type Rect } from '../world/town.ts'
+import { BUILDINGS, HALF_SIZE, LOTS, ROADS, STOPS, type Rect } from '../world/town.ts'
 import './minimap.css'
 
 const SIZE = 180
 const SCALE = 1.25 // pixels per metre
 const RANGE = SIZE / 2 / SCALE
+const SPAN = HALF_SIZE * 2
+/** The town and its neighbours on every side: it loops, so the radar shows the road carrying on. */
+const LAPS = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i * SPAN, j * SPAN] as const))
+/** The shortest way round a town that loops. */
+const across = (d: number): number => d - SPAN * Math.round(d / SPAN)
 
 interface MinimapProps {
   readonly target: { x: number; z: number } | null
@@ -49,26 +54,29 @@ export function Minimap({ target, night }: MinimapProps) {
       ctx.scale(-SCALE, SCALE)
       ctx.translate(-x, -z)
 
-      const fill = (r: Rect): void => ctx.fillRect(r.x0, r.z0, r.x1 - r.x0, r.z1 - r.z0)
-      ctx.fillStyle = dark ? '#23282f' : '#8e7d5e'
-      LOTS.forEach(fill)
-      ctx.fillStyle = dark ? '#2d333d' : '#3a3733'
-      ROADS.forEach(fill)
-      ctx.fillStyle = dark ? '#565c66' : '#d8cfb8'
-      BUILDINGS.forEach(fill)
-
-      for (const stop of STOPS) {
+      // Only the laps within the radar's reach are drawn.
+      for (const [ox, oz] of LAPS) {
+        if (Math.abs(x - ox) > HALF_SIZE + RANGE * 1.5 || Math.abs(z - oz) > HALF_SIZE + RANGE * 1.5) continue
+        const fill = (r: Rect): void => ctx.fillRect(r.x0 + ox, r.z0 + oz, r.x1 - r.x0, r.z1 - r.z0)
+        ctx.fillStyle = dark ? '#23282f' : '#8e7d5e'
+        LOTS.forEach(fill)
+        ctx.fillStyle = dark ? '#2d333d' : '#3a3733'
+        ROADS.forEach(fill)
+        ctx.fillStyle = dark ? '#565c66' : '#d8cfb8'
+        BUILDINGS.forEach(fill)
         ctx.fillStyle = '#ffcf7a'
-        ctx.beginPath()
-        ctx.arc(stop.x, stop.z, 2.2, 0, Math.PI * 2)
-        ctx.fill()
+        for (const stop of STOPS) {
+          ctx.beginPath()
+          ctx.arc(stop.x + ox, stop.z + oz, 2.2, 0, Math.PI * 2)
+          ctx.fill()
+        }
       }
       ctx.restore()
 
       // Objective marker: drawn on the rim when it is off the radar.
       if (goal) {
-        const dx = goal.x - x
-        const dz = goal.z - z
+        const dx = across(goal.x - x)
+        const dz = across(goal.z - z)
         const local = Math.atan2(dx, dz) - heading
         const distance = Math.min(Math.hypot(dx, dz), RANGE - 6) * SCALE
         const px = SIZE / 2 - Math.sin(local) * distance

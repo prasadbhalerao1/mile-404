@@ -1,0 +1,293 @@
+/* ---------- The gates, designed as the opening frame of a film ----------
+   One idea per page and a strict hierarchy: the title, then the one lit control, then quiet words.
+   Type and space come from one fluid scale (rem plus vw, so browser zoom still works). The gate
+   arrives in beats, like a cold open: the watch, the name, the road, then the call. */
+
+.intro {
+  --step--2: clamp(0.68rem, 0.65rem + 0.12vw, 0.76rem);
+  --step--1: clamp(0.82rem, 0.78rem + 0.18vw, 0.94rem);
+  --step-0: clamp(0.95rem, 0.9rem + 0.25vw, 1.1rem);
+  --space-2xs: clamp(6px, 0.3rem + 0.2vw, 10px);
+  --space-s: clamp(12px, 0.6rem + 0.5vw, 20px);
+  --space-m: clamp(20px, 1rem + 1vw, 32px);
+  --space-l: clamp(28px, 1.2rem + 2.2vw, 56px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.8s ease;
+}
+
+/* Every frame fades up once decoded, over the tiny one the page shell already painted. */
+.ruin__layer--blur,
+.ruin__layer--beam {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.ruin__layer--blur.is-loaded { opacity: 0.9; }
+.ruin__layer--beam.is-loaded { opacity: 1; }
+
+/* The homepage keeps its town quiet behind the title: the picture lives in the letters. */
+.ruin--town .ruin__layer--blur.is-loaded { opacity: 0.42; }
+.ruin--town .ruin__layer--beam.is-loaded { opacity: 0.5; }
+.intro:has(.gate__dial:hover) .ruin--town .ruin__layer--sharp,
+.intro.is-keyboard:has(.gate__dial:focus-visible) .ruin--town .ruin__layer--sharp {
+  opacity: 0.55;
+}
+
+/* Tuned in: the gate fades out over the film's first frames instead of cutting. */
+.ruin,
+.gate,
+.gate-clock {
+  transition: opacity 0.8s ease;
+}
+
+.ruin.is-out,
+.gate.is-out,
+.gate-clock.is-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The letterbox sits under the page's top bar, so both bars are the same height. */
+.ruin__bar--top { top: var(--bar-height, 0px); }
+
+/* ---------- The watch, in the top matte ---------- */
+.gate-clock {
+  position: fixed;
+  top: calc(var(--bar-height, 0px) + var(--space-s));
+  left: clamp(16px, 3vw, 40px);
+  right: clamp(16px, 3vw, 40px);
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-family: var(--font-record);
+  font-size: var(--step--2);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgb(241 230 214 / 0.62);
+  pointer-events: none;
+  animation: gate-beat 1s ease 0.3s both;
+}
+
+.gate-clock__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gate-clock__time em {
+  font-style: normal;
+  color: #c9524b;
+}
+
+.gate-clock__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff5c61;
+  animation: clock-dot 1s steps(2) infinite;
+}
+
+/* One second short of 17:17, and it stays there. */
+.gate-clock.is-held .gate-clock__time {
+  color: #ffb66b;
+  animation: clock-held 1s steps(2) infinite;
+}
+
+.gate-clock.is-held .gate-clock__dot {
+  animation: none;
+}
+
+.ruin--lost ~ .gate-clock .gate-clock__dot {
+  background: #6b6259;
+  animation: none;
+}
+
+@keyframes clock-dot {
+  50% { opacity: 0.2; }
+}
+
+@keyframes clock-held {
+  50% { opacity: 0.45; }
+}
+
+@keyframes gate-beat {
+  from { opacity: 0; }
+}
+
+/* ---------- The homepage: the title is a window onto the town ---------- */
+.gate {
+  gap: 0;
+}
+
+.gate__title--window {
+  font-size: clamp(1.9rem, 0.4rem + 8.2vw, 7rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 0.95;
+  color: #f1e6d6;
+  text-shadow: none;
+  animation: title-in 2.4s var(--ease-out) 0.5s both;
+}
+
+/* Lit like a title card in a projector beam: warm cream to amber, and every few seconds one
+   narrow band of brighter light crosses the letters. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .gate__title--window {
+    background:
+      linear-gradient(105deg, transparent 42%, rgb(255 250 236 / 0.85) 50%, transparent 58%) -60% 0 / 50% 100% no-repeat,
+      linear-gradient(180deg, #fbf1df 0%, #f1dcb6 48%, #d9a866 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgb(255 170 90 / 0.24));
+    animation: title-in 2.4s var(--ease-out) 0.5s both, title-sweep 9s ease-in-out 3.2s infinite;
+  }
+}
+
+@keyframes title-sweep {
+  0% { background-position: -60% 0, 0 0; }
+  22%, 100% { background-position: 160% 0, 0 0; }
+}
+
+@keyframes title-in {
+  from { opacity: 0; letter-spacing: 0.3em; }
+}
+
+.gate--radio .intro__kicker {
+  margin-top: var(--space-s);
+  font-size: var(--step--2);
+  letter-spacing: 0.34em;
+  opacity: 0.75;
+  animation: gate-beat 1s ease 1.5s both;
+}
+
+.gate--radio .gate__dial {
+  margin-top: var(--space-l);
+  gap: var(--space-s);
+  animation: gate-beat 1s ease 1.9s both;
+}
+
+.gate__label {
+  font-size: var(--step-0) !important;
+  letter-spacing: 0.3em;
+}
+
+/* Quiet words in a readable face: sentences are never set in tracked capitals. */
+.gate__waiting,
+.gate .intro__small {
+  max-width: 60ch;
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.gate__waiting {
+  margin: var(--space-s) 0 0;
+  color: rgb(241 230 214 / 0.85);
+  opacity: 1;
+  animation: gate-beat 1s ease 2.3s both;
+}
+
+.gate__waiting.is-counting {
+  font-family: var(--font-record);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #ffd9a8;
+}
+
+.gate .intro__small {
+  margin: var(--space-2xs) 0 0;
+  color: rgb(241 230 214 / 0.62);
+  animation: gate-beat 1s ease 2.5s both;
+}
+
+/* ---------- The 404: the slip arrives, the stamp comes down, then the call ---------- */
+.gate--slip .slip { animation-delay: 0.4s; }
+.gate--slip .slip__stamp { animation-delay: 1.3s; }
+
+.gate--slip .gate__dial {
+  margin-top: var(--space-m);
+  animation: gate-beat 1s ease 1.6s both;
+}
+
+.gate--slip .gate__waiting { animation-delay: 2s; }
+.gate--slip .intro__small { animation-delay: 2.2s; }
+
+/* ---------- Short screens (a phone on its side): tighter, and the scale steps aside ---------- */
+@media (max-height: 520px) {
+  .gate__title--window { font-size: clamp(1.6rem, 9vh, 3.6rem); }
+  .gate--radio .gate__dial { margin-top: var(--space-s); }
+  .gate--radio .gate__scale { display: none; }
+  .gate--slip .slip { padding: 14px 18px 16px; }
+  .gate--slip .slip__note { display: none; }
+  .gate__waiting { margin-top: var(--space-2xs); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate__title--window {
+    animation: none !important;
+  }
+  .gate-clock,
+  .gate-clock__dot,
+  .gate-clock.is-held .gate-clock__time,
+  .gate--radio .intro__kicker,
+  .gate--radio .gate__dial,
+  .gate--slip .gate__dial,
+  .gate__waiting,
+  .gate .intro__small {
+    animation: none;
+  }
+  .ruin,
+  .gate,
+  .gate-clock,
+  .ruin__layer--blur,
+  .ruin__layer--beam {
+    transition: none;
+  }
+}
+
+.gate__key { white-space: nowrap; }
+
+/* ---------- Phones ---------- */
+/* Portrait: the newsreel fills the width instead of sitting small in the dark. */
+@media (orientation: portrait) {
+  .film-frame {
+    transform: none;
+    animation: none;
+    box-shadow: none;
+  }
+}
+
+/* Skip, Sound on and the key stay clear of the home indicator. */
+.intro__skip,
+.intro__sound {
+  bottom: calc(11vh + 14px + env(safe-area-inset-bottom, 0px));
+}
+
+/* No pointer on a phone: the headlight wanders slowly over the street by itself. */
+@property --bx0 {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 58%;
+}
+
+@property --by0 {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 30%;
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .ruin--lost {
+    animation: beam-wander 14s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes beam-wander {
+  0% { --bx0: 30%; --by0: 22%; }
+  50% { --bx0: 62%; --by0: 34%; }
+  100% { --bx0: 72%; --by0: 58%; }
+}

@@ -12,7 +12,7 @@ import type { DriveInput } from './input.ts'
 import { STEP, yawOf } from './step.ts'
 import { loadSimulation } from './simulation.ts'
 import { carTelemetry } from './telemetry.ts'
-import { teleportRequest } from './teleport.ts'
+import { emitWrap, teleportRequest } from './teleport.ts'
 import { film, poseAt } from './film/drive.ts'
 import { CAR_START, HALF_SIZE, stopAt, surfaceAt, type Stop, type SurfaceKind } from './town.ts'
 
@@ -137,12 +137,16 @@ export function Car({ input, onStop, onWrap, payphone, cinematic }: CarProps) {
 
       const { car: wrapped, wrapped: didWrap } = wrapIntoTown(s.car, HALF_SIZE)
       if (didWrap) {
-        // Carry the camera across by the same offset, so the view never jumps.
-        camera.position.x += wrapped.x - s.car.x
-        camera.position.z += wrapped.z - s.car.z
+        // Carry the camera, the last step and everything else that follows the car across by the
+        // same offset, so the drawn car keeps moving through the seam and the view never jumps.
+        const dx = wrapped.x - s.car.x
+        const dz = wrapped.z - s.car.z
+        camera.position.x += dx
+        camera.position.z += dz
         physics.car.setTranslation({ x: wrapped.x, y: p.y, z: wrapped.z }, true)
         s.car = wrapped
-        s.previous = wrapped
+        s.previous = { ...s.previous, x: s.previous.x + dx, z: s.previous.z + dz }
+        emitWrap(dx, dz)
         s.wraps += 1
         onWrap(s.wraps)
       }

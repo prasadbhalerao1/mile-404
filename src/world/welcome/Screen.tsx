@@ -49,6 +49,7 @@ export function Screen() {
   useEffect(() => () => target.dispose(), [target])
 
   const beam = useRef<Mesh>(null)
+  const surface = useRef<Mesh>(null)
   const cars = useRef<Group>(null)
   const elapsed = useRef(0)
   const scratch = useMemo(() => ({ at: new Vector3(), up: new Vector3(0, 1, 0) }), [])
@@ -109,15 +110,19 @@ export function Screen() {
     camera.up.copy(up)
     camera.lookAt(at)
     camera.updateMatrixWorld()
+    // The screen can't be in its own picture: a texture read while it is being drawn into is a
+    // feedback loop (garbage or flicker on some GPUs).
+    if (surface.current) surface.current.visible = false
     const previous = renderer.getRenderTarget()
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(previous)
+    if (surface.current) surface.current.visible = true
   })
 
   return (
     <group>
-      <mesh position={[SCREEN.x, SCREEN.y, SCREEN.z]} rotation-y={Math.PI / 2} material={material}>
+      <mesh ref={surface} position={[SCREEN.x, SCREEN.y, SCREEN.z]} rotation-y={Math.PI / 2} material={material}>
         <planeGeometry args={[SCREEN.w, SCREEN.h]} />
       </mesh>
       {/* The beam from the booth's port to the screen: a long faint cone of dust and light. */}

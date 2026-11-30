@@ -67,5 +67,9 @@ export const GATE = {
   idleSeconds: 12,
   countSeconds: 5,
   soundOn: 'Sound on',
+  /** The watch in the corner of the gate: the homepage's runs toward 17:17 and never gets there. */
+  date: '17 Nov 1961',
+  clockFrom: 41,
+  stopped: 'Stopped',
   ignition: 'Turn the key',
 } as const

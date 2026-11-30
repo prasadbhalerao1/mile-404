@@ -365,3 +365,6 @@ class LoopHandle implements Loop {
 }
 
 export const audio = new AudioEngine()
+
+// Development only: the live engine, for checking levels by hand.
+if (import.meta.env.DEV) Object.assign(window, { hollowAudio: audio })
