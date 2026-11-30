@@ -1,9 +1,10 @@
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { whenEngaged } from '../app/whenEngaged.ts'
 import { HELP_TRANSLATIONS, helpLanguage } from '../lore/help.ts'
 import { roadName } from '../lore/road.ts'
 import type { ArrivalRoute } from '../routing/arrival.ts'
 import { suggestRoute } from '../routing/suggest.ts'
-import { GameStage } from '../game/GameStage.tsx'
 
 interface LostAppProps {
   readonly arrival: ArrivalRoute
@@ -44,7 +45,19 @@ function GoBack() {
   )
 }
 
+// The help bar is ready at once; the town (code and 3D) follows when the visitor engages.
+const GameStage = lazy(() => import('../game/GameStage.tsx').then((m) => ({ default: m.GameStage })))
+const BOOT = <p className="boot" role="status">Tuning in…</p>
+
 export function LostApp({ arrival }: LostAppProps) {
+  const [engaged, setEngaged] = useState(false)
+  useEffect(() => {
+    let live = true
+    void whenEngaged().then(() => live && setEngaged(true))
+    return () => {
+      live = false
+    }
+  }, [])
   const slot = document.getElementById('help-suggestion')
   if (slot) slot.textContent = ''
   const bar = document.getElementById('lost')
@@ -55,7 +68,13 @@ export function LostApp({ arrival }: LostAppProps) {
       {slot && createPortal(<Suggestion arrival={arrival} />, slot)}
       {bar && createPortal(<Translated />, bar)}
       {back && createPortal(<GoBack />, back)}
-      <GameStage roadName={roadName(arrival.segments)} lost />
+      {engaged ? (
+        <Suspense fallback={BOOT}>
+          <GameStage roadName={roadName(arrival.segments)} lost />
+        </Suspense>
+      ) : (
+        BOOT
+      )}
     </>
   )
 }

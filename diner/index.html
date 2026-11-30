@@ -13,6 +13,7 @@
         gap: 6px 18px; padding: 10px 16px; background: rgb(28 26 24 / 0.86); backdrop-filter: blur(6px); font-size: 0.95rem; }
       .town-bar h1 { margin: 0; font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; }
       .town-bar p { margin: 0; opacity: 0.85; }
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; font: 0.85rem 'Courier New', monospace; letter-spacing: 0.3em; text-transform: uppercase; color: #f1e9d6; opacity: 0.6; }
     </style>
     <!-- seo:start -->
     <link rel="canonical" href="https://mile-404.pages.dev/diner/" />
@@ -43,7 +44,7 @@
       <h1>Hollow Mile</h1>
       <p>Bell&#39;s Diner on Main Street. Open 24 hours. Six cups on the counter, and nobody here.</p>
     </header>
-    <main id="root"></main>
+    <main id="root"><p class="boot" role="status">Tuning in…</p></main>
     <script type="module" src="/src/entries/diner.tsx"></script>
   </body>
 </html>
