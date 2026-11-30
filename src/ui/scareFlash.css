@@ -12,3 +12,9 @@
 .scare-dark--on {
   opacity: 0.94;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .scare-dark {
+    transition: none !important;
+  }
+}
