@@ -53,6 +53,14 @@ const PLAYER_SETTINGS = {
 // Matches the letterbox-opening animation in intro.css.
 const HANDOVER_MS = 1400
 
+/** Dust in the lamp light over the 404 gate: placed once, drifting by CSS. */
+const MOTES = Array.from({ length: 16 }, (_, i) => ({
+  x: 38 + ((i * 37) % 26),
+  y: 20 + ((i * 53) % 55),
+  delay: -((i * 1.7) % 14),
+  speed: 12 + ((i * 5) % 9),
+}))
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms))
 
 /**
@@ -456,6 +464,13 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
             <path d="M14 80 L14 106 L19 106 L20 84 L21 106 L26 106 L26 80 Z" fill="#050404" />
           </svg>}
           <i className="ruin__lamp" />
+          {variant === 'lost' && (
+            <span className="ruin__motes">
+              {MOTES.map((mote, i) => (
+                <i key={i} style={{ left: `${mote.x}%`, top: `${mote.y}%`, animationDelay: `${mote.delay}s`, animationDuration: `${mote.speed}s` }} />
+              ))}
+            </span>
+          )}
           <i className="ruin__fog" />
           <i className="ruin__fog ruin__fog--far" />
           <i className="ruin__vignette" />
@@ -501,6 +516,13 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
                 </p>
                 <p className="slip__note">{SCARE_WARNING}</p>
                 <i className="slip__tear" style={{ transform: `scaleX(${readiness})` }} aria-hidden="true" />
+              </div>
+              {/* The teleprinter's tape, still feeding out from under the slip. */}
+              <div className="tape" aria-hidden="true">
+                <p className="tape__run">
+                  <span>{GATE.tape}</span>
+                  <span>{GATE.tape}</span>
+                </p>
               </div>
             </div>
           ) : (

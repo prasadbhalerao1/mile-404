@@ -167,7 +167,8 @@
   width: 150%;
   height: 160%;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 30%, rgb(255 190 120 / 0.16), transparent 62%);
+  /* closest-side: the glow reaches zero inside its own box, so no edge of it can ever show. */
+  background: radial-gradient(closest-side at 50% 42%, rgb(255 190 120 / 0.16), transparent);
   pointer-events: none;
 }
 

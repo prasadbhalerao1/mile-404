@@ -63,6 +63,8 @@ export const GATE = {
   idleSeconds: 12,
   countSeconds: 5,
   soundOn: 'Sound on',
+  /** The teleprinter's tape under the 404 slip, repeating. */
+  tape: '404 · ROUTE NOT FOUND · STOP · NO CARRIER · STOP · RETURN TO SENDER · STOP · ',
   /** The 404 telegram's message, printed on the slip as it arrives. */
   message: (road: string, freq: string): string => `${road} does not exist stop. Freq ${freq} no carrier stop. We will wait for you stop.`,
   /** The watch in the corner of the gate: the homepage's runs toward 17:17 and never gets there. */

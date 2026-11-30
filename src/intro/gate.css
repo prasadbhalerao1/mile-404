@@ -406,3 +406,110 @@
   .gate--slip .slip.is-printed { animation: none; }
   .teleprinter__head { display: none; }
 }
+
+/* ---------- The 404 gate, alive ---------- */
+/* The telegram holds its place on any screen: larger on a big monitor, never a postcard in a void. */
+.gate--slip .slip {
+  width: clamp(300px, 34vw, 760px);
+  max-width: 92vw;
+  font-size: clamp(0.9rem, 0.6rem + 0.45vw, 1.15rem);
+}
+
+.gate--slip .slip__body {
+  font-size: clamp(1rem, 0.7rem + 0.75vw, 1.6rem);
+}
+
+.slip__brand {
+  font-size: clamp(1.05rem, 0.6rem + 1.1vw, 2rem);
+}
+
+/* Paper in a draught: the slip never quite settles. */
+.gate--slip .slip {
+  animation: slip-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both, slip-sway 7s ease-in-out 1.6s infinite alternate;
+}
+
+.gate--slip .slip.is-printed {
+  animation: slip-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both, slip-sway 7s ease-in-out 1.6s infinite alternate, slip-jolt 0.32s ease-out 0.55s;
+}
+
+@keyframes slip-sway {
+  from { rotate: -0.25deg; translate: 0 0; }
+  to { rotate: 0.35deg; translate: 0 -3px; }
+}
+
+/* The teleprinter tape, feeding out from under the slip without end. */
+.tape {
+  position: relative;
+  z-index: -1;
+  width: 86%;
+  margin: -6px auto 0;
+  overflow: hidden;
+  background: #d9cba6;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.55);
+  transform: rotate(1.4deg) translateX(4%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 86%, transparent);
+  animation: gate-beat 1.2s ease 1.4s both;
+}
+
+.tape__run {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  padding: 5px 0 4px;
+  font-family: var(--font-record);
+  font-size: clamp(0.62rem, 0.5rem + 0.25vw, 0.8rem);
+  letter-spacing: 0.3em;
+  color: rgb(43 38 32 / 0.75);
+  white-space: nowrap;
+  animation: tape-feed 38s linear infinite;
+}
+
+@keyframes tape-feed {
+  to { transform: translateX(-50%); }
+}
+
+/* Dust drifting up through the lamp light. */
+.ruin__motes i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(255 214 160 / 0.7);
+  box-shadow: 0 0 6px rgb(255 190 120 / 0.6);
+  opacity: 0;
+  animation: mote-drift 16s linear infinite;
+}
+
+@keyframes mote-drift {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.8; }
+  50% { transform: translate(14px, -60px); }
+  85% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(-6px, -130px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate--slip .slip,
+  .gate--slip .slip.is-printed,
+  .tape,
+  .tape__run {
+    animation: none;
+  }
+  .ruin__motes { display: none; }
+}
+
+/* The slip sets the width; the tape's endless text must never widen it. */
+.gate--slip .slip-hold {
+  width: clamp(300px, 34vw, 760px);
+  max-width: 92vw;
+}
+
+.gate--slip .slip-hold .slip {
+  width: 100%;
+  max-width: none;
+}
+
+.tape {
+  contain: inline-size;
+}
