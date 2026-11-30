@@ -233,7 +233,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
       if (left <= GATE.countSeconds) setCountdown(Math.max(0, left))
       if (left <= 0) {
         window.clearInterval(timer)
-        startRef.current(gateSound.current)
+        // The film always asks for sound; if the browser still won't allow it (nobody has touched
+        // the page yet), the Sound on button stays in the corner for one tap.
+        startRef.current(true)
       }
     }, 1000)
     return () => window.clearInterval(timer)
