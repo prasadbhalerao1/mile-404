@@ -55,3 +55,15 @@ export function BILLBOARD(road: string, visits: number): string[] {
   if (visits === 3) return ['WE KEPT YOUR SPACE', road.toUpperCase(), dial]
   return ['YOU MISSED THE TURN', road.toUpperCase(), dial]
 }
+
+/** Spray paint on the ruined town: on the road where the camera reads it, and on the walls. */
+export const ROAD_GRAFFITI = {
+  big: '404',
+  crossroads: 'NOT FOUND',
+  roadIn: 'TURN BACK',
+  motel: "YOU WEREN'T SUPPOSED TO BE HERE",
+  north: 'NO WAY OUT',
+  tower: '17:17',
+} as const
+
+export const WALL_GRAFFITI = ['404', 'NOT HERE', 'IT KNOWS', 'STAY', 'HELP', '404', 'DONT LOOK BACK', 'WE SEE YOU', '404', 'CLOSED 1961'] as const

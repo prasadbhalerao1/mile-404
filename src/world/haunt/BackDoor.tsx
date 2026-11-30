@@ -4,6 +4,7 @@ import { Instanced } from '../Props.tsx'
 import { signTexture } from '../signs.ts'
 import { Sign } from '../Town.tsx'
 import { Billboard } from './Billboard.tsx'
+import { Graffiti } from './Graffiti.tsx'
 import { Rubble } from './Rubble.tsx'
 import { useOpaqueCar } from '../carModel.ts'
 import { Clone } from '@react-three/drei'
@@ -55,6 +56,7 @@ export function BackDoor({ roadName, road, roads }: BackDoorProps) {
   return (
     <group>
       <Rubble />
+      <Graffiti />
       <Billboard road={road} visits={visits} position={[FORBIDDEN.x - 10 + Math.sin(TO_CAMERA) * 7, FORBIDDEN.z - 6 + Math.cos(TO_CAMERA) * 7]} rotation={TO_CAMERA} />
       {visits >= 3 && <WrongCar />}
       <Instanced id="covered_car" items={TARPED} />
