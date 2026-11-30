@@ -12,7 +12,8 @@
     "typecheck": "tsc -b",
     "verify:404": "node scripts/verify-404.mjs",
     "film": "remotion studio src/film/index.ts",
-    "deploy": "npm run build && npx wrangler@4 pages deploy dist --project-name mile-404 --branch main"
+    "deploy": "npm run build && npx wrangler@4 pages deploy dist --project-name mile-404 --branch main",
+    "trailer": "node tools/trailer/render.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

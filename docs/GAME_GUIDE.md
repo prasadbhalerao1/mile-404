@@ -2,6 +2,8 @@
 
 *Visit Hollow Mile. You'll never want to leave.*
 
+The story alone, without the game, is in [LORE.md](LORE.md).
+
 This is the whole of Mile 404 in one place: the story behind the town, how the homepage game plays from the first frame to the last, what happens on a page that does not exist, and the things hidden for the curious. Spoilers throughout.
 
 - **Play the town:** https://mile-404.pages.dev
@@ -55,19 +57,39 @@ Sound is off until you choose it. Every spoken line and every story sound is cap
 
 ## 3. The homepage: *The Welcome Never Ends*
 
-### The opening film (about a minute)
+### How the game tells you where to go
+
+- **The clipboard** (top left) always shows the current objective, word for word as in the table below.
+- **The pointer** on screen names the place and counts down the distance (*Starlight Drive-In · projection booth · 60 yd*); the **minimap** (bottom left) marks it with a red dot.
+- **Park at the place** (drive into the pool of light at its door) and a prompt appears: press **Enter** (or tap it) to go inside. A scene opens; **Esc** takes you back to the car.
+- Only the place your current level needs will open. Nothing can be done out of order.
+
+### The levels at a glance
+
+| Level | Clipboard says | Where | What you do | Done when | It unlocks |
+|---|---|---|---|---|---|
+| **0 · The film** | (none) | | Click **Tune in** (sound) or *watch silently* (captions). Watch, or press **Skip intro**. | The title card hands over to the town. | Driving. |
+| **1 · Arrival** | WHERE IS EVERYBODY? | Anywhere | Drive. Explore the empty town at golden hour. | 25 seconds pass, or you drive 70 m from where you start. | The projector starts; night begins to fall. |
+| **2 · The Last Showing** | STOP THE PROJECTOR. | The Starlight Drive-In, west of town: the **projection booth** | Park at the booth → **Enter** → pull the **lever**. | The screen goes black and June speaks on the car radio. | Night. The loudspeakers start calling out your car. |
+| **3 · Dead Air** | SHUT DOWN THE TRANSMITTER. | **WHM**, the radio station at the north end of Main Street (the blinking red mast) | Park at WHM → **Enter** → turn the dial to **40.4** (drag it or press the 40.4 button) and let June's transmission play → the cutoff lever unlocks → pull it. | Three seconds of total silence; the antenna turns to follow you. | The motel. |
+| **4 · No Vacancy, part 1** | TURN OFF THE MOTEL SIGN. The key to the disconnect box is behind the motel's front desk. | The **Milepost Motel front desk**, on the corner at the crossroads | Park at the office → **Enter** → write a name and a short note in the **register** → **Sign the register** (a note is optional). The desk hands you the key tagged SIGN. | The clipboard changes to the service lane. | The disconnect box. |
+| **5 · No Vacancy, part 2** | TURN OFF THE MOTEL SIGN. The disconnect box is round the back, at the end of the service lane. | Behind the motel, at the foot of the big rear sign | Drive round the back → park at the box → **Enter** → pull the **disconnect**. | The sign dies; one window lights up again. | The road home. |
+| **6 · Homecoming** | DRIVE BACK TO MAIN STREET. | The town entrance, where you started (south end of Main Street) | Drive back. The pointer leads you. | You come within 14 m of where you started. | The ending. |
+| **7 · The guest of honour** | YOU ARE HOME. | | Nothing: watch. The sun returns, the crowd, the applause, the photograph. | The photograph closes. | Free driving, for as long as you like. |
+
+### Level 0 · The opening film (about a minute)
 
 A projector flickers on. A 1961 **newsreel**: *Interstate 40 opens.* An announcer promises a road from Barstow to Oklahoma City *without a single stop*, and *the old roads? Why, they'll simply… fade away.* A sepia road map: I-40 draws itself across it, the old road fades, and a stamp comes down on the town: **MILE 404 · CLOSED**. A clock ticks. A radio dial drifts through static and settles on **40.4**: June, reading a road report. *All roads open.*
 
 The film dissolves straight into the live town at golden hour. The WHM jingle plays, missing its fourth note. *"Welcome to Hollow Mile… America's little place to stop."* **HOLLOW MILE · Pop. 1,214 · You are here.**
 
-### Arrival: *Where is everybody?*
+### Level 1 · Arrival: *Where is everybody?*
 
 You can drive. The town is perfect and empty: the diner sign lit, the motel signs on, the gas pumps waiting. *"Hello? …Is anybody here?"* Explore as long as you like; nothing is asked of you yet.
 
 After a short while (or as soon as you head into town), the projector at the Starlight Drive-In rattles into life.
 
-### Mission 1 · The Last Showing: *stop the projector*
+### Level 2 · Mission 1, The Last Showing: *stop the projector*
 
 The sun starts to go down the moment the film starts. The loudspeakers: *"Oh, don't miss tonight's special presentation at the Starlight Drive-In!"*
 
@@ -77,7 +99,7 @@ On the drive-in screen, a sepia home movie is playing: a pan along Main Street, 
 
 The screen goes black. For a second, on the black screen, someone is standing behind your car. *"There's nobody in that booth."* Then June, through the car radio: *"You stopped the picture. Good. Now listen to me. The voice is still broadcasting. Find WHM."*
 
-### Mission 2 · Dead Air: *shut down the transmitter*
+### Level 3 · Mission 2, Dead Air: *shut down the transmitter*
 
 It is night now. WHM's mast blinks red at the north end of town, and the loudspeakers have found a new subject: *"The black Cadillac is approaching Main Street."* *"We have a room for everyone."*
 
@@ -85,7 +107,7 @@ It is night now. WHM's mast blinks red at the north end of town, and the loudspe
 
 Three seconds in which the whole town makes no sound at all. June: *"The radio isn't the only thing keeping them here. Don't let it reserve a room for you."* On the mast, the antenna, which had been turning slowly, stops, finds your car, and follows it. *"It's… turning toward me."*
 
-### Mission 3 · No Vacancy: *turn off the motel sign*
+### Levels 4–5 · Mission 3, No Vacancy: *turn off the motel sign*
 
 The Milepost Motel's big rear sign cycles its welcome: **VACANCY · ROOM AVAILABLE · WELCOME**. Every room is lit, with someone standing behind each curtain. As you drive past, curtains part and doors swing open on black.
 
@@ -93,7 +115,7 @@ The Milepost Motel's big rear sign cycles its welcome: **VACANCY · ROOM AVAILAB
 
 The sign dies. One window lights up again: someone sitting in the dark exactly the way you are sitting at the wheel. *"That's… that's how I'm sitting."*
 
-### The ending · *The guest of honour*
+### Levels 6–7 · The ending: *The guest of honour*
 
 **Do:** drive back to Main Street, to where you came in.
 
@@ -108,6 +130,19 @@ Each real page starts you parked at its place: **/diner** (Bell's Diner, open 24
 ---
 
 ## 4. A page that does not exist: *The Last Transmission*
+
+### What there is to do (all optional, in any order)
+
+| Goal | How | What you get |
+|---|---|---|
+| **Find your way home** | Use **Road home**, **Go back** or the *did you mean* link in the bar at the top, at any moment. | The real site. |
+| **See your road in lights** | Wait a few seconds after you can drive. | The billboard with your URL and its frequency. |
+| **Recover a fragment** | Press **R** (or the *Car radio* button). Turn the dial to the frequency on the billboard; hold it there until the static clears. | One of June's five fragments, voiced, and *Take the old road home*. |
+| **Recover all five** | Come back on four more different broken addresses and do the same. | June's whole last transmission. |
+| **Answer the phone** | Wait until the payphone by the gas station rings (the clipboard tells you), park there, press **Enter**. | A voice on the line. |
+| **Survive the night** | Drive the town: the motel stretch, the crossroads, the diner, the water tower, the drive-in lot. | Five scares, once each. |
+| **Be remembered** | Visit two, three, four different broken addresses. | The chalk, the second Cadillac, the billboard's welcome back. |
+| **Find the secrets** | See section 5. | |
 
 Type any address that isn't one of the five real pages and the server answers **404 Not Found**, for real. The plain message, the address you typed, a *did you mean* link, **Go back** and **Road home** are on screen before anything else loads, and they stay there.
 
@@ -187,6 +222,43 @@ Hollow Mile keeps the addresses you came in on, in your own browser:
 
 ---
 
-## 6. How it all ends
+## 6. Settings, accessibility and help
+
+### Settings
+
+- **Sound:** off until you choose it. The **Sound** button (or **M**) turns everything on or off: voices, music, the town, the films. The **volume** slider beside it sets the master level.
+- **The controls card** (**?**): the keys, and **Picture**: *Automatic* (the default: the game picks a level from your device and steps down by itself if the frame rate drops, and back up when it recovers), or *High*, *Medium*, *Low* by hand.
+- **Skip intro:** both films can be skipped at any time.
+
+### Accessibility
+
+- **Captions** for every spoken line and every story sound (*[The cicadas stop.]*), on screen above everything else.
+- **Keyboard only:** every scene, button, dial and link works from the keyboard; focus is always visible; **Esc** closes any scene.
+- **Screen readers:** every scene is a labelled dialog, the radio dial announces its frequency and signal strength, notices and fragments are announced as they happen. The 404's plain message, your address and the links home are in the page before any script runs.
+- **Reduced motion:** with *reduce motion* on in your system, the camera never shakes, nothing flashes or strobes, the scares are told in captions, and the films lose their projector weave.
+- **Languages:** the 404 help bar adds a line in your browser's language (Spanish, Hindi, Japanese, French, German or Portuguese).
+
+### On a phone
+
+Drive with the **stick** (bottom right): drag in the direction you want to go. Tap the prompts to go in, tap **Car radio** on a 404. Everything fits down to a 360 px-wide screen, and the game picks a lighter graphics level on smaller devices.
+
+### Loading, slow connections and offline
+
+- The message and the way home arrive first; the 3D town loads when you move, tap, scroll or press a key (or after a few seconds). On a data-saver or slow connection it waits until you tap, and says so.
+- Once the town has loaded on a fast connection, it saves itself to your device. With no network at all, Hollow Mile still opens, and an address that doesn't exist still answers **404**.
+
+### Your data
+
+There are no accounts, trackers or analytics. Your visits, the broken roads you came in on, the fragments you've found and your own register notes are kept only in your browser (local storage). The register's shared notes are stored on the site's server with no personal information beyond the name you choose to write.
+
+### Stuck?
+
+- **Nothing opens when I park:** only the place on the clipboard will open; follow the pointer and stop inside the pool of light at its door.
+- **The WHM lever won't move:** tune to **40.4** first and let June's transmission play.
+- **No key for the disconnect box:** sign the register at the motel's front desk first.
+- **I can't find my frequency on a 404:** it is printed on the billboard; turn the dial near it and watch the signal meter, then hold still.
+- **It's slow:** open the controls card (**?**) and set *Picture* to *Low*.
+
+## 7. How it all ends
 
 It doesn't. On the homepage you are welcomed home and given a photograph of yourself in 1961, and the road keeps looping back into town. On a page that doesn't exist, the radio gives you the old road home, and if you take it, you leave. Some visitors don't. June keeps the station on.
