@@ -12,12 +12,13 @@ interface HudProps {
   readonly soundOn: boolean
   readonly onToggleSound: () => void
   readonly onEnter: () => void
+  readonly onControls: () => void
   /** The 404's car radio, when there is one. */
   readonly onRadio?: () => void
 }
 
 /** The in-world HUD: the clipboard, the parking prompt, sound and volume. */
-export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, onRadio }: HudProps) {
+export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, onControls, onRadio }: HudProps) {
   const [volume, setVolume] = useState(() => Math.round(audio.masterVolume * 100))
   // The help bar wraps to several lines on a phone: keep the HUD below it, however tall it gets.
   useEffect(() => {
@@ -62,6 +63,7 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
             }}
           />
         </label>
+        <button type="button" className="hud-button" onClick={onControls} aria-keyshortcuts="?">Controls</button>
       </div>
 
       <div className="hud-bottom">

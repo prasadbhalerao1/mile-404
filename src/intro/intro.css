@@ -47,6 +47,7 @@
 }
 
 .intro__tune {
+  touch-action: manipulation;
   padding: 16px 34px;
   min-height: 56px;
   border: 2px solid #ffb66b;
@@ -275,6 +276,7 @@
 /* The Telegram: black between shots, the telegrams laid over it. */
 .intro--telegram,
 .intro--ending,
+.intro--handoff,
 .intro--blink {
   background: #050505;
 }

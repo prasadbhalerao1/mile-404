@@ -13,7 +13,7 @@ export interface BuildingModel {
 }
 
 export const BUILDING_MODELS: Record<string, BuildingModel> = {
-  diner: { id: 'b_diner', yaw: Math.PI / 2 },
+  diner: { id: 'b_diner', ruined: 'b_diner_exterior', yaw: Math.PI / 2 },
   // Main Street: brick storefronts in 1961; open, gutted, graffitied shells in the 404.
   bank: { id: 'b_brick_shop', ruined: 'b_two_storey' },
   bureau: { id: 'b_brick_shop', mirror: true },

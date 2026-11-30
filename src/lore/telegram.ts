@@ -36,6 +36,7 @@ export function secondTelegram(road: string): string[] {
 export const stencilLines = (road: string): string[] => [road, 'NEXT RIGHT']
 
 export const BARRICADE_LINES = ['MILE 404', 'CLOSED']
+export const LOT_NOTICE = ['OVERFLOW PARKING', 'VEHICLES LEFT AT OWNERS’ RISK']
 
 
 /** Sounds the captions describe, which the picture contradicts: silent viewers get their own dread. */

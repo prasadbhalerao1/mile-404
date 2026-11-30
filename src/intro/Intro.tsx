@@ -1,7 +1,6 @@
 import { useProgress } from '@react-three/drei'
-import { useWarmProgress, warmup } from '../world/warmState.ts'
-import { Player, type PlayerRef } from '@remotion/player'
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { roadOpening, useWarmProgress, warmup } from '../world/warmState.ts'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { audio, type Loop } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { synth } from '../audio/synth.ts'
@@ -20,14 +19,12 @@ import { RouteStrip } from './RouteStrip.tsx'
 import { readArrivalRoute } from '../routing/arrival.ts'
 import { Telegram } from './Telegram.tsx'
 import { freezeFilmAudio, preloadFilmAudio } from '../film/filmAudio.ts'
-import { FILM_CAPTIONS } from '../film/captions.ts'
-import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
 import './intro.css'
 import './ruin.css'
 import './gate.css'
 
 // The homepage plays 'film' then 'title'; a 404 plays The Telegram: 'telegram' → 'drive' → 'ending' → 'window' → 'blink'.
-type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'telegram' | 'drive' | 'ending' | 'window' | 'blink' | 'ignition' | 'done'
+type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'telegram' | 'drive' | 'ending' | 'window' | 'blink' | 'handoff' | 'ignition' | 'done'
 
 interface IntroProps {
   readonly roadName: string
@@ -37,21 +34,13 @@ interface IntroProps {
   readonly onDone: () => void
   /** Lets the stage grade the world in black and white during the 1961 newsreel. */
   readonly onPhase: (phase: Phase) => void
+  readonly onPrepareTown: () => void
   /** The homepage only: a run this browser saved, offered as Continue / Start again. */
   readonly resume?: { readonly label: string; readonly onContinue: () => void; readonly onRestart: () => void }
 }
 
-const PLAYER_SETTINGS = {
-  compositionWidth: 1920,
-  compositionHeight: 1080,
-  autoPlay: true,
-  controls: false,
-  clickToPlay: false,
-  acknowledgeRemotionLicense: true,
-  // The films layer up to six sounds at once (Remotion's default allows five).
-  numberOfSharedAudioTags: 8,
-  style: { width: '100%', height: '100%' },
-} as const
+const loadWelcomeFilm = () => import('../film/WelcomeFilm.tsx')
+const WelcomeFilm = lazy(loadWelcomeFilm)
 
 // Matches the letterbox-opening animation in intro.css.
 const HANDOVER_MS = 1400
@@ -70,12 +59,13 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setT
  * The opening transmission. A single gate (TUNE IN) unlocks sound, then a fixed sequence:
  * the 1961 newsreel, two seconds of silence, June, the title, and the handover.
  */
-export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: IntroProps) {
+export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTown, resume }: IntroProps) {
   const [phase, setPhase] = useState<Phase>('gate')
+  const started = useRef(false)
   const cancelled = useRef(false)
   const tuneIn = useRef<HTMLButtonElement>(null)
-  const player = useRef<PlayerRef>(null)
   const filmEnded = useRef<(() => void) | null>(null)
+  const onFilmEnded = useCallback(() => filmEnded.current?.(), [])
   const [withSound, setWithSound] = useState(true)
   // The dashboard radio in The Telegram: hidden, showing, or drifted to 40.4.
   const [dial, setDial] = useState<'off' | 'on' | 'tuned'>('off')
@@ -137,8 +127,11 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
 
   // The film's sound, fetched into seekable blobs while the visitor reads the gate.
   useEffect(() => {
-    if (variant === 'town') preloadFilmAudio()
-  }, [variant])
+    if (variant === 'town' && !resume) {
+      void loadWelcomeFilm().catch(() => undefined)
+      preloadFilmAudio()
+    }
+  }, [variant, resume])
 
   useEffect(() => {
     // Reset on every mount: StrictMode mounts twice, and the first cleanup must not cancel the real run.
@@ -240,9 +233,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       if (left <= GATE.countSeconds) setCountdown(Math.max(0, left))
       if (left <= 0) {
         window.clearInterval(timer)
-        // The film always asks for sound; if the browser still won't allow it (nobody has touched
-        // the page yet), the Sound on button stays in the corner for one tap.
-        startRef.current(true)
+        startRef.current(gateSound.current)
       }
     }, 1000)
     return () => window.clearInterval(timer)
@@ -262,41 +253,6 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       window.removeEventListener('keydown', turn)
       window.removeEventListener('pointerdown', turn)
     }
-  }, [phase])
-
-  // The films play through Remotion's own audio tags: the master volume and mute reach them here.
-  useEffect(() => {
-    const apply = (): void => {
-      const level = audio.filmLevel
-      player.current?.setVolume(Math.max(0.0001, level))
-      if (level === 0) player.current?.mute()
-      else player.current?.unmute()
-    }
-    apply()
-    return audio.onChange(apply)
-  }, [phase])
-
-  useEffect(() => {
-    const current = player.current
-    if (phase !== 'film' || !current) return
-    const ended = (): void => filmEnded.current?.()
-    current.addEventListener('ended', ended)
-    return () => current.removeEventListener('ended', ended)
-  }, [phase])
-
-  // The film's captions go to the page's caption bar, cue by cue, from the player's own clock.
-  useEffect(() => {
-    const current = player.current
-    if (phase !== 'film' || !current) return
-    let next = 0
-    const onFrame = (event: { detail: { frame: number } }): void => {
-      const cue = FILM_CAPTIONS[next]
-      if (!cue || event.detail.frame < cue.from) return
-      next++
-      if (event.detail.frame < cue.from + cue.frames) voice.caption(cue.text, ((cue.from + cue.frames - event.detail.frame) / FPS) * 1000)
-    }
-    current.addEventListener('frameupdate', onFrame)
-    return () => current.removeEventListener('frameupdate', onFrame)
   }, [phase])
 
   /** Resolves when the town is compiled, or after `cap` ms regardless: nothing ever waits forever. */
@@ -319,21 +275,21 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   const finish = async (): Promise<void> => {
     if (cancelled.current) return
     cancelled.current = true
+    if (variant === 'lost') {
+      film.active = false
+      film.figure = null
+      film.headlights = 0
+      teleport(END.x, END.z, END.heading)
+      onPrepareTown()
+      setPhase('handoff')
+    }
     // Skipped before the town is ready: hold on the film's last beat, compiling flat out.
     if (!warmup.done) {
-      warmup.hurry()
       setHolding(true)
       await untilWarm(6000)
       setHolding(false)
     }
     voice.stop()
-    if (film.active) {
-      // Skipped or finished: the car is left exactly where play begins, in the lot.
-      film.active = false
-      film.figure = null
-      film.headlights = 1
-      teleport(END.x, END.z, END.heading)
-    }
     if (variant === 'lost') {
       // A white bloom of headlight, then the dark driver's seat: the engine is dead until the
       // visitor turns the key. One input, and the car is theirs.
@@ -356,6 +312,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   }
 
   const start = async (sound: boolean, continuing = false): Promise<void> => {
+    if (started.current) return
+    started.current = true
     // The one user gesture: the AudioContext must be created and resumed right here.
     audio.unlock()
     // The gate's night slips away under the film's first seconds: a crossfade, never a cut.
@@ -395,6 +353,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       return
     }
     // The homepage: the title sequence film, then the live town and its name.
+    preloadFilmAudio()
     freezeFilmAudio()
     if (!(await step('film', () => new Promise<void>((resolve) => {
       filmEnded.current = resolve
@@ -432,17 +391,19 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     const window_ = { x: END.x, z: END.z + 1.7, yaw: Math.PI }
     setPhase('telegram')
     telegraph(0.6)
-    // The drive needs the town. If it is not ready, the telegram stands by, in character.
+    // Only the road and Cadillac are needed for the first shot.
     if (!(await cue(T.drive - 0.1, () => undefined))) return
-    if (!warmup.done) {
+    if (!roadOpening.ready) {
       const held = performance.now()
       setHolding(true)
-      await untilWarm(10000)
+      await roadOpening.wait(4000)
       setHolding(false)
       if (cancelled.current) return
       film.startedAt += performance.now() - held
     }
     if (!(await cue(T.drive, () => setPhase('drive')))) return
+    // Begin the town after the first shot, while the visitor is still on the interstate.
+    if (!(await cue(T.drive + 7, onPrepareTown))) return
     if (!(await cue(T.radio - 1.5, () => voice.caption(SOUND_CAPTIONS.radio, 1400)))) return
     if (!(await cue(T.radio - 0.6, () => setDial('on')))) return
     if (!(await cue(T.radio, () => {
@@ -643,7 +604,15 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
               <p className="intro__kicker">Mile 404 · Interstate 40 · Closed since 1961</p>
             </>
           )}
-          <button ref={tuneIn} type="button" className="intro__tune gate__dial" onClick={() => void start(true, Boolean(resume))}>
+          <button
+            ref={tuneIn}
+            type="button"
+            className="intro__tune gate__dial"
+            onPointerUp={(event) => {
+              if (event.pointerType === 'touch') void start(true, Boolean(resume))
+            }}
+            onClick={() => void start(true, Boolean(resume))}
+          >
             {variant !== 'lost' && (
               <span className="gate__scale" aria-hidden="true">
                 {Array.from({ length: 21 }, (_, i) => (
@@ -698,15 +667,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
         <div className="intro__film">
           {/* Projected smaller than the screen, the newsreel opens out to full frame as it becomes the town. */}
           <div className="film-frame">
-            <Player
-              ref={player}
-              component={TitleSequence}
-              durationInFrames={DURATION}
-              fps={FPS}
-              {...PLAYER_SETTINGS}
-              initiallyMuted={!withSound}
-              inputProps={{ burnCaptions: false }}
-            />
+            <Suspense fallback={null}><WelcomeFilm muted={!withSound} onEnded={onFilmEnded} /></Suspense>
           </div>
         </div>
       )}

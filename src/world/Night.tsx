@@ -1,13 +1,30 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { lampLevels } from './lampLevels.ts'
-import { Color, DirectionalLight, Fog, type PointLight } from 'three'
+import { AdditiveBlending, Color, DirectionalLight, Fog, type HemisphereLight, type MeshBasicMaterial, type PointLight } from 'three'
 import { LAMPS } from './furniture.ts'
 import { applyGlow } from './glow.ts'
+import { lightPool } from './lightPool.ts'
 
-const DAY = { fog: new Color('#b8a47f'), sun: 2.6, env: 0.75, lamps: 0, light: new Color('#ffdcae') }
-// Moonlight: dark enough to be night, bright enough to read the shapes of the graves.
-const NIGHT = { fog: new Color('#141b28'), sun: 0.42, env: 0.16, lamps: 34, light: new Color('#7d97c8') }
+const DAY = {
+  fog: new Color('#c5ac7f'),
+  sun: 2.72,
+  env: 0.76,
+  light: new Color('#ffd5a1'),
+  sky: new Color('#d9e4ed'),
+  ground: new Color('#72503a'),
+  fill: 0.44,
+}
+const NIGHT = {
+  fog: new Color('#172432'),
+  sun: 0.58,
+  env: 0.25,
+  lamps: 43,
+  light: new Color('#9bb6dd'),
+  sky: new Color('#9ab7d9'),
+  ground: new Color('#52382d'),
+  fill: 0.32,
+}
 const LAMP_POSITIONS: [number, number, number][] = LAMPS.map((l) => [l.x, 5.2, l.z])
 
 interface NightProps {
@@ -27,6 +44,8 @@ export function Night({ night, duration = 40 }: NightProps) {
   // Start in the right light, so the first frame never flashes daylight before night settles.
   const progress = useRef(night ? 1 : 0)
   const lamps = useRef<(PointLight | null)[]>([])
+  const pools = useRef<(MeshBasicMaterial | null)[]>([])
+  const sky = useRef<HemisphereLight>(null)
   const fogColor = useMemo(() => new Color(), [])
   const sunColor = useMemo(() => new Color(), [])
 
@@ -45,15 +64,39 @@ export function Night({ night, duration = 40 }: NightProps) {
       sun.intensity = DAY.sun + (NIGHT.sun - DAY.sun) * t
       sun.color.copy(sunColor.copy(DAY.light).lerp(NIGHT.light, t))
     }
+    if (sky.current) {
+      sky.current.color.copy(DAY.sky).lerp(NIGHT.sky, t)
+      sky.current.groundColor.copy(DAY.ground).lerp(NIGHT.ground, t)
+      sky.current.intensity = DAY.fill + (NIGHT.fill - DAY.fill) * t
+    }
     applyGlow(t, clock.elapsedTime)
-    // Lamps come on one by one as the light goes.
-    lamps.current.forEach((lamp, index) => {
-      if (lamp) lamp.intensity = (t > 0.45 + index * 0.04 ? NIGHT.lamps : 0) * (lampLevels[index] ?? 1)
-    })
+    for (let i = 0; i < LAMP_POSITIONS.length; i++) {
+      const level = (t > 0.45 + i * 0.04 ? 1 : 0) * (lampLevels[i] ?? 1)
+      const pool = pools.current[i]
+      if (pool) pool.opacity = level * 0.16
+      const lamp = lamps.current[i]
+      if (lamp) lamp.intensity = NIGHT.lamps * level
+    }
   })
 
   return (
     <group>
+      <hemisphereLight ref={sky} args={[DAY.sky, DAY.ground, DAY.fill]} />
+      {LAMP_POSITIONS.map(([x, , z], i) => (
+        <mesh key={i} position={[x, 0.155, z]} rotation-x={-Math.PI / 2} renderOrder={1}>
+          <planeGeometry args={[13, 13]} />
+          <meshBasicMaterial
+            ref={(material) => { pools.current[i] = material }}
+            map={lightPool()}
+            color="#eea65d"
+            blending={AdditiveBlending}
+            transparent
+            opacity={0}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
       {LAMP_POSITIONS.map((position, index) => (
         <pointLight
           key={index}
@@ -61,9 +104,8 @@ export function Night({ night, duration = 40 }: NightProps) {
             lamps.current[index] = light
           }}
           position={position}
-          color="#ffb060"
-          // No cut-off radius: physical falloff fades across every surface instead of stopping dead.
-          distance={0}
+          color="#ffbc77"
+          distance={28}
           decay={2}
           intensity={0}
         />

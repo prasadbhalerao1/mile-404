@@ -1,7 +1,7 @@
 import { DynamicResolution } from './DynamicResolution.tsx'
-import { Environment } from '@react-three/drei'
+import { Environment, useEnvironment } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { ACESFilmicToneMapping, type DirectionalLight } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import { Ambient } from './Ambient.tsx'
@@ -26,21 +26,22 @@ import { teleport } from './teleport.ts'
 import { Town } from './Town.tsx'
 import { Arrived, Warmup } from './Warmup.tsx'
 import { useCanRender } from './warmState.ts'
-import { supportKtx2 } from './loadModel.ts'
+import { preloadModel, supportKtx2 } from './loadModel.ts'
 import { Residents, type Haunt } from './haunt/Residents.tsx'
-import { BackDoor } from './haunt/BackDoor.tsx'
+import { BackDoor, ForbiddenParking } from './haunt/BackDoor.tsx'
 import { Scares } from './haunt/Scares.tsx'
 import { Wreckage } from './haunt/Wreckage.tsx'
-import { FilmCamera } from './film/FilmCamera.tsx'
-import { FilmSet } from './film/FilmSet.tsx'
+import { RoadOpening } from './film/RoadOpening.tsx'
 import { Welcome } from './welcome/Welcome.tsx'
 import { HALF_SIZE, type Stop } from './town.ts'
+import { CAMERA_OFFSET, LOOK_HEIGHT } from './camera.ts'
 
-const HDRI = '/assets/hdri/goegap_road'
+const HDRI = '/assets/hdri/goegap_road.hdr'
 // The HDR lights the town; from the overhead camera the sky itself is barely seen.
 // Sun direction measured from the HDRI (about 11° above the horizon), so shadows agree with the sky.
 const SUN: [number, number, number] = [81, 20, 54]
 const HAZE = '#b8a47f'
+const TOWN_PRELOADS = ['street_lamp_01', 'dead_tree_trunk', 'wild_rooibos_bush', 'covered_car', 'painted_wooden_bench', 'Barrel_01', 'wooden_crate_01']
 
 function Lighting({ night, duration }: { night: boolean; duration: number }) {
   const { shadowMap } = useQuality()
@@ -103,9 +104,12 @@ export interface WorldCanvasProps {
   readonly anchor: { x: number; z: number }
   /** Show the lamp-lit loading island (the gate before the film). */
   readonly island: boolean
+  readonly opening: boolean
+  readonly openingRunning: boolean
+  readonly loadTown: boolean
 }
 
-export default function WorldCanvas({ roadName, onStop, onWrap, input, night, front, haunt, escalation, instantNight = false, lostRoad = '', roads = [], film, filmNight, anchor, island }: WorldCanvasProps) {
+export default function WorldCanvas({ roadName, onStop, onWrap, input, night, front, haunt, escalation, instantNight = false, lostRoad = '', roads = [], film, filmNight, anchor, island, opening, openingRunning, loadTown }: WorldCanvasProps) {
   // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
   const duration = film ? (filmNight ? 0.01 : 5) : instantNight && night ? 0.01 : night ? 40 : 4
   useEffect(() => {
@@ -114,20 +118,27 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
   }, [input])
 
   useEffect(() => {
+    if (!loadTown) return
+    useEnvironment.preload({ files: HDRI })
+    for (const id of TOWN_PRELOADS) preloadModel(`/assets/models/${id}.glb`)
+    void loadSimulation().catch(() => undefined)
+  }, [loadTown])
+
+  useEffect(() => {
     if (!import.meta.env.DEV) return
     Object.assign(window, { hollowMile: { teleport, telemetry: carTelemetry, simulation: loadSimulation, soundscape, audio } })
   }, [])
 
-  const { dpr } = useQuality()
+  const { dpr, tier } = useQuality()
   const canRender = useCanRender()
   const camera = useMemo(() => ({ fov: 34, near: 0.1, far: 600, position: [12, 22, -104] as [number, number, number] }), [])
+  const ruined = haunt === 'back'
 
   return (
     <Canvas
-      // Nothing is drawn until the town is compiled: the film covers the screen meanwhile, and the
-      // warm-up gets the whole main thread. Then the world starts already running.
-      frameloop={canRender ? 'always' : 'never'}
-      shadows="percentage"
+      // The opening can draw independently while the full town is downloading.
+      frameloop={(opening ? openingRunning : canRender) ? 'always' : 'never'}
+      shadows={tier !== 'low' ? 'percentage' : false}
       dpr={Math.min(window.devicePixelRatio || 1, dpr)}
       camera={camera}
       gl={async (props) => {
@@ -144,40 +155,67 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
       }}
       aria-hidden="true"
     >
-        <color attach="background" args={[HAZE]} />
-        <Lighting night={night || filmNight} duration={duration} />
-        <LoadingIsland at={anchor} visible={island} />
+        {opening ? (
+          <Suspense fallback={null}><RoadOpening roadName={roadName} /></Suspense>
+        ) : (
+          <>
+            <color attach="background" args={[HAZE]} />
+            <Lighting night={night || filmNight} duration={duration} />
+            <LoadingIsland at={anchor} visible={island} />
+          </>
+        )}
         <DynamicResolution />
         {import.meta.env.DEV && <DevProbe />}
-        <Suspense fallback={null}>
-          <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
-          <Ground />
-          <Town roadName={roadName} ruined={haunt === 'back'} />
-          <Props />
-          <Billboards />
-          {/* The graveyard of missing pages exists only for visitors who came in on one. */}
-          {haunt === 'back' && <Graveyard roadName={roadName} />}
-          <Entrances night={false} />
-          <Residents haunt={haunt} escalation={escalation} />
-          {front && <Welcome />}
-          <Ambient />
-          {haunt === 'back' && <BackDoor roadName={roadName} road={lostRoad} roads={roads} />}
-          {haunt === 'back' && <Scares active={film === null} />}
-          {/* The 404's own scans load with the town, so the warm-up compiles them before the gate opens. */}
-          {haunt === 'back' && <Wreckage />}
-          {haunt === 'back' && <FilmSet road={roadName} />}
+        {(openingRunning || loadTown) && (
+          <Suspense fallback={null}>
+            <Ground ruined={ruined} />
+            <Arrived part="ground" />
+          </Suspense>
+        )}
+        {ruined && (
+          <Suspense fallback={null}>
+            <ForbiddenParking roadName={roadName} road={lostRoad} roads={roads} playing={film === null} />
+          </Suspense>
+        )}
+        {loadTown && <Suspense fallback={null}>
+          <group visible={!opening}>
+            {!opening && <Environment files={HDRI} environmentIntensity={0.75} />}
+            <Town roadName={roadName} ruined={ruined} />
+            <Props />
+            <Billboards />
+            {haunt === 'back' && <Graveyard roadName={roadName} />}
+            <Entrances night={false} />
+            <Residents haunt={haunt} escalation={escalation} />
+            {front && <Welcome />}
+            <Ambient />
+            {ruined && <BackDoor roadName={roadName} />}
+            {haunt === 'back' && <Scares active={film === null} />}
+            {haunt === 'back' && <Wreckage />}
+          </group>
           <Arrived part="town" />
-        </Suspense>
-        <Suspense fallback={null}>
+        </Suspense>}
+        {!opening && loadTown && <Suspense fallback={null}>
           <PhysicalProps />
           <Car input={input} onStop={onStop} onWrap={onWrap} payphone={haunt === 'back'} cinematic={film !== null} />
           <Arrived part="car" />
-        </Suspense>
-        <Warmup />
-        {film === 'telegram' ? <FilmCamera /> : film && <IntroCamera shot={film} />}
-        <Cinematic />
+        </Suspense>}
+        {!opening && <Warmup />}
+        {!opening && film === 'telegram' && <ParkedCamera at={anchor} />}
+        {!opening && film && film !== 'telegram' && <IntroCamera shot={film} />}
+        <Cinematic night={opening || night || filmNight} />
     </Canvas>
   )
+}
+
+/** Prime the exact driving view under the 404's black handoff, before input returns. */
+function ParkedCamera({ at }: { at: { x: number; z: number } }) {
+  const camera = useThree((state) => state.camera)
+  useLayoutEffect(() => {
+    camera.position.set(at.x + CAMERA_OFFSET.x, CAMERA_OFFSET.y, at.z + CAMERA_OFFSET.z)
+    camera.lookAt(at.x, LOOK_HEIGHT, at.z)
+    camera.updateMatrixWorld()
+  }, [at, camera])
+  return null
 }
 
 /** Development only: the scene, for inspecting from the browser console. */

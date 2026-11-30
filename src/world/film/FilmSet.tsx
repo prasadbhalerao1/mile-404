@@ -5,14 +5,22 @@ import { BARRICADE_LINES, stencilLines } from '../../lore/telegram.ts'
 import { figureGeometry } from '../haunt/figures.ts'
 import { Scan } from '../haunt/Wreckage.tsx'
 import { Sign } from '../Town.tsx'
+import { ScannedSurface } from '../ScannedSurface.tsx'
+import { useSurface } from '../materials.ts'
+import { Instanced } from '../Props.tsx'
 import { BARRICADE_X, END, INTERSTATE_X, STENCIL_Z, TURN_START, film } from './drive.ts'
 
 const SANS = '"Overpass Variable", sans-serif'
-const ASPHALT = '#222020'
-const DIRT = '#2a241d'
 const ROAD_WIDTH = 14
 const DASH_GAP = 12
 const INTERSTATE = { from: -50, to: 290 }
+const INTERSTATE_SURFACE = { x0: INTERSTATE_X - ROAD_WIDTH / 2, x1: INTERSTATE_X + ROAD_WIDTH / 2, z0: INTERSTATE.from, z1: INTERSTATE.to }
+const VERGES = { x0: 102, x1: 211, z0: -105, z1: 322 }
+const BACK_ROAD = { x0: END.x - 5, x1: TURN_START.x - 28, z0: END.z - 4, z1: END.z + 4 }
+const SCRUB = [
+  [138, 255], [165, 243], [132, 226], [161, 212], [140, 201], [164, 177], [136, 152],
+  [169, 130], [141, 104], [162, 78], [134, 52], [164, 12], [138, -22], [161, -31],
+].map(([x, z], i) => ({ id: 'wild_rooibos_bush', position: [x, 0, z] as [number, number, number], rotation: i * 1.73, scale: 0.55 + (i % 4) * 0.18 }))
 
 /**
  * Road paint: white letters on nothing, stretched along the lane the way real road markings are,
@@ -54,6 +62,7 @@ export function FilmSet({ road }: { road: string }) {
   const dashCount = Math.floor((INTERSTATE.to - INTERSTATE.from) / DASH_GAP)
   const length = INTERSTATE.to - INTERSTATE.from
   const paint = useMemo(() => stencilLines(road).map(stencil), [road])
+  const track = useSurface('aerial_grass_rock', 5)
 
   useFrame(() => {
     if (root.current) root.current.visible = film.active
@@ -81,14 +90,14 @@ export function FilmSet({ road }: { road: string }) {
   return (
     <group ref={root} visible={false}>
       {/* Desert either side of the road, out to where the fog takes it. */}
-      <mesh position={[INTERSTATE_X - 20, -0.02, 110]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[150, 420]} />
-        <meshStandardMaterial color={DIRT} roughness={1} />
-      </mesh>
-      <mesh position={[INTERSTATE_X, 0.005, (INTERSTATE.from + INTERSTATE.to) / 2]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[ROAD_WIDTH, length]} />
-        <meshStandardMaterial color={ASPHALT} roughness={0.9} />
-      </mesh>
+      <ScannedSurface rect={VERGES} surface="aerial_grass_rock" y={-0.02} tint="#8e7865" scale={12} />
+      <ScannedSurface rect={INTERSTATE_SURFACE} surface="asphalt_02" y={0.005} tint="#aca7a3" scale={8} />
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[INTERSTATE_X + side * 5.8, 0.009, (INTERSTATE.from + INTERSTATE.to) / 2]} rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[0.12, length]} />
+          <meshStandardMaterial color="#bbb29e" roughness={0.88} />
+        </mesh>
+      ))}
       {/* The centre line: flat paint. */}
       <instancedMesh ref={dashes} args={[undefined, undefined, dashCount]} frustumCulled={false}>
         <planeGeometry args={[0.18, 4]} />
@@ -107,18 +116,20 @@ export function FilmSet({ road }: { road: string }) {
       {/* The turn onto the visitor's road, and the dirt road itself, back toward the lot. */}
       <mesh position={[TURN_START.x - 28, 0.006, TURN_START.z]} rotation-x={-Math.PI / 2} receiveShadow>
         <ringGeometry args={[24, 32, 32, 1, 0, Math.PI / 2]} />
-        <meshStandardMaterial color="#2b2722" roughness={1} />
+        <meshStandardMaterial {...track} color="#ad9680" roughness={0.98} />
       </mesh>
-      <mesh position={[(END.x + TURN_START.x - 28) / 2, 0.006, END.z]} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[TURN_START.x - 28 - END.x + 10, 8]} />
-        <meshStandardMaterial color="#2b2722" roughness={1} />
-      </mesh>
+      <ScannedSurface rect={BACK_ROAD} surface="aerial_grass_rock" y={0.006} tint="#ad9680" scale={5} />
 
       {/* The barricade that closed the road in 1961: two concrete barriers shoved to the verges, and
           its sign face down in the dirt beside them. */}
       <Suspense fallback={null}>
         <Scan id="concrete_road_barrier" size={3.2} position={[BARRICADE_X + 0.6, 0, END.z - 6.4]} rotation={0.42} />
         <Scan id="concrete_road_barrier" size={3.2} position={[BARRICADE_X - 1.2, 0, END.z + 6.6]} rotation={-0.3} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Instanced id="wild_rooibos_bush" items={SCRUB} />
+        <Scan id="dead_tree_trunk" size={4.3} position={[137, 0, 221]} rotation={1.41} />
+        <Scan id="dead_tree_trunk" size={3.7} position={[165, 0, 51]} rotation={-0.78} />
       </Suspense>
       <group position={[BARRICADE_X + 3.2, 0.12, END.z + 8.6]} rotation={[-1.32, 0.5, 0]}>
         <Sign lines={BARRICADE_LINES} style={{ background: '#d9d4c4', ink: '#a52d27', font: SANS }} position={[0, 0, 0]} size={[2.6, 1]} glow={0.1} always />

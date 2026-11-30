@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { CanvasTexture, DoubleSide, SRGBColorSpace } from 'three'
+import { ScannedSurface } from './ScannedSurface.tsx'
 import { Kit } from './architecture/kit.ts'
 import { useSurface } from './materials.ts'
 import { ALLEYS, CROSS_SIDEWALK_EXTENT, FRONTAGE, HALF_SIZE, LOOP, LOTS, ROADS, ROAD_WIDTH, SIDEWALK, SPURS, type Rect } from './town.ts'
@@ -9,19 +10,6 @@ const SIZE = HALF_SIZE * 2 + 80
 const clip = (r: Rect): Rect => ({ x0: Math.max(r.x0, -SIZE / 2), x1: Math.min(r.x1, SIZE / 2), z0: Math.max(r.z0, -SIZE / 2), z1: Math.min(r.z1, SIZE / 2) })
 const CURB = 0.14
 const R = ROAD_WIDTH / 2
-
-/** A flat patch of a scanned surface, tiled to real-world scale. */
-function Patch({ rect, surface, y, tint, scale = 4 }: { rect: Rect; surface: Parameters<typeof useSurface>[0]; y: number; tint?: string; scale?: number }) {
-  const w = rect.x1 - rect.x0
-  const d = rect.z1 - rect.z0
-  const maps = useSurface(surface, w / scale, d / scale)
-  return (
-    <mesh position={[(rect.x0 + rect.x1) / 2, y, (rect.z0 + rect.z1) / 2]} rotation-x={-Math.PI / 2} receiveShadow>
-      <planeGeometry args={[w, d]} />
-      <meshStandardMaterial {...maps} color={tint ?? '#ffffff'} />
-    </mesh>
-  )
-}
 
 /** Raised concrete sidewalks with a kerb, broken where the streets cross. */
 function Sidewalks() {
@@ -125,25 +113,26 @@ function Stains() {
   )
 }
 
-export function Ground() {
+export function Ground({ ruined = false }: { ruined?: boolean }) {
   const dirt = useSurface('aerial_grass_rock', SIZE / 6)
+  const asphalt = ruined ? '#b6ad9f' : '#ded9d0'
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[SIZE, SIZE]} />
-        <meshStandardMaterial {...dirt} color="#e2cfa8" />
+        <meshStandardMaterial {...dirt} color={ruined ? '#b6a58d' : '#e2cfa8'} />
       </mesh>
       {ROADS.map((road, i) => (
-        <Patch key={i} rect={clip(road)} surface="asphalt_02" y={0.005 + i * 0.0004} />
+        <ScannedSurface key={i} rect={clip(road)} surface="asphalt_02" y={0.005 + i * 0.0004} tint={asphalt} scale={6} />
       ))}
       {SPURS.map((spur, i) => (
-        <Patch key={`s${i}`} rect={spur} surface="asphalt_02" y={0.0035} tint="#cfc8bb" />
+        <ScannedSurface key={`s${i}`} rect={spur} surface="asphalt_02" y={0.0035} tint="#b7ac98" scale={6} />
       ))}
       {LOTS.map((lot, i) => (
-        <Patch key={i} rect={lot} surface="concrete_floor_worn_001" y={0.008} tint="#6e6962" />
+        <ScannedSurface key={i} rect={lot} surface="concrete_floor_worn_001" y={0.008} tint="#6e6962" />
       ))}
       {ALLEYS.map((alley, i) => (
-        <Patch key={i} rect={alley} surface="aerial_grass_rock" y={0.007} tint="#a89878" scale={3} />
+        <ScannedSurface key={i} rect={alley} surface="aerial_grass_rock" y={0.007} tint="#a89878" scale={3} />
       ))}
       <Sidewalks />
       <Paint />

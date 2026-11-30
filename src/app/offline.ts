@@ -5,21 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const READY = '/__offline-ready__'
 
-export function registerOffline(): void {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
-  // The offline copy is ~30 MB: never on a metered or slow connection, where it would fight the town for bandwidth.
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  if (connection?.saveData || /(^|-)(2g|3g)$/.test(connection?.effectiveType ?? '')) return
-  // After the page has loaded, so the town's own downloads come first.
-  const register = (): void => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
-      // No offline copy this time; the town still works online.
-    })
-  }
-  // The town mounts after its fonts, often after `load` has already fired.
-  if (document.readyState === 'complete') register()
-  else window.addEventListener('load', register, { once: true })
-}
+export const offlineAvailable = (): boolean => import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator
 
 async function saved(): Promise<boolean> {
   try {
@@ -30,20 +16,22 @@ async function saved(): Promise<boolean> {
 }
 
 /** True once every file the town needs is in the cache; `onSaved` runs if that happens during this visit. */
-export function useOfflineReady(onSaved: () => void): { ready: boolean } {
-  const [state, setState] = useState({ ready: false })
+export function useOfflineReady(onSaved: () => void) {
+  const [ready, setReady] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'saving' | 'failed'>('idle')
   const saidRef = useRef(onSaved)
   useEffect(() => {
     saidRef.current = onSaved
   })
   useEffect(() => {
     let live = true
-    void saved().then((ready) => live && ready && setState({ ready: true }))
+    void saved().then((present) => live && present && setReady(true))
     const onMessage = (event: MessageEvent): void => {
       if ((event.data as { type?: string } | null)?.type !== 'offline-ready') return
-      void saved().then((ready) => {
-        if (!live || !ready) return
-        setState({ ready: true })
+      void saved().then((present) => {
+        if (!live || !present) return
+        setReady(true)
+        setStatus('idle')
         saidRef.current()
       })
     }
@@ -53,5 +41,32 @@ export function useOfflineReady(onSaved: () => void): { ready: boolean } {
       navigator.serviceWorker?.removeEventListener('message', onMessage)
     }
   }, [])
-  return state
+
+  const save = async (): Promise<void> => {
+    if (!offlineAvailable() || ready || status === 'saving') return
+    setStatus('saving')
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      const worker = registration.installing ?? registration.waiting ?? registration.active
+      if (!worker) throw new Error('Offline worker unavailable')
+      const changed = (): void => {
+        if (worker.state === 'installed' || worker.state === 'activated') {
+          void saved().then((present) => {
+            if (present) {
+              setReady(true)
+              setStatus('idle')
+            }
+          })
+        } else if (worker.state === 'redundant') {
+          worker.removeEventListener('statechange', changed)
+          setStatus((current) => current === 'saving' ? 'failed' : current)
+        }
+      }
+      worker.addEventListener('statechange', changed)
+      changed()
+    } catch {
+      setStatus('failed')
+    }
+  }
+  return { ready, status, save: offlineAvailable() ? save : undefined }
 }

@@ -1,4 +1,4 @@
-import { preloadModel, useModel } from './loadModel.ts'
+import { useModel } from './loadModel.ts'
 import { Clone } from '@react-three/drei'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Matrix4, Mesh, Quaternion, Vector3, type InstancedMesh, type Object3D } from 'three'
@@ -77,7 +77,6 @@ export function Instanced({ id, items, shadows = true }: { id: string; items: re
     </>
   )
 }
-
 /** Deterministic scatter, so the desert looks the same on every visit. */
 function seeded(seed: number): () => number {
   let state = seed
@@ -194,6 +193,3 @@ function ParkedTwin() {
     </group>
   )
 }
-
-const PRELOAD = ['street_lamp_01', 'dead_tree_trunk', 'wild_rooibos_bush', 'covered_car', 'painted_wooden_bench', 'Barrel_01', 'wooden_crate_01']
-for (const id of PRELOAD) preloadModel(model(id))

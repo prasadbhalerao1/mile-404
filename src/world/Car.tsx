@@ -1,9 +1,7 @@
 import { useFrame } from '@react-three/fiber'
-import { Clone } from '@react-three/drei'
-import { preloadModel } from './loadModel.ts'
-import { CAR_MODEL, useOpaqueCar } from './carModel.ts'
+import { CadillacBody, CadillacLights } from './Cadillac.tsx'
 import { use, useMemo, useRef } from 'react'
-import { Vector3, type Group, type SpotLight } from 'three'
+import { Vector3, type Group } from 'three'
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { CAMERA_OFFSET, LOOK_HEIGHT, shake } from './camera.ts'
@@ -13,7 +11,6 @@ import { STEP, yawOf } from './step.ts'
 import { loadSimulation } from './simulation.ts'
 import { carTelemetry } from './telemetry.ts'
 import { emitWrap, teleportRequest } from './teleport.ts'
-import { film, poseAt } from './film/drive.ts'
 import { CAR_START, HALF_SIZE, stopAt, surfaceAt, type Stop, type SurfaceKind } from './town.ts'
 
 const START: CarState = { ...CAR_START, heading: 0, speed: 0 }
@@ -74,17 +71,8 @@ export function Car({ input, onStop, onWrap, payphone, cinematic }: CarProps) {
       s.placed = true
     }
 
-    // During "The Telegram" the car follows the script, not the controls or the physics.
-    if (film.active) {
-      const pose = poseAt(film.t)
-      physics.place(pose.x, pose.z, pose.heading)
-      s.car = s.previous = pose
-      s.accumulator = 0
-      s.throttle = pose.speed > 1 ? 0.5 : 0
-    }
-
     // Fixed-step simulation; the picture is interpolated between the last two steps.
-    if (!film.active) s.accumulator = Math.min(s.accumulator + delta, STEP * 6)
+    s.accumulator = Math.min(s.accumulator + delta, STEP * 6)
     while (s.accumulator >= STEP) {
       s.accumulator -= STEP
       s.previous = s.car
@@ -207,73 +195,9 @@ export function Car({ input, onStop, onWrap, payphone, cinematic }: CarProps) {
   return (
     <group ref={rig}>
       <group ref={body}>
-        <CarBody />
-        <Lamps />
+        <CadillacBody />
       </group>
-      <Headlights />
+      <CadillacLights />
     </group>
   )
 }
-
-/**
- * The dusty 1953 Cadillac 75 (ROH3D, CC BY). Its one material shipped as alpha-blended, which
- * let the cabin draw through the bodywork; it is drawn opaque, with the glass cut out by alpha.
- */
-function CarBody() {
-  const car = useOpaqueCar()
-  return <Clone object={car} position={[0.09, 0, 0.24]} castShadow receiveShadow />
-}
-
-/** Lenses that glow: headlamps warm, tail lamps red. */
-function Lamps() {
-  return (
-    <group>
-      {[-0.66, 0.66].map((x) => (
-        <mesh key={`h${x}`} position={[x, 0.86, 2.78]}>
-          <circleGeometry args={[0.13, 16]} />
-          <meshBasicMaterial color="#fff1c8" toneMapped={false} />
-        </mesh>
-      ))}
-      {[-0.7, 0.7].map((x) => (
-        <mesh key={`t${x}`} position={[x, 0.95, -3.02]} rotation-y={Math.PI}>
-          <circleGeometry args={[0.07, 12]} />
-          <meshBasicMaterial color="#ff2a1a" toneMapped={false} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-/** Real headlight beams: barely visible at golden hour, essential once night falls. */
-function Headlights() {
-  const left = useRef<SpotLight>(null)
-  const right = useRef<SpotLight>(null)
-  const target = useRef<Group>(null)
-  useFrame(() => {
-    if (target.current && left.current && right.current) {
-      left.current.target = target.current
-      right.current.target = target.current
-      // The film kills and flickers the lights on cue; otherwise they burn steady.
-      left.current.intensity = right.current.intensity = 60 * film.headlights
-    }
-  })
-  return (
-    <>
-      <group ref={target} position={[0, 0, 14]} />
-      {[-0.62, 0.62].map((x, index) => (
-        <spotLight
-          key={x}
-          ref={index === 0 ? left : right}
-          position={[x, 0.9, 2.5]}
-          angle={0.5}
-          penumbra={0.6}
-          distance={40}
-          intensity={60}
-          color="#ffe4b0"
-        />
-      ))}
-    </>
-  )
-}
-
-preloadModel(CAR_MODEL)

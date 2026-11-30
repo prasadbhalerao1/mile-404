@@ -260,7 +260,7 @@ Drive with the **stick** (bottom right): drag in the direction you want to go. T
 ### Loading, slow connections and offline
 
 - The message and the way home arrive first; the 3D town loads when you move, tap, scroll or press a key (or after a few seconds). On a data-saver or slow connection it waits until you tap, and says so.
-- Once the town has loaded on a fast connection, it saves itself to your device. With no network at all, Hollow Mile still opens, and an address that doesn't exist still answers **404**.
+- To keep a copy, open **Controls** and choose **Save town for offline**. Once the download finishes, Hollow Mile still opens without a signal, and an address that doesn't exist still answers **404**.
 
 ### Picking up where you left off
 
