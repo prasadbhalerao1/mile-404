@@ -60,7 +60,7 @@ export const GATE = {
   counting: (n: number): string => `RECEIVING IN ${n} STOP`,
   startingIn: (n: number): string => `Starting by itself in ${n}…`,
   /** Seconds before the countdown starts, and its length. */
-  idleSeconds: 12,
+  idleSeconds: 17,
   countSeconds: 5,
   soundOn: 'Sound on',
   soundIsOn: 'Sound on',
@@ -83,4 +83,27 @@ export const GATE = {
   clockFrom: 41,
   stopped: 'Stopped',
   ignition: 'Turn the key',
+  /** The mile marker standing in the foreground of the 404's street. */
+  marker: { word: 'MILE', number: '404' },
+  /** The road map strip in the 404's bottom matte. */
+  route: { label: 'Real places on Route 66', highway: 'Rt 66', ends: 'Road ends' },
+  /** The 404 telegram takes a reply: the visitor says where they were going, the bureau answers. */
+  reply: {
+    label: 'Reply',
+    prompt: 'Where were you going? Reply, and the bureau will answer.',
+    placeholder: 'diner, motel, map…',
+    send: 'Send',
+    found: (name: string): string => `${name} is open stop. Take this road stop.`,
+    none: 'No such place stop. These roads are real stop.',
+    already: 'You are already here stop.',
+    /** Words the bureau has its own answer for. */
+    secrets: [
+      { words: ['help', 'sos', 'lost'], answer: 'Nobody has come since 1961 stop. We kept the lights on stop.' },
+      { words: ['1961'], answer: 'The year the road closed stop. Also this year stop.' },
+      { words: ['1717', '17', 'time', 'clock'], answer: 'It is 17:17 stop. It is always 17:17 stop.' },
+      { words: ['hello', 'hi', 'hey'], answer: 'Hello stop. We can hear you stop. Can you hear us stop.' },
+      { words: ['who', 'name'], answer: 'The bureau stop. The town stop. The one by the lamp stop.' },
+      { words: ['leave', 'exit', 'out', 'back'], answer: 'The road home is at the top of the page stop. It was always there stop.' },
+    ],
+  },
 } as const

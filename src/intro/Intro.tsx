@@ -14,6 +14,9 @@ import { END, film } from '../world/film/drive.ts'
 import { teleport } from '../world/teleport.ts'
 import { GateClock } from './GateClock.tsx'
 import { Teleprinter } from './Teleprinter.tsx'
+import { Reply } from './Reply.tsx'
+import { MileMarker } from './MileMarker.tsx'
+import { RouteStrip } from './RouteStrip.tsx'
 import { readArrivalRoute } from '../routing/arrival.ts'
 import { Telegram } from './Telegram.tsx'
 import { freezeFilmAudio, preloadFilmAudio } from '../film/filmAudio.ts'
@@ -226,8 +229,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     let left = GATE.idleSeconds + GATE.countSeconds
     const timer = window.setInterval(() => {
       if (document.hidden) return
-      const bar = document.querySelector('.help-bar, .town-bar')
-      if (bar?.matches(':hover, :focus-within')) {
+      // Reading the top bar or writing a reply to the telegram holds the countdown.
+      const busy = [...document.querySelectorAll('.help-bar, .town-bar, .slip-reply')].some((el) => el.matches(':hover, :focus-within'))
+      if (busy) {
         left = GATE.idleSeconds + GATE.countSeconds
         setCountdown(null)
         return
@@ -538,7 +542,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
                   >
                     <span className="spot__label">{spot.label}</span>
                     {looking === spot.id && (
-                      <span className={`spot__note${spot.x > 60 ? ' spot__note--left' : ''}`} role="status">
+                      <span className={`spot__note${spot.x < 50 ? ' spot__note--left' : ''}`} role="status">
                         {spot.caption}
                       </span>
                     )}
@@ -557,6 +561,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
             <path d="M20 25 C12 25 8 29 7 36 L5 70 L10 72 L12 50 L13 80 L27 80 L28 50 L30 72 L35 70 L33 36 C32 29 28 25 20 25 Z" fill="#050404" />
             <path d="M14 80 L14 106 L19 106 L20 84 L21 106 L26 106 L26 80 Z" fill="#050404" />
           </svg>}
+          {variant === 'lost' && <MileMarker />}
           <i className="ruin__lamp" />
           {variant === 'lost' && (
             <span className="ruin__motes">
@@ -580,9 +585,10 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
             <b />
             <b />
           </i>
-          {gateSoundOn ? GATE.soundIsOn : GATE.soundIsOff}
+          <span className="gate-sound__text">{gateSoundOn ? GATE.soundIsOn : GATE.soundIsOff}</span>
         </button>
       )}
+      {variant === 'lost' && (phase === 'gate' || gateOut) && <RouteStrip road={arrivalPath} out={phase !== 'gate'} />}
       {(phase === 'gate' || gateOut) && <GateClock stopped={variant === 'lost'} out={phase !== 'gate'} />}
       {(phase === 'gate' || gateOut) && (
         <div className={`gate gate--${variant === 'lost' ? 'slip' : 'radio'}${phase !== 'gate' ? ' is-out' : ''}`} inert={phase !== 'gate'}>
@@ -615,6 +621,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
                 <p className="slip__body">
                   <Teleprinter text={GATE.message(roadName, frequencyFor(roadName).toFixed(1)) + (seen.length >= GATE.spots.length ? GATE.allSeen : '')} delay={900} onDone={() => setPrinted(true)} />
                 </p>
+                <Reply road={roadName} ready={printed} />
                 <p className="slip__stamp" aria-hidden="true">
                   Undeliverable
                 </p>

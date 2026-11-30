@@ -156,7 +156,7 @@ Before the film, an undeliverable Western Union slip with your road and its radi
 
 Somebody is standing down the street. They never move while you watch. When the street lamp blinks, or when you switch tabs, they are somewhere nearer.
 
-If you don't click, after about 12 seconds the slip counts down (*RECEIVING IN 5 STOP*) and the film plays silently with captions, with a **Sound on** button in the corner. Hovering or using the help bar pauses the countdown. With reduced motion, nothing starts by itself.
+If you don't click, after about 17 seconds the slip counts down (*RECEIVING IN 5 STOP*) and the film plays silently with captions, with a **Sound on** button in the corner. Hovering or using the help bar, or typing a reply, pauses the countdown. With reduced motion, nothing starts by itself.
 
 ### The film: *The Telegram* (about 45 seconds)
 

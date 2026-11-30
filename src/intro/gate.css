@@ -410,7 +410,7 @@
 /* ---------- The 404 gate, alive ---------- */
 /* The telegram holds its place on any screen: larger on a big monitor, never a postcard in a void. */
 .gate--slip .slip {
-  width: clamp(300px, 34vw, 760px);
+  width: clamp(300px, 38vw, 820px);
   max-width: 92vw;
   font-size: clamp(0.9rem, 0.6rem + 0.45vw, 1.15rem);
 }
@@ -681,7 +681,7 @@
 
 /* Laptops at 100% zoom: the screen is short, so the telegram sizes by height too. */
 .gate--slip .slip-hold {
-  width: min(clamp(300px, 34vw, 760px), 92vw, calc((100vh - var(--bar-height, 60px)) * 0.95));
+  width: min(clamp(300px, 38vw, 820px), 92vw, calc((100vh - var(--bar-height, 60px)) * 1.02));
 }
 
 @media (max-height: 820px) {
@@ -761,4 +761,318 @@
 @media (prefers-reduced-motion: reduce) {
   .gate-sound,
   .gate-sound__bars b { animation: none !important; }
+}
+
+/* ---------- The reply line: the visitor answers the telegram ---------- */
+/* Its height is held from the first frame, so an arriving answer never moves the page. */
+.slip-reply {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgb(43 38 32 / 0.35);
+  opacity: 0;
+  translate: 0 4px;
+  transition: opacity 0.6s var(--ease-out), translate 0.6s var(--ease-out);
+}
+
+.slip-reply.is-ready {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.7s;
+}
+
+.slip-reply__answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 2.9em;
+  margin: 0 0 6px;
+  font-size: var(--step--1);
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.slip-reply__prompt {
+  color: rgb(43 38 32 / 0.6);
+  font-style: italic;
+  text-transform: none;
+}
+
+.slip-reply__link {
+  color: #8f2a22;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.slip-reply__link.is-in { opacity: 1; }
+
+.slip-reply__link:hover,
+.slip-reply__link:focus-visible { color: #5e1a14; }
+
+.slip-reply__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slip-reply__label {
+  font-size: var(--step--2);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(43 38 32 / 0.7);
+}
+
+.slip-reply__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1px solid rgb(43 38 32 / 0.45);
+  border-radius: 0;
+  background: transparent;
+  color: #2b2620;
+  font: inherit;
+  font-size: max(16px, var(--step--1));
+  text-transform: uppercase;
+  caret-color: #8f2a22;
+  transition: border-color 0.3s var(--ease-out);
+}
+
+.slip-reply__input::placeholder {
+  color: rgb(43 38 32 / 0.38);
+  text-transform: none;
+}
+
+.slip-reply__input:focus {
+  outline: none;
+  border-bottom-color: #8f2a22;
+}
+
+.slip-reply__send {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(43 38 32 / 0.5);
+  border-radius: 2px;
+  background: transparent;
+  color: #2b2620;
+  font: inherit;
+  font-size: var(--step--2);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), opacity 0.25s;
+}
+
+.slip-reply__send:hover:not(:disabled),
+.slip-reply__send:focus-visible {
+  background: #2b2620;
+  color: #efe6d0;
+  outline: none;
+}
+
+.slip-reply__send:disabled { opacity: 0.35; }
+
+@media (pointer: coarse) {
+  .slip-reply__input,
+  .slip-reply__send { min-height: 44px; }
+}
+
+@media (max-height: 820px) {
+  .slip-reply { margin-top: 6px; padding-top: 6px; }
+  .slip-reply__answer { min-height: 2.6em; margin-bottom: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slip-reply,
+  .slip-reply__link { transition: none; }
+}
+
+/* Phones: the sound switch takes the date's place in the top matte, as just its bars, so it never
+   sits on the words under the Receive button. */
+@media (max-width: 600px) {
+  .gate-sound {
+    top: calc(var(--bar-height, 0px) + var(--space-s) - 12px);
+    bottom: auto;
+    min-height: 36px;
+    padding: 8px 12px;
+  }
+  .gate-sound__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .gate-sound ~ .gate-clock > span:first-child { visibility: hidden; }
+}
+
+/* ---------- The mile marker: the 404, standing in the foreground ---------- */
+/* Framed the way a film frames a foreground object: big, at the edge, running out of the bottom of
+   the picture, moving a little against the street as the headlight moves. */
+.marker {
+  position: absolute;
+  left: clamp(16px, 4.5vw, 96px);
+  top: calc(var(--bar-height, 60px) + max(0px, (100vh - 100vw / 2.39) / 2) + 5vh);
+  height: 120vh;
+  width: auto;
+  overflow: visible;
+  font-family: 'Overpass Variable', 'Overpass', sans-serif;
+  rotate: -2.5deg;
+  translate: calc(var(--tx, 0) * -18px) calc(var(--ty, 0) * -6px);
+  transition: translate 0.9s var(--ease-out);
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.75));
+  animation: marker-in 2.2s var(--ease-out) 0.8s both;
+}
+
+@keyframes marker-in {
+  from { opacity: 0; }
+}
+
+/* Reflective sheeting: the plate throws the light back only when the light is near. */
+.marker__lit {
+  opacity: var(--flare, 0);
+  transition: opacity 0.35s ease-out;
+  filter: drop-shadow(0 0 10px rgb(255 232 180 / 0.6));
+}
+
+/* No headlight on a touch screen: now and then a car passes on the interstate and lights it. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .marker__lit { animation: marker-pass 17s ease-in-out 5s infinite; }
+}
+
+@keyframes marker-pass {
+  0%, 72%, 100% { opacity: 0; }
+  79% { opacity: 0.85; }
+  88% { opacity: 0.15; }
+}
+
+@media (max-width: 899px), (max-height: 480px) {
+  .marker { display: none; }
+}
+
+/* ---------- Route 66, in the bottom matte: the real places, and the road that ends ---------- */
+.route-strip {
+  position: fixed;
+  left: 50%;
+  bottom: max(6px, calc((100vh - 100vw / 2.39) / 4 - 16px));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(66vw, 940px, 100vw - 2 * 370px);
+  translate: -50% 0;
+  font-family: var(--font-record);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(241 230 214 / 0.6);
+  animation: gate-beat 1.2s ease 2.8s both;
+  transition: opacity 0.8s ease;
+}
+
+.route-strip.is-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.route-strip__name {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 3px 3px 9px 9px;
+  color: rgb(241 230 214 / 0.8);
+}
+
+.route-strip__stops {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route-strip__stops::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid rgb(241 230 214 / 0.3);
+}
+
+.route-strip__stops li {
+  position: relative;
+  padding: 0 6px;
+  background: #000;
+}
+
+.route-strip__stops a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.25s var(--ease-out);
+}
+
+.route-strip__stops a::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: scale 0.25s var(--ease-out);
+}
+
+.route-strip__stops a:hover,
+.route-strip__stops a:focus-visible {
+  color: #ffd9a8;
+  outline: none;
+}
+
+.route-strip__stops a:hover::before,
+.route-strip__stops a:focus-visible::before { scale: 1.8; }
+
+.route-strip__stops a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+
+.route-strip__lost {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d0675a;
+}
+
+.route-strip__lost::before {
+  content: '';
+  width: 22px;
+  border-top: 1px dashed currentColor;
+}
+
+.route-strip__road {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.route-strip__end::before { content: '✕  '; }
+
+@media (max-width: 1099px), (max-height: 560px) {
+  .route-strip { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker,
+  .route-strip { animation: none; transition: none; }
+  .marker__lit { transition: none; }
 }
