@@ -25,6 +25,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run deploy
-      - name: Check the 404 contract on production
-        run: npm run verify:404 -- https://mile-404.pages.dev
+      - name: Deploy
+        id: deploy
+        run: |
+          npm run deploy 2>&1 | tee deploy.log
+          echo "url=$(grep -oE 'https://[a-z0-9]+\.mile-404\.pages\.dev' deploy.log | tail -1)" >> "$GITHUB_OUTPUT"
+      # The deployment's own address: never redirected and needs no DNS, so the check tests exactly
+      # what was just deployed. (mile-404.pages.dev itself redirects to the domain.)
+      - name: Check the 404 contract on this deployment
+        run: npm run verify:404 -- ${{ steps.deploy.outputs.url }}
+      # The public domain, for information only: DNS caches may lag behind, so this never fails the run.
+      - name: Check the 404 contract on midnight-cipher.cv
+        continue-on-error: true
+        run: npm run verify:404 -- https://midnight-cipher.cv
