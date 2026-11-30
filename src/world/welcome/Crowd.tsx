@@ -7,7 +7,7 @@ import { Sign } from '../Town.tsx'
 import { CAR_START } from '../town.ts'
 import { FILM_LAYER } from './layers.ts'
 
-// The 1961 crowd on the road in, just past the town entrance, facing the car as it comes home. In the drive-in's home movie
+// The 1961 crowd lining the road in at the town entrance, facing the car as it comes home. In the drive-in's home movie
 // they are there; in the town they are not, until the visitor comes home and finds them waiting.
 
 const KINDS: FigureKind[] = ['man', 'woman', 'child', 'man', 'woman']
@@ -22,15 +22,21 @@ function seeded(seed: number): () => number {
   }
 }
 
-/** Positions for the crowd, in rows across the road and pavements, all facing the road in. */
+/**
+ * Positions for the crowd: an honour guard, three deep on both verges of the road home, every one
+ * turned to the road. The car comes home between them; the camera (south of the car, looking
+ * north) and the photograph both see them.
+ */
 function places(): { kind: FigureKind; x: number; z: number; yaw: number }[] {
   const random = seeded(1961)
   const out: { kind: FigureKind; x: number; z: number; yaw: number }[] = []
-  for (let row = 0; row < ROWS; row++) {
-    for (let i = 0; i < PER_ROW; i++) {
-      const x = -9 + i * 2.2 + (random() - 0.5) * 0.9
-      const z = CAR_START.z - 7 - row * 2.4 + (random() - 0.5) * 0.8
-      out.push({ kind: KINDS[Math.floor(random() * KINDS.length)]!, x, z, yaw: (random() - 0.5) * 0.15 })
+  for (const side of [-1, 1]) {
+    for (let row = 0; row < ROWS / 2; row++) {
+      for (let i = 0; i < PER_ROW; i++) {
+        const x = side * (6.2 + row * 1.6) + (random() - 0.5) * 0.5
+        const z = CAR_START.z - 10 + i * 3 + (random() - 0.5) * 0.9
+        out.push({ kind: KINDS[Math.floor(random() * KINDS.length)]!, x, z, yaw: -side * (Math.PI / 2) + (random() - 0.5) * 0.15 })
+      }
     }
   }
   return out
@@ -83,8 +89,8 @@ export function Crowd() {
           args={[figureGeometry(kind), undefined, ROWS * PER_ROW]}
           frustumCulled={false}
         >
-          {/* Nearly black, but lit: the headlights and the lamps find them. */}
-          <meshStandardMaterial color="#1c1a18" roughness={0.9} />
+          {/* Dark Sunday best and pale, blank faces (vertex colours from figures.ts). */}
+          <meshStandardMaterial vertexColors roughness={0.9} />
         </instancedMesh>
       ))}
       {/* The population board, updated: one more resident. */}
