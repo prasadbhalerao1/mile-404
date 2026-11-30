@@ -48,7 +48,9 @@ export function Entrances({ night }: { night: boolean }) {
         const out = Math.sign(stop.x - stop.door.x)
         return (
           <group key={stop.place}>
-            <mesh position={[stop.x, 0.02, stop.z]} rotation-x={-Math.PI / 2}>
+            {/* Just above the kerb (0.14 m), so the pool lies over sidewalk and lot alike instead
+                of disappearing under the raised concrete. */}
+            <mesh position={[stop.x, 0.16, stop.z]} rotation-x={-Math.PI / 2} renderOrder={2}>
               <planeGeometry args={[stop.radius * 2.2, stop.radius * 2.2]} />
               <meshBasicMaterial
                 ref={(m) => {
