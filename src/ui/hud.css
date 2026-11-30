@@ -181,3 +181,22 @@
   outline: 3px solid var(--sun);
   outline-offset: 2px;
 }
+
+/* After the film hands over: the HUD arrives a beat later and softly, never in the cut itself. */
+.hud > *,
+.stage-overlay {
+  animation: hud-arrive 0.9s ease 0.35s both;
+}
+
+@keyframes hud-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud > *,
+  .stage-overlay {
+    animation: none;
+  }
+}

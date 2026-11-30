@@ -18,10 +18,13 @@ export function startEasterEggs(path: string): () => void {
 
   const answer = pathAnswer(path)
   const timer = answer ? window.setTimeout(() => voice.caption(answer, 6500), 60_000) : 0
+  // Someone asked for a 200. The town's voice, amused, a few seconds in.
+  const twoHundred = /^\/200\/?$/.test(path) ? window.setTimeout(() => void voice.play('N8'), 9000) : 0
 
   return () => {
     document.removeEventListener('visibilitychange', onVisibility)
     document.title = title
     window.clearTimeout(timer)
+    window.clearTimeout(twoHundred)
   }
 }

@@ -6,6 +6,8 @@
 
 An entry for the [haX.baby Hack404](https://hax.baby/hack404) hackathon, theme **Haunted** (*FILE 04-A · The Last Transmission*).
 
+**New here? Read the [game guide](docs/GAME_GUIDE.md):** the lore, a walkthrough of both worlds, controls and every secret.
+
 ![The 404: a billboard lights up with the visitor's broken URL](public/og.jpg)
 
 | | |

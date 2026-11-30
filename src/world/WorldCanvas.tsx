@@ -143,12 +143,8 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
           <Ambient />
           {haunt === 'back' && <BackDoor roadName={roadName} road={lostRoad} roads={roads} />}
           {haunt === 'back' && <Scares active={film === null} />}
-          {haunt === 'back' && (
-            // The 404's own scans load on their own, so nothing waits on them.
-            <Suspense fallback={null}>
-              <Wreckage />
-            </Suspense>
-          )}
+          {/* The 404's own scans load with the town, so the warm-up compiles them before the gate opens. */}
+          {haunt === 'back' && <Wreckage />}
           {haunt === 'back' && <FilmSet road={roadName} />}
           <Arrived part="town" />
         </Suspense>

@@ -37,10 +37,17 @@ export function Warmup() {
     void (async () => {
       // Objects hidden until later (night pieces, the red line) are compiled too.
       const hidden: Object3D[] = []
+      // And everything outside the gate camera's view: compiling skips what the camera would cull,
+      // which is most of the town. (The same idea as rendering the scene into a cube camera.)
+      const culled: Object3D[] = []
       scene.traverse((object) => {
         if (!object.visible) {
           hidden.push(object)
           object.visible = true
+        }
+        if (object.frustumCulled) {
+          culled.push(object)
+          object.frustumCulled = false
         }
       })
       try {
@@ -61,6 +68,7 @@ export function Warmup() {
         // A renderer that cannot precompile still draws; it just compiles as it goes.
       } finally {
         for (const object of hidden) object.visible = false
+        for (const object of culled) object.frustumCulled = true
         warmup.finish()
       }
     })()
