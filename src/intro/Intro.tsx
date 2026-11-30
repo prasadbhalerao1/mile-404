@@ -103,6 +103,15 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
 
   useEffect(() => onPhase(phase), [phase, onPhase])
 
+  // The gate sits below the page's top bar, which wraps to several lines on a phone.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.help-bar, .town-bar')
+    if (!bar) return
+    const observer = new ResizeObserver(() => document.documentElement.style.setProperty('--bar-height', `${bar.offsetHeight}px`))
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [])
+
   // The figure in the ruined street never moves while watched: only while the tab is hidden, or
   // during the lamp's brief blinks, is it somewhere nearer.
   useEffect(() => {
@@ -149,14 +158,16 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     }
   }, [phase, variant])
 
-  // Nobody clicked: after a while the telegram is received anyway, silently, with captions. Never
-  // while the visitor is reading or using the help bar, and never under reduced motion.
+  // Nobody clicked: after a while the film starts anyway, silently, with captions. Never while the
+  // visitor is reading or using the page's top bar, never under reduced motion, and never over a
+  // saved run, which waits for its owner's choice (Continue or Start again).
+  const hasSave = Boolean(resume)
   useEffect(() => {
-    if (phase !== 'gate' || variant !== 'lost' || reducedMotion()) return
+    if (phase !== 'gate' || hasSave || reducedMotion()) return
     let left = GATE.idleSeconds + GATE.countSeconds
     const timer = window.setInterval(() => {
       if (document.hidden) return
-      const bar = document.querySelector('.help-bar')
+      const bar = document.querySelector('.help-bar, .town-bar')
       if (bar?.matches(':hover, :focus-within')) {
         left = GATE.idleSeconds + GATE.countSeconds
         setCountdown(null)
@@ -170,7 +181,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       }
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [phase, variant])
+  }, [phase, hasSave])
 
   // The dark driver's seat: any key, click or tap turns the key.
   useEffect(() => {
@@ -485,13 +496,21 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
               </span>
             )}
             {variant === 'lost' && <i className="gate__morse" aria-hidden="true" />}
-            <span className="gate__label">{variant === 'lost' ? 'Receive' : resume ? `Continue · ${resume.label}` : 'Tune in · 40.4'}</span>
+            <span className="gate__go">
+              <svg className="gate__play" viewBox="0 0 10 12" aria-hidden="true">
+                <path d="M0 0 L10 6 L0 12 Z" fill="currentColor" />
+              </svg>
+              <span className="gate__label">{variant === 'lost' ? 'Receive' : resume ? `Continue · ${resume.label}` : 'Tune in · 40.4'}</span>
+            </span>
           </button>
-          {variant === 'lost' && (
-            <p className="gate__waiting" role="status">
-              {countdown === null ? GATE.waiting : GATE.counting(countdown)}
-            </p>
-          )}
+          <p className="gate__waiting" role="status">
+            {countdown !== null
+              ? variant === 'lost'
+                ? GATE.counting(countdown)
+                : GATE.startingIn(countdown)
+              : GATE.hint[variant === 'lost' ? 'lost' : resume ? 'resume' : 'town']}
+            {countdown === null && <span className="gate__key"> · {GATE.key}</span>}
+          </p>
           {resume && (
             <p className="intro__small">
               Or{' '}

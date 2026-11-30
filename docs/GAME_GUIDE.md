@@ -79,6 +79,8 @@ Sound is off until you choose it. Every spoken line and every story sound is cap
 
 ### Level 0 · The opening film (about a minute)
 
+It starts from the gate: the town's name over the blurred town at golden hour, and a lit **▶ Tune in · 40.4** button (or press Enter). Do nothing for about 17 seconds and the film starts by itself, silently with captions, with a **Sound on** button in the corner.
+
 A projector flickers on. A 1961 **newsreel**: *Interstate 40 opens.* An announcer promises a road from Barstow to Oklahoma City *without a single stop*, and *the old roads? Why, they'll simply… fade away.* A sepia road map: I-40 draws itself across it, the old road fades, and a stamp comes down on the town: **MILE 404 · CLOSED**. A clock ticks. A radio dial drifts through static and settles on **40.4**: June, reading a road report. *All roads open.*
 
 The film dissolves straight into the live town at golden hour. The WHM jingle plays, missing its fourth note. *"Welcome to Hollow Mile… America's little place to stop."* **HOLLOW MILE · Pop. 1,214 · You are here.**

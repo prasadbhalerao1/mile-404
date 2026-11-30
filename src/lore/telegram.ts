@@ -54,8 +54,15 @@ export const SOUND_CAPTIONS = {
 
 /** The 404 gate around the telegram slip, and the dark car after the film. */
 export const GATE = {
-  waiting: 'A transmission is waiting for you.',
+  /** Under the start button: what pressing it does, in plain words. */
+  hint: {
+    lost: 'Press Receive to play the transmission: a 45-second film, then the town is yours',
+    town: 'Press to start: a short film, then you drive',
+    resume: 'Press to carry on where you left off',
+  },
+  key: 'or press Enter',
   counting: (n: number): string => `RECEIVING IN ${n} STOP`,
+  startingIn: (n: number): string => `Starting by itself in ${n}…`,
   /** Seconds before the countdown starts, and its length. */
   idleSeconds: 12,
   countSeconds: 5,
