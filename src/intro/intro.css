@@ -630,3 +630,11 @@
 .slip__note {
   padding-right: 44%;
 }
+
+@media (max-width: 420px) {
+  .slip__stamp {
+    font-size: 0.72rem;
+    bottom: 14px;
+    right: 12px;
+  }
+}
