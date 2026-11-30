@@ -48,7 +48,8 @@ CAST = {
         "premade",
         "iP95p4xoKVk53GoZ742B",
         "Chris - Charming, Down-to-Earth",
-        0.5,
+        # Creative: the most expressive setting. He is frightened, and it has to be heard.
+        0.0,
     ),
 }
 
@@ -82,12 +83,12 @@ LINES: dict[str, Line] = {
     "A5": Line("hostess", "[warmly] Ladies and gentlemen... [pause] our guest of honour.", "clean", "The ending"),
     "J8": Line("june", "[urgently, quietly] You stopped the picture. Good. [pause] Now listen to me. [pause] The voice is still broadcasting. Find WHM.", "radio", "After the projector stops"),
     "J9": Line("june", "[quietly] The radio isn't the only thing keeping them here. [pause] Don't let it reserve a room for you.", "radio", "After the transmitter dies"),
-    "P1": Line("visitor", "[nervous] Hello? [pause] ...Is anybody here?", "clean", "Arrival, the empty town"),
-    "P2": Line("visitor", "[whispers] There's nobody in that booth.", "clean", "The figure on the black screen"),
-    "P3": Line("visitor", "[uneasy] It's... turning toward me.", "clean", "The antenna starts to track the car"),
-    "P4": Line("visitor", "[whispers] That's... that's how I'm sitting.", "clean", "The motel window, after the sign dies"),
-    "P5": Line("visitor", "[shaken] That's me. [pause] In 1961.", "clean", "The photograph"),
-    "P6": Line("visitor", "[uneasy] This road isn't on any map.", "clean", "Every 404, after the telegram"),
+    "P1": Line("visitor", "[nervous, breathing fast] Hello? [pause] [voice cracking] ...Is anybody here?", "clean", "Arrival, the empty town"),
+    "P2": Line("visitor", "[whispers, frightened] There's... [swallows] there's nobody in that booth.", "clean", "The figure on the black screen"),
+    "P3": Line("visitor", "[scared, voice trembling] It's... [sharp breath] it's turning toward me.", "clean", "The antenna starts to track the car"),
+    "P4": Line("visitor", "[whispers, terrified] That's... [shaky breath] that's how I'm sitting.", "clean", "The motel window, after the sign dies"),
+    "P5": Line("visitor", "[gasps] [voice breaking, disbelief] What...? [pause] That's me. [shaky breath] [whispers, terrified] In nineteen sixty-one.", "clean", "The photograph"),
+    "P6": Line("visitor", "[uneasy, breathing hard] This road... [pause] this road isn't on any map.", "clean", "Every 404, after the telegram"),
     "N8": Line("hostess", "[playfully] Two hundred? [pause] Oh, no, dear. Still four-oh-four.", "radio", "Only when the visitor typed /200"),
 }
 

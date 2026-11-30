@@ -68,7 +68,7 @@ On the drive-in screen the home movie gives way to something live: a car on the 
 
 The town keeps its welcome running on three things, and the visitor shuts each one down. The projector stops, and for a second, on the black screen, someone is standing behind their car. WHM goes silent, and June's voice comes through the dead air: *"The radio isn't the only thing keeping them here. Don't let it reserve a room for you."* On the mast, the antenna turns, finds the Cadillac, and follows it. The motel sign dies, and in one dark window someone is sitting exactly the way the visitor sits at the wheel.
 
-Then they drive back to where they came in, and the welcome starts again, this time for them. The sun comes back to 17:17. The crowd from the home movie lines both verges of the road, three deep, turned to the car. *"Ladies and gentlemen… our guest of honour."* The sign at the town line changes: **POP. 1,215 · YOU ARE HOME.** A flash, and the visitor is holding a photograph: *Hollow Mile · Grand Opening · 17 Nov 1961*, with their car in it. *"That's me. In 1961."*
+Then they drive back to where they came in, and the welcome starts again, this time for them. The sun comes back to 17:17. The crowd from the home movie lines both verges of the road, three deep, turned to the car. *"Ladies and gentlemen… our guest of honour."* The sign at the town line changes: **POP. 1,215 · YOU ARE HOME.** A flash, and the visitor is holding a photograph: *Hollow Mile · Grand Opening · 17 Nov 1961*, with their car in it. *"What...? That's me. In 1961."*
 
 The fourth note of the jingle finally begins, and is cut off. The road loops back into town. There is nowhere else to go.
 

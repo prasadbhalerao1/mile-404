@@ -55,8 +55,8 @@ Delivery tags in [brackets] steer ElevenLabs v3 and are not spoken.
 | J8 | June, on the radio | "You stopped the picture. Good. Now listen to me. The voice is still broadcasting. Find WHM." | After the projector stops |
 | J9 | June, on the radio | "The radio isn't the only thing keeping them here. Don't let it reserve a room for you." | After the transmitter dies |
 | P1 | The visitor (Chris) | "Hello? ...Is anybody here?" | Arrival |
-| P2 | The visitor | "There's nobody in that booth." | The figure on the black screen |
+| P2 | The visitor | "There's... there's nobody in that booth." | The figure on the black screen |
 | P3 | The visitor | "It's... turning toward me." | The antenna tracks the car |
 | P4 | The visitor | "That's... that's how I'm sitting." | The motel window |
-| P5 | The visitor | "That's me. In 1961." | The photograph |
-| P6 | The visitor | "This road isn't on any map." | Every 404, after the telegram |
+| P5 | The visitor | "What...? That's me. In 1961." | The photograph |
+| P6 | The visitor | "This road... this road isn't on any map." | Every 404, after the telegram |

@@ -29,9 +29,9 @@ export const WELCOME_LINES = {
   honour: { id: 'A5', who: 'Announcer', text: 'Ladies and gentlemen... our guest of honour.' },
   // The visitor, reacting: arrival, the black screen, the antenna, the motel window, the photograph.
   hello: { id: 'P1', who: 'You', text: 'Hello? ...Is anybody here?' },
-  booth: { id: 'P2', who: 'You', text: "There's nobody in that booth." },
+  booth: { id: 'P2', who: 'You', text: "There's... there's nobody in that booth." },
   turning: { id: 'P3', who: 'You', text: "It's... turning toward me." },
   sitting: { id: 'P4', who: 'You', text: "That's... that's how I'm sitting." },
-  me: { id: 'P5', who: 'You', text: "That's me. In 1961." },
+  me: { id: 'P5', who: 'You', text: "What...? That's me. In 1961." },
   stay: { id: 'N2', who: 'Announcer', text: "We hope you'll stay... a little longer." },
 } as const satisfies Record<string, Line | readonly Line[]>

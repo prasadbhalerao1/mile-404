@@ -121,7 +121,7 @@ The sign dies. One window lights up again: someone sitting in the dark exactly t
 
 **Do:** drive back to Main Street, to where you came in.
 
-The welcome starts again, and this time it is for you. The sun comes back to 17:17. The crowd from the home movie lines both verges of the road, three deep, turned to your car. Applause. The announcer: *"Ladies and gentlemen… our guest of honour."* The population sign updates: **POP. 1,215 · YOU ARE HOME.** A camera flash, and you are holding the photograph: *Hollow Mile · Grand Opening · 17 Nov 1961*, with your car in it. *"That's me. In 1961."* The jingle plays, and its fourth note finally starts, and is cut off.
+The welcome starts again, and this time it is for you. The sun comes back to 17:17. The crowd from the home movie lines both verges of the road, three deep, turned to your car. Applause. The announcer: *"Ladies and gentlemen… our guest of honour."* The population sign updates: **POP. 1,215 · YOU ARE HOME.** A camera flash, and you are holding the photograph: *Hollow Mile · Grand Opening · 17 Nov 1961*, with your car in it. *"What...? That's me. In 1961."* The jingle plays, and its fourth note finally starts, and is cut off.
 
 *"We hope you'll stay… a little longer."* You can keep driving. There is nowhere else to go.
 
