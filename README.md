@@ -98,7 +98,7 @@ tools/          asset pipelines: audio built with ffmpeg, model optimisation
 
 - **Buildings:** real models (Sketchfab CC BY, Poly Haven CC0), cleaned in Blender (`tools/blender/`: ground planes, clutter and baked-in signs removed) and compressed with glTF-Transform (meshopt, WebP textures at 512 px). `src/world/BuildingModels.tsx` fits each one into its footprint from the town plan and turns it to its street; the 404 swaps in gutted versions. The architecture kit still lays colliders, signs and porch lights.
 - **Post-processing:** runs on the WebGPU node pipeline: screen-space ambient occlusion, bloom for the neon, film grain and a vignette.
-- **Adaptive quality** (`src/world/quality.ts`): there are three tiers, and the starting tier is guessed from screen size, processor and memory, not the user agent.
+- **Adaptive quality** (`src/world/quality.ts`): there are three tiers. Desktops start on Medium (only clearly strong machines start on High) and climb after smooth frames; a tier change resizes the shadow map in place, so no material recompiles.
   - **High:** full pixel ratio, 2048 shadow maps, AO, 4× MSAA.
   - **Medium:** no AO pass, 1024 shadows, 60 % grass and dust.
   - **Low:** pixel ratio 1, 512 shadows, no MSAA, 30 % detail. Bloom stays on every tier because the night depends on it.
@@ -106,11 +106,23 @@ tools/          asset pipelines: audio built with ffmpeg, model optimisation
 - **Car:** the arcade controller is authoritative. A Rapier dynamic body carries it through a 60 Hz fixed step with interpolation.
 - **Props:** sleeping dynamic bodies with real masses, from a 3 kg cone to a 110 kg barrel. Contact forces drive impact sounds and speed loss.
 
+### How it starts (no felt lag)
+
+Built the way stutter-free games are, and the way Bruno Simon's folio-2025 loads:
+
+1. **The gate is up in ~0.4 s**: the homepage's radio dial (*HOLLOW MILE* over a tuning scale) or the 404's undeliverable Western Union telegram. Pure CSS animation (transform and opacity only), so it is smooth while the town loads.
+2. **One click starts the film in ~0.1 s.** The film is the loading screen: the 3D town downloads and its shaders compile behind the newsreel (homepage) or the telegram (404).
+3. **Few shaders:** every downloaded model's materials collapse to a handful of shared ones (`src/world/canonical.ts`), and each building is merged into a few meshes (`src/world/flatten.ts`). Shader compile time went from 8.7 s to near zero.
+4. **GPU-ready textures:** KTX2 / Basis (UASTC for the hero buildings, ETC1S for the rest) via `tools/assets/ktx.mjs`, transcoded in workers.
+5. **Batched warm-up** (`src/world/Warmup.tsx`): everything, including off-screen and hidden objects, compiles in small batches before it is first seen; nothing is drawn until it's ready.
+6. **Holds in character, never a loading screen:** if the town needs another moment when the film reaches it, the telegram types `STAND BY STOP` (capped). **Skip** is always available and switches the warm-up to priority.
+7. **Resume per player:** a refresh mid-story offers *Continue · Mission 2 · Dead Air* (saved only in that browser, `src/story/front/save.ts`).
+
 ### Audio design
 
 See [docs/AUDIO_DESIGN.md](docs/AUDIO_DESIGN.md).
 
-- **Engine:** one `AudioContext`, unlocked by the TUNE IN click. Five buses (voice, music, ambience, effects, film), each with its own low-pass "wall" and a ducker, feed a master limiter.
+- **Engine:** one `AudioContext`, unlocked by the TUNE IN click. Five buses (voice, music, ambience, effects, film), each with its own low-pass "wall" and a ducker, feed a master limiter. The film's own sound plays from in-memory blobs, so it stays seekable on hosts that ignore range requests.
 - **Voice ducking:** dialogue lowers everything else by 8 dB.
 - **Spatial sound:** sources are placed in the town with equal-power panners. Each one only exists while the car is within earshot.
 - **Engine sound:** a four-gear automatic gearbox model crossfades an idle recording and an under-load recording, and the filter opens with the throttle.
@@ -138,7 +150,7 @@ The motel register (`src/story/moments/Register.tsx`) shows the 1961 guests, the
 
 ### Offline
 
-`scripts/build-sw.mjs` runs after `vite build` and writes `dist/sw.js` with an explicit list of what the town needs: page documents, code, styles, fonts, models, textures, the sky and the sound (about 27 MB). It leaves out source maps and host config.
+`scripts/build-sw.mjs` runs after `vite build` and writes `dist/sw.js` with an explicit list of what the town needs: page documents, code, styles, fonts, models, textures, the sky and the sound (about 37 MB). It never installs on slow or data-saver connections. It leaves out source maps and host config.
 
 - **Versioned caches:** the cache name is a hash of every listed file. A new version installs beside the old one, and the old one is deleted only after the new one is complete. A failed or interrupted install leaves the working copy untouched.
 - **Readiness:** a marker is written last, so "saved on this device" is only shown once everything really is saved.

@@ -68,7 +68,7 @@ Sound is off until you choose it. Every spoken line and every story sound is cap
 
 | Level | Clipboard says | Where | What you do | Done when | It unlocks |
 |---|---|---|---|---|---|
-| **0 · The film** | (none) | | Click **Tune in** (sound) or *watch silently* (captions). Watch, or press **Skip intro**. | The title card hands over to the town. | Driving. |
+| **0 · The film** | (none) | | Click the dial, **Tune in · 40.4** (sound), or *watch silently* (captions). Watch, or press **Skip intro**. | The title card hands over to the town. | Driving. |
 | **1 · Arrival** | WHERE IS EVERYBODY? | Anywhere | Drive. Explore the empty town at golden hour. | 25 seconds pass, or you drive 70 m from where you start. | The projector starts; night begins to fall. |
 | **2 · The Last Showing** | STOP THE PROJECTOR. | The Starlight Drive-In, west of town: the **projection booth** | Park at the booth → **Enter** → pull the **lever**. | The screen goes black and June speaks on the car radio. | Night. The loudspeakers start calling out your car. |
 | **3 · Dead Air** | SHUT DOWN THE TRANSMITTER. | **WHM**, the radio station at the north end of Main Street (the blinking red mast) | Park at WHM → **Enter** → turn the dial to **40.4** (drag it or press the 40.4 button) and let June's transmission play → the cutoff lever unlocks → pull it. | Three seconds of total silence; the antenna turns to follow you. | The motel. |
@@ -144,7 +144,7 @@ Each real page starts you parked at its place: **/diner** (Bell's Diner, open 24
 | **Be remembered** | Visit two, three, four different broken addresses. | The chalk, the second Cadillac, the billboard's welcome back. |
 | **Find the secrets** | See section 5. | |
 
-Type any address that isn't one of the five real pages and the server answers **404 Not Found**, for real. The plain message, the address you typed, a *did you mean* link, **Go back** and **Road home** are on screen before anything else loads, and they stay there.
+Type any address that isn't one of the five real pages and the server answers **404 Not Found**, for real. An undeliverable Western Union telegram with your road on it waits for you: press **Receive** (or *watch silently*). The plain message, the address you typed, a *did you mean* link, **Go back** and **Road home** are on screen before anything else loads, and they stay there.
 
 If you stay, you have come into Hollow Mile the back way, after it died.
 

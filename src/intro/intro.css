@@ -620,3 +620,13 @@
   bottom: 22px;
   right: 22px;
 }
+
+/* Narrow screens: the name never breaks mid-word, and the stamp sits beside the footnote. */
+.gate__title {
+  white-space: nowrap;
+  font-size: clamp(1.8rem, 8.4vw, 5.6rem);
+}
+
+.slip__note {
+  padding-right: 44%;
+}
