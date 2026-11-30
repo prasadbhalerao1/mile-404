@@ -16,6 +16,9 @@ describe('guessTier', () => {
     expect(guessTier({ coarse: true, cores: 8, memory: 8, pixels: 1170 * 2532 })).toBe('medium')
     expect(guessTier({ coarse: true, cores: 2, pixels: 720 * 1280 })).toBe('low')
     expect(guessTier({ coarse: false, cores: 12, memory: 16, pixels: 1920 * 1080 })).toBe('high')
+    // An ordinary laptop, or a browser that won't say: start on medium and climb.
+    expect(guessTier({ coarse: false, cores: 6, memory: 8, pixels: 1920 * 1080 })).toBe('medium')
+    expect(guessTier({ coarse: false, pixels: 1920 * 1080 })).toBe('medium')
   })
 })
 

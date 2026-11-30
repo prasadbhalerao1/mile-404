@@ -200,7 +200,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
   if (phase === 'done') return null
 
   return (
-    <div className={`intro intro--${phase}${leaving ? ' intro--leaving' : ''}`}>
+    <div className={`intro intro--${phase}${leaving ? ' intro--leaving' : ''}${phase === 'gate' && !loaded ? ' intro--loading' : ''}`}>
       {phase === 'gate' && (
         <div className="intro__gate">
           <p className="intro__kicker">
@@ -217,7 +217,13 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase }: IntroProp
               {variant === 'lost' && <p className="intro__small intro__warn">{SCARE_WARNING}</p>}
             </>
           ) : (
-            <p className="intro__tuning" role="status">Tuning in…</p>
+            <p className="intro__tuning" role="status">
+              Tuning in…
+              {/* A needle sweeping the dial: CSS only, so it stays smooth while the town loads. */}
+              <span className="intro__dial" aria-hidden="true">
+                <i />
+              </span>
+            </p>
           )}
         </div>
       )}

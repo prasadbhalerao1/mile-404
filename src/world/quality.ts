@@ -43,7 +43,10 @@ export function guessTier(hw: Hardware): Tier {
   if (hw.coarse || (hw.memory !== undefined && hw.memory <= 4) || (hw.cores !== undefined && hw.cores <= 4)) return 'medium'
   // Very large screens cost more than the profile's pixel ratio cap saves.
   if (hw.pixels > 3840 * 2160 * 1.1) return 'medium'
-  return 'high'
+  // Start where nobody lags and earn the top tier: only a clearly strong machine starts on high.
+  // Everything else climbs to it after a stretch of smooth frames, rather than stuttering first.
+  if ((hw.cores ?? 0) >= 8 && (hw.memory ?? 0) >= 8) return 'high'
+  return 'medium'
 }
 
 export const ADAPT = {

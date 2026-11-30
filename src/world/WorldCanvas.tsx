@@ -1,7 +1,7 @@
 import { Environment } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useMemo } from 'react'
-import { ACESFilmicToneMapping } from 'three'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { ACESFilmicToneMapping, type DirectionalLight } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import { Ambient } from './Ambient.tsx'
 import { Billboards } from './Billboards.tsx'
@@ -41,11 +41,20 @@ const HAZE = '#b8a47f'
 
 function Lighting({ night, duration }: { night: boolean; duration: number }) {
   const { shadowMap } = useQuality()
+  const sun = useRef<DirectionalLight>(null)
+  // A new quality tier resizes the shadow map in place. Remounting the light instead would change
+  // the scene's lights and recompile every lit material: a stall at exactly the wrong moment.
+  useEffect(() => {
+    const shadow = sun.current?.shadow
+    if (!shadow || shadow.mapSize.x === shadowMap) return
+    shadow.mapSize.set(shadowMap, shadowMap)
+    shadow.map?.dispose()
+    shadow.map = null
+  }, [shadowMap])
   return (
     <>
-      {/* Keyed on the map size: a shadow map is only allocated when its light is created. */}
       <directionalLight
-        key={shadowMap}
+        ref={sun}
         name={SUN_NAME}
         position={SUN}
         intensity={2.6}

@@ -283,3 +283,57 @@
   opacity: 0.6;
   font-size: 0.8rem;
 }
+
+/* Loading: an opaque curtain over the world while it downloads and compiles, so no stutter is ever
+   seen. Only compositor work (opacity, transform) runs here, which stays smooth on a busy page.
+   When the town is ready the curtain fades and the world is already running. */
+.intro::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #1a1513 0%, #070606 75%);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+
+.intro--loading::before {
+  opacity: 1;
+  transition: none;
+}
+
+.intro__dial {
+  position: relative;
+  display: block;
+  width: min(260px, 60vw);
+  height: 2px;
+  margin: 18px auto 0;
+  background: rgb(241 233 214 / 0.18);
+  overflow: hidden;
+}
+
+.intro__dial i {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 2px;
+  height: 14px;
+  background: #ff5c61;
+  box-shadow: 0 0 8px #ff5c61;
+  animation: dial-sweep 2.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes dial-sweep {
+  to {
+    transform: translateX(min(258px, calc(60vw - 2px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__dial i {
+    animation: none;
+    left: 50%;
+  }
+}
