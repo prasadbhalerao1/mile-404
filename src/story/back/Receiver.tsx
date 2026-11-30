@@ -12,9 +12,9 @@ import './receiver.css'
 // broadcast comes through, and with it the way home.
 
 /** How far off the carrier the signal is still audible (MHz). */
-const WIDTH = 0.16
+const WIDTH = 0.24
 /** Signal strength that counts as locked, and how long it must be held (ms). */
-const LOCK = 0.62
+const LOCK = 0.7
 const HOLD_MS = 1400
 const W = (name: string): string => `/audio/world/${name}.mp3`
 

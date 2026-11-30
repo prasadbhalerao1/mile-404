@@ -21,7 +21,7 @@ export const FRAGMENTS: readonly Fragment[] = [
 
 export const RECEIVER = {
   title: 'Car radio',
-  hint: 'Every road that does not exist has its own frequency. Turn the dial until the static clears.',
+  hint: 'Every road that does not exist has its own frequency: yours is on the billboard. Turn the dial until the static clears and hold it there.',
   searching: 'Static',
   close: 'Something under the static…',
   locked: 'Signal',

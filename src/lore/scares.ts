@@ -1,3 +1,5 @@
+import { frequencyFor } from './transmission.ts'
+
 // Copy for the 404's scares and easter eggs. The visitor's path is matched against these keys only;
 // it is never rendered from here.
 
@@ -47,7 +49,9 @@ export function pathAnswer(path: string): string | null {
 
 /** The billboard ahead of the 404's lot, by how many broken roads this browser has found. */
 export function BILLBOARD(road: string, visits: number): string[] {
-  if (visits >= 4) return ['WELCOME BACK', `${visits} ROADS AND COUNTING`]
-  if (visits === 3) return ['WE KEPT YOUR SPACE', road.toUpperCase()]
-  return ['YOU MISSED THE TURN', road.toUpperCase()]
+  // The third line is the road's own frequency: where the car radio will find June.
+  const dial = `ON YOUR DIAL · ${frequencyFor(road).toFixed(1)}`
+  if (visits >= 4) return ['WELCOME BACK', `${visits} ROADS AND COUNTING`, dial]
+  if (visits === 3) return ['WE KEPT YOUR SPACE', road.toUpperCase(), dial]
+  return ['YOU MISSED THE TURN', road.toUpperCase(), dial]
 }
