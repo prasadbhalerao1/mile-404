@@ -144,10 +144,10 @@ class Soundscape {
     this.hushUntil = performance.now() + 13000
     for (const e of this.emitters) e.loop?.fade(0, 0.08)
     voice.caption('[The cicadas stop.]', 3000)
-    const town = this.town
     window.setTimeout(() => {
-      if (town) this.bell(town.church)
-      voice.caption('[A bell rings once, somewhere in town. There is no church.]', 3500)
+      // Into the silence, so it must be heard wherever the car is: not placed far off in the town.
+      void audio.play(W('bell'), 'effects', 1)
+      voice.caption('[A bell rings once, somewhere in town.]', 3500)
     }, 4200)
     window.setTimeout(() => {
       // ??=: a back-door visitor already has the night's beds running.
