@@ -87,6 +87,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   // The 404 gate: how close the figure down the street has come, the lamp's legal blinks, and
   // the countdown that receives the telegram anyway for a visitor who never clicks.
   const [step, setStep] = useState(0)
+  // The things in the street the visitor has looked at, and whether the figure is (for now) gone.
+  const [seen, setSeen] = useState<string[]>([])
+  const [figureGone, setFigureGone] = useState(false)
   const [blink, setBlink] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [keyboard, setKeyboard] = useState(false)
@@ -133,7 +136,10 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   useEffect(() => {
     if (phase !== 'gate') return
     const lost = variant === 'lost'
-    const nearer = (): void => setStep((s) => Math.min(3, s + 1))
+    const nearer = (): void => {
+      setStep((s) => Math.min(3, s + 1))
+      setFigureGone(false)
+    }
     const onVisibility = (): void => {
       if (document.hidden) nearer()
     }
@@ -456,7 +462,38 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
           <img className="ruin__layer ruin__layer--blur" onLoad={loaded} src={`/gate/${scene}-blur.webp`} alt="" decoding="async" fetchPriority="low" />
           <img className="ruin__layer ruin__layer--beam" onLoad={loaded} src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
           <img className="ruin__layer ruin__layer--sharp" onLoad={loaded} src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
-          {variant === 'lost' && <svg className="ruin__figure" data-step={step} viewBox="0 0 40 110">
+          {variant === 'lost' && (
+            // Pinned to the picture: the stage crops and drifts exactly like the frames above.
+            <span className="ruin__stage">
+              <span className="ruin__map">
+                {GATE.spots.map((spot) => (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    className={`spot${seen.includes(spot.id) ? ' is-seen' : ''}`}
+                    style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                    aria-label={spot.label}
+                    onClick={() => {
+                      voice.caption(spot.caption, 4200)
+                      setSeen((list) => (list.includes(spot.id) ? list : [...list, spot.id]))
+                      if (spot.id === 'lamp') {
+                        setBlink(true)
+                        window.setTimeout(() => setBlink(false), 160)
+                        window.setTimeout(() => setBlink(true), 320)
+                        window.setTimeout(() => setBlink(false), 420)
+                      }
+                    }}
+                  >
+                    <span className="spot__label">{spot.label}</span>
+                  </button>
+                ))}
+              </span>
+            </span>
+          )}
+          {variant === 'lost' && <svg className={`ruin__figure${figureGone ? ' is-gone' : ''}`} data-step={step} viewBox="0 0 40 110" role="img" aria-label="Someone standing in the street" onClick={() => {
+            setFigureGone(true)
+            voice.caption(GATE.figureGone, 3600)
+          }}>
             <ellipse cx="20" cy="14" rx="11" ry="2.2" fill="#050404" />
             <path d="M13 14 L14 5 Q20 3 26 5 L27 14 Z" fill="#050404" />
             <ellipse cx="20" cy="19.5" rx="5" ry="6" fill="#cfc8b8" opacity="0.55" />

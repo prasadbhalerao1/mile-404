@@ -63,6 +63,13 @@ export const GATE = {
   idleSeconds: 12,
   countSeconds: 5,
   soundOn: 'Sound on',
+  /** Things to look at in the ruined street behind the 404's telegram, at their place in the frame (%). */
+  spots: [
+    { id: 'paint', x: 28, y: 24, label: 'TURN BACK', caption: '[Fresh paint. It was not there a minute ago.]' },
+    { id: 'bureau', x: 76, y: 52, label: 'The tourism bureau', caption: "[The bureau's lights are on. It closed in 1961.]" },
+    { id: 'lamp', x: 34, y: 79, label: 'The street lamp', caption: '[It hums. Hollow Mile was cut off from the grid in 1961.]' },
+  ],
+  figureGone: '[Nobody there. There was somebody there.]',
   /** The teleprinter's tape under the 404 slip, repeating. */
   tape: '404 · ROUTE NOT FOUND · STOP · NO CARRIER · STOP · RETURN TO SENDER · STOP · ',
   /** The 404 telegram's message, printed on the slip as it arrives. */

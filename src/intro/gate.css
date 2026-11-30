@@ -513,3 +513,129 @@
 .tape {
   contain: inline-size;
 }
+
+/* ---------- Things to look at in the street ---------- */
+/* The stage matches the picture's crop exactly: same box as the frames (inset -3%, same drift),
+   and inside it a 16:9 map that covers it the way object-fit: cover does. Hotspots placed in
+   percentages of the map stay on what they point at, at any window size. */
+.ruin__stage {
+  position: absolute;
+  inset: -3%;
+  container-type: size;
+  animation: ruin-drift 48s ease-in-out infinite alternate;
+}
+
+.ruin__map {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  height: max(100cqh, 100cqw * 9 / 16);
+  transform: translate(-50%, -50%);
+}
+
+.spot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  animation: gate-beat 1s ease 2.6s both;
+}
+
+/* A ring and a dot: the ring breathes outward, slowly, like a lamp seen through fog. */
+.spot::before,
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+}
+
+.spot::before {
+  background: #ffd9a8;
+  inset: 19px;
+  box-shadow: 0 0 10px rgb(255 190 120 / 0.9);
+}
+
+.spot::after {
+  border: 1.5px solid rgb(255 217 168 / 0.85);
+  animation: spot-ring 2.8s ease-out infinite;
+}
+
+@keyframes spot-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.spot.is-seen::before { opacity: 0.45; box-shadow: none; }
+.spot.is-seen::after { animation: none; opacity: 0.3; }
+
+.spot__label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 4px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgb(10 8 7 / 0.82);
+  color: #f1e6d6;
+  font-family: var(--font-record);
+  font-size: var(--step--2);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+  pointer-events: none;
+}
+
+.spot:hover .spot__label,
+.spot:focus-visible .spot__label {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.spot:focus-visible {
+  outline: 2px solid #ffd9a8;
+  outline-offset: 2px;
+}
+
+/* The figure can be looked at closely: click, and nobody is there. */
+.ruin__figure {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.12s linear;
+}
+
+.ruin__figure.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Small screens: the telegram covers the middle of the street; only spots clear of it show. */
+@media (max-width: 700px) {
+  .spot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruin__stage { animation: none; }
+  .spot::after { animation: none; transform: scale(1.3); opacity: 0.6; }
+}
+
+/* Readable at a glance: a brighter dot and a ring that carries further. */
+.spot::before {
+  inset: 16px;
+  background: #ffe2b8;
+  box-shadow: 0 0 14px 3px rgb(255 180 100 / 0.75);
+}
+
+.spot::after {
+  inset: 8px;
+  border-width: 2px;
+  border-color: rgb(255 222 178 / 0.95);
+}
