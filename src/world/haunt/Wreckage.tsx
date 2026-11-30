@@ -1,7 +1,9 @@
-import { Clone, useGLTF } from '@react-three/drei'
+import { useModel } from '../loadModel.ts'
+import { Clone } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { Box3, Frustum, Matrix4, Sphere, Vector3, type Group } from 'three'
+import { flatten } from '../flatten.ts'
 import { Instanced } from '../Props.tsx'
 import { carTelemetry } from '../telemetry.ts'
 import { BUILDINGS, FRONTAGE, HOUSES, PAYPHONE, WATER_TOWER, roomDoorZ } from '../town.ts'
@@ -53,7 +55,7 @@ const BARRIERS = [
 
 /** A scan of any scale, stood on the ground with its longest side `size` metres. */
 function Scan({ id, size, position, rotation = 0 }: { id: string; size: number; position: Vec3; rotation?: number }) {
-  const { scene } = useGLTF(model(id))
+  const scene = flatten(useModel(model(id)).scene)
   const fit = useMemo(() => {
     const box = new Box3().setFromObject(scene)
     const dims = box.getSize(new Vector3())
@@ -79,7 +81,7 @@ const SCRATCH = { frustum: new Frustum(), m: new Matrix4(), sphere: new Sphere(n
 
 /** Only moves while the camera cannot see it. */
 function Unseen({ id, position, children }: { id: string; position: Vec3; children: (group: Group, t: number) => void }) {
-  const { scene } = useGLTF(model(id))
+  const scene = flatten(useModel(model(id)).scene)
   const group = useRef<Group>(null)
   useFrame(({ camera, clock }) => {
     const node = group.current

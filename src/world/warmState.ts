@@ -2,6 +2,11 @@
 import { useSyncExternalStore } from 'react'
 
 let warm = false
+let progress = 0
+/** Skipped film: nothing left to keep smooth, so the warm-up stops yielding between batches. */
+let priority = false
+/** Set when a hold ran out of patience: draw now, the remaining batches finish in the background. */
+let released = false
 const listeners = new Set<() => void>()
 /** The Suspense boundaries that must all have resolved before the warm-up can see everything. */
 export const PARTS = ['town', 'car'] as const
@@ -12,6 +17,24 @@ export const warmup = {
   running: false,
   get done(): boolean {
     return warm
+  },
+  /** 0 to 1 across the compile and upload batches. */
+  get progress(): number {
+    return progress
+  },
+  setProgress(value: number): void {
+    progress = value
+    for (const listener of listeners) listener()
+  },
+  get priority(): boolean {
+    return priority
+  },
+  hurry(): void {
+    priority = true
+  },
+  release(): void {
+    released = true
+    for (const listener of listeners) listener()
   },
   finish(): void {
     warm = true
@@ -38,4 +61,13 @@ export function useWarm(): boolean {
 /** True once every part of the town has mounted. */
 export function useAllArrived(): boolean {
   return useSyncExternalStore(warmup.subscribe, () => warmup.allArrived)
+}
+
+export function useWarmProgress(): number {
+  return useSyncExternalStore(warmup.subscribe, () => progress)
+}
+
+/** Whether the world may be drawn: compiled, or released early by a hold that couldn't wait. */
+export function useCanRender(): boolean {
+  return useSyncExternalStore(warmup.subscribe, () => warm || released)
 }

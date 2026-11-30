@@ -6,7 +6,9 @@ import { Intro, type IntroPhase } from '../intro/Intro.tsx'
 import { startEasterEggs } from '../story/back/easterEggs.ts'
 import { useBackDoor } from '../story/back/useBackDoor.tsx'
 import { Photograph } from '../story/front/Photograph.tsx'
+import { clearRun } from '../story/front/save.ts'
 import { useFrontDoor } from '../story/front/useFrontDoor.tsx'
+import { missionName } from '../story/front/welcome.ts'
 import { writeMemory } from '../story/memory.ts'
 import { Moment } from '../story/Moment.tsx'
 import { Captions } from '../ui/Captions.tsx'
@@ -229,6 +231,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
             setNotice('The road brought you back into town.')
           }}
           night={night}
+          instantNight={!lost && front.resumed}
           front={!lost}
           haunt={haunt}
           escalation={wraps + minutes}
@@ -244,6 +247,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
       {!playing ? (
         <Intro
           roadName={roadName}
+          resume={!lost && front.saved ? { label: missionName(front.saved.stage), onContinue: front.resume, onRestart: clearRun } : undefined}
           variant={lost ? 'lost' : 'town'}
           onSound={setSound}
           onPhase={setPhase}

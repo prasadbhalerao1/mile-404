@@ -34,6 +34,8 @@ export type WelcomeEvent =
   | { type: 'signed'; note: string }
   | { type: 'signCut' }
   | { type: 'arrivedHome' }
+  /** A saved run (save.ts): only ever accepted before the story has begun. */
+  | { type: 'resume'; state: WelcomeState }
 
 export const INITIAL_WELCOME: WelcomeState = { stage: 'intro', tuned: false, signed: false, note: '' }
 
@@ -57,6 +59,8 @@ export function welcomeReducer(state: WelcomeState, event: WelcomeEvent): Welcom
       return state.stage === 'noVacancy' && state.signed ? { ...state, stage: 'homecoming' } : state
     case 'arrivedHome':
       return at('homecoming', { stage: 'home' })
+    case 'resume':
+      return state.stage === 'intro' ? event.state : state
   }
 }
 
@@ -111,3 +115,19 @@ export function welcomeObjective(state: WelcomeState): string {
  * and at the guest of honour the sun comes back, 17:17 again, as the welcome restarts.
  */
 export const isNight = (state: WelcomeState): boolean => state.stage !== 'intro' && state.stage !== 'arrival' && state.stage !== 'home'
+
+/** The Continue button's words for a saved stage. */
+export function missionName(stage: Stage): string {
+  switch (stage) {
+    case 'showing':
+      return 'Mission 1 · The Last Showing'
+    case 'deadAir':
+      return 'Mission 2 · Dead Air'
+    case 'noVacancy':
+      return 'Mission 3 · No Vacancy'
+    case 'homecoming':
+      return 'The road home'
+    default:
+      return 'Hollow Mile'
+  }
+}

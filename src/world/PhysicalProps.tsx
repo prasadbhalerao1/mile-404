@@ -1,4 +1,5 @@
-import { useGLTF } from '@react-three/drei'
+import { useModel } from './loadModel.ts'
+import { canonical } from './canonical.ts'
 import { useFrame } from '@react-three/fiber'
 import { use, useMemo, useRef } from 'react'
 import { Box3, BufferGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Material } from 'three'
@@ -48,7 +49,7 @@ function fitted(scene: { traverse: (fn: (o: unknown) => void) => void }, kind: P
   const { half } = PROP_SHAPES[kind]
   geometry.translate(-centre.x, -centre.y, -centre.z)
   geometry.scale((half.x * 2) / size.x, (half.y * 2) / size.y, (half.z * 2) / size.z)
-  return [geometry, mesh.material as Material]
+  return [geometry, canonical(mesh.material as Material)]
 }
 
 function PropSet({ kind, geometry, material }: { kind: PropKind; geometry: BufferGeometry; material: Material }) {
@@ -79,9 +80,9 @@ function PropSet({ kind, geometry, material }: { kind: PropKind; geometry: Buffe
 
 /** Everything loose in town: cones, cans, mailboxes, fences, crates and barrels. */
 export function PhysicalProps() {
-  const crate = useGLTF(model('wooden_crate_01'))
-  const barrel = useGLTF(model('Barrel_01'))
-  const can = useGLTF(model('metal_trash_can'))
+  const crate = useModel(model('wooden_crate_01'))
+  const barrel = useModel(model('Barrel_01'))
+  const can = useModel(model('metal_trash_can'))
   const sets = useMemo(() => {
     const painted = new MeshStandardMaterial({ vertexColors: true, roughness: 0.65 })
     const kinds: PropKind[] = ['cone', 'mailbox', 'fence']

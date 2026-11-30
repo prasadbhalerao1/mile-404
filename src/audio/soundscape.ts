@@ -161,6 +161,19 @@ class Soundscape {
     window.setTimeout(() => void audio.play(W('motif-night'), 'music', 0.55), 26000)
   }
 
+  /** Night already fallen (a resumed run): the night's beds, without the ceremony. */
+  nightNow(): void {
+    if (this.night) return
+    this.night = true
+    this.beds.cicadas?.fade(0, 1)
+    this.beds.crickets ??= audio.loop(W('crickets'), { bus: 'ambience', level: 0 })
+    this.beds.crickets.fade(0.3, 3)
+    this.beds.wind?.fade(0.16, 3)
+    this.beds.drone ??= audio.loop(W('drone-night'), { bus: 'music', level: 0 })
+    this.beds.drone.fade(0.32, 4)
+    this.beds.pulse ??= audio.loop(W('pulse'), { bus: 'music', level: 0 })
+  }
+
   /** Total silence: every bus but the voice drops away for a moment, then comes back as it was. */
   silence(ms: number): void {
     const buses = ['ambience', 'music', 'effects'] as const

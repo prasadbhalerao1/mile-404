@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, type Material, type Object3D } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { canonical } from './canonical.ts'
 
 // Downloaded models arrive as dozens of small meshes (a diner with its bread, its coffee machine,
 // every chair), and each one is a draw call, twice with shadows. Flattening merges a model into one
@@ -46,9 +47,11 @@ export function flatten(scene: Object3D): Group {
     if (!(object instanceof Mesh) || Array.isArray(object.material)) return
     const g = prepared(object)
     if (!g) return
-    const list = byMaterial.get(object.material) ?? []
+    // Grouped by the canonical material: parts that only differed in maps nobody sees now merge.
+    const material = canonical(object.material)
+    const list = byMaterial.get(material) ?? []
     list.push(g)
-    byMaterial.set(object.material, list)
+    byMaterial.set(material, list)
   })
   const group = new Group()
   for (const [material, parts] of byMaterial) {

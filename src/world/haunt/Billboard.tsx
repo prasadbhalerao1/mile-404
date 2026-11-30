@@ -1,7 +1,8 @@
-import { Clone, useGLTF } from '@react-three/drei'
+import { useModel } from '../loadModel.ts'
+import { Clone } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo } from 'react'
-import { Box3, Mesh, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three'
+import { Box3, Mesh, type Object3D, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three'
 import { BILLBOARD } from '../../lore/scares.ts'
 import { reducedMotion } from './scares.ts'
 import { signTexture } from '../signs.ts'
@@ -23,11 +24,11 @@ interface BillboardProps {
 }
 
 export function Billboard({ road, visits, position, rotation }: BillboardProps) {
-  const { scene: source } = useGLTF('/assets/models/billboard.glb')
+  const { scene: source } = useModel('/assets/models/billboard.glb')
   // The scan came with someone else's advert on it: paper over every printed face.
   const scene = useMemo(() => {
     const copy = source.clone(true)
-    copy.traverse((o) => {
+    copy.traverse((o: Object3D) => {
       if (o instanceof Mesh) o.material = new MeshStandardMaterial({ color: '#4a443d', roughness: 0.9, metalness: 0.3 })
     })
     return copy

@@ -1,7 +1,9 @@
-import { Clone, useGLTF } from '@react-three/drei'
+import { preloadModel, useModel } from './loadModel.ts'
+import { Clone } from '@react-three/drei'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Matrix4, Mesh, Quaternion, Vector3, type InstancedMesh, type Object3D } from 'three'
 import { Kit } from './architecture/kit.ts'
+import { canonicalise } from './canonical.ts'
 import { LAMPS, POWER_LINE_X } from './furniture.ts'
 import { useOpaqueCar } from './carModel.ts'
 import { PowerLine } from './PowerLine.tsx'
@@ -21,14 +23,15 @@ interface PlacedProps {
 
 /** One scanned model. Clone shares geometry and materials between repeats. */
 function Placed({ id, position, rotation = 0, scale = 1 }: PlacedProps) {
-  const { scene } = useGLTF(model(id))
+  const { scene } = useModel(model(id))
   return <Clone object={scene} position={position} rotation-y={rotation} scale={scale} castShadow receiveShadow />
 }
 
 /** Many copies of one scanned model in a single draw call per mesh. */
 export function Instanced({ id, items, shadows = true }: { id: string; items: readonly PlacedProps[]; shadows?: boolean }) {
-  const { scene } = useGLTF(model(id))
+  const { scene } = useModel(model(id))
   const meshes = useMemo(() => {
+    canonicalise(scene)
     const out: Mesh[] = []
     scene.updateMatrixWorld(true)
     scene.traverse((o: Object3D) => {
@@ -193,4 +196,4 @@ function ParkedTwin() {
 }
 
 const PRELOAD = ['street_lamp_01', 'dead_tree_trunk', 'wild_rooibos_bush', 'covered_car', 'painted_wooden_bench', 'Barrel_01', 'wooden_crate_01']
-for (const id of PRELOAD) useGLTF.preload(model(id))
+for (const id of PRELOAD) preloadModel(model(id))

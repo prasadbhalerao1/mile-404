@@ -1,4 +1,5 @@
-import { Clone, useGLTF } from '@react-three/drei'
+import { useModel } from './loadModel.ts'
+import { Clone } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Box3, Vector3, type Object3D } from 'three'
 import { BUILDING_MODELS, WATER_TOWER_MODEL } from './architecture/models.ts'
@@ -24,7 +25,7 @@ function measure(scene: Object3D): Box3 {
 }
 
 function Fitted({ building, id, yaw = 0, mirror = false }: { building: Building; id: string; yaw?: number; mirror?: boolean }) {
-  const scene = flatten(useGLTF(url(id)).scene)
+  const scene = flatten(useModel(url(id)).scene)
   const fit = useMemo(() => {
     const box = measure(scene)
     const size = box.getSize(new Vector3())
@@ -61,7 +62,7 @@ function Fitted({ building, id, yaw = 0, mirror = false }: { building: Building;
 
 /** A landmark scaled by its height, or by its longest side, and stood on the ground. */
 function Landmark({ id, x, z, height, size, rotation = 0 }: { id: string; x: number; z: number; height?: number; size?: number; rotation?: number }) {
-  const scene = flatten(useGLTF(url(id)).scene)
+  const scene = flatten(useModel(url(id)).scene)
   const { scale, centre, floor } = useMemo(() => {
     const box = measure(scene)
     const dims = box.getSize(new Vector3())

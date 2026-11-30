@@ -1,5 +1,6 @@
 import { useFrame } from '@react-three/fiber'
-import { Clone, useGLTF } from '@react-three/drei'
+import { Clone } from '@react-three/drei'
+import { preloadModel } from './loadModel.ts'
 import { CAR_MODEL, useOpaqueCar } from './carModel.ts'
 import { use, useMemo, useRef } from 'react'
 import { Vector3, type Group, type SpotLight } from 'three'
@@ -271,4 +272,4 @@ function Headlights() {
   )
 }
 
-useGLTF.preload(CAR_MODEL)
+preloadModel(CAR_MODEL)

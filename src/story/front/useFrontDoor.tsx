@@ -10,6 +10,7 @@ import { readMemory, writeMemory } from '../memory.ts'
 import { Register } from '../moments/Register.tsx'
 import { DisconnectBox, ProjectorBooth, TransmitterHut } from './moments/Missions.tsx'
 import { resetShow, show } from './show.ts'
+import { clearRun, readRun, writeRun } from './save.ts'
 import { INITIAL_WELCOME, canEnterWelcome, isNight, welcomeObjective, welcomeReducer, welcomeTarget, type WelcomeState } from './welcome.ts'
 
 /** Seconds of golden-hour quiet before the projector starts, unless the visitor drives off first. */
@@ -30,6 +31,22 @@ interface FrontDoor {
   readonly canEnter: (place: string) => boolean
   readonly moment: (place: string) => ReactNode
   readonly introDone: () => void
+  /** A run saved by this browser, if there is one to continue. */
+  readonly saved: WelcomeState | null
+  /** Continue the saved run: the world is set as it was left, instantly. */
+  readonly resume: () => void
+  /** True once a saved run has been continued (night arrives instantly, not over 40 s). */
+  readonly resumed: boolean
+}
+
+/** What the earlier missions left behind, applied at once when a run is continued. */
+function applyPast(stage: WelcomeState['stage']): void {
+  if (stage === 'deadAir' || stage === 'noVacancy' || stage === 'homecoming') show.projector = 'dark'
+  if (stage === 'noVacancy' || stage === 'homecoming') {
+    show.beacon = false
+    show.antennaTracks = true
+  }
+  if (stage === 'homecoming') show.motel = 'dark'
 }
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms))
@@ -43,6 +60,16 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
   const [state, dispatch] = useReducer(welcomeReducer, INITIAL_WELCOME)
   const [ceremony, setCeremony] = useState<Ceremony>('none')
   const live = useRef(true)
+  const [saved] = useState(() => (enabled ? readRun() : null))
+  const [resumed, setResumed] = useState(false)
+  const restoring = useRef(false)
+
+  // Every finished step is saved in this browser; the ending clears it.
+  useEffect(() => {
+    if (!enabled) return
+    if (state.stage === 'home') clearRun()
+    else writeRun(state)
+  }, [enabled, state])
 
   useEffect(() => {
     resetShow()
@@ -97,6 +124,12 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
       case 'showing': {
         // Show time: the projector rattles into life, and the light starts to go.
         show.projector = 'running'
+        if (restoring.current) {
+          // Continued run: the film is already live and the night already here.
+          show.liveAt = performance.now()
+          soundscape.nightNow()
+          break
+        }
         show.liveAt = performance.now() + 16000
         soundscape.nightfall()
         later(14500, () => void voice.say(WELCOME_LINES.showtime))
@@ -105,6 +138,7 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
         break
       }
       case 'deadAir': {
+        if (restoring.current) soundscape.nightNow()
         show.beacon = true
         let i = 0
         every(16000, () => {
@@ -117,9 +151,11 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
         break
       }
       case 'noVacancy':
+        if (restoring.current) soundscape.nightNow()
         show.motel = 'cycling'
         break
       case 'homecoming':
+        if (restoring.current) soundscape.nightNow()
         show.waveAt = performance.now()
         show.backSeat = true
         every(300, () => {
@@ -218,6 +254,15 @@ export function useFrontDoor({ enabled, roadName, close, isOpen }: { enabled: bo
     canEnter: (place) => canEnterWelcome(state, place),
     moment,
     introDone: () => dispatch({ type: 'introDone' }),
+    saved,
+    resumed,
+    resume: () => {
+      if (!saved) return
+      restoring.current = true
+      applyPast(saved.stage)
+      setResumed(true)
+      dispatch({ type: 'resume', state: saved })
+    },
   }
 }
 

@@ -1,10 +1,10 @@
-// The town's 3D (several megabytes) loads once the visitor shows they are here: a pointer, a key,
-// a touch, a scroll. Someone who glances at a 404 and takes the Road home never pays for it.
-// Without any of those, it starts on its own after a few seconds, except on slow or metered
-// connections, where it waits for the visitor.
+// When the town's code and 3D (several megabytes) start loading. On a normal connection: at once,
+// so the gate is up immediately and the film can start the moment it is clicked. On a slow or
+// metered connection: only once the visitor shows they are here (a pointer, a key, a touch, a
+// scroll), so someone who just reads the 404 and takes the Road home never pays for it.
 
 const EVENTS = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'scroll', 'focusin'] as const
-const FALLBACK_MS = 3500
+const FALLBACK_MS = 0
 
 function metered(): boolean {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection

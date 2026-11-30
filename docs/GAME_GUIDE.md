@@ -247,9 +247,13 @@ Drive with the **stick** (bottom right): drag in the direction you want to go. T
 - The message and the way home arrive first; the 3D town loads when you move, tap, scroll or press a key (or after a few seconds). On a data-saver or slow connection it waits until you tap, and says so.
 - Once the town has loaded on a fast connection, it saves itself to your device. With no network at all, Hollow Mile still opens, and an address that doesn't exist still answers **404**.
 
+### Picking up where you left off
+
+Close the tab or refresh in the middle of the homepage story and your run is kept, in your own browser only. Next time the gate offers **Continue · Mission 2 · Dead Air** (or wherever you were): no film, straight back to the town as you left it, night and all. **Start again** clears it and plays from the film. Finishing the story clears it too. Nothing is shared: another browser or device has its own run.
+
 ### Your data
 
-There are no accounts, trackers or analytics. Your visits, the broken roads you came in on, the fragments you've found and your own register notes are kept only in your browser (local storage). The register's shared notes are stored on the site's server with no personal information beyond the name you choose to write.
+There are no accounts, trackers or analytics. Your visits, your homepage run, the broken roads you came in on, the fragments you've found and your own register notes are kept only in your browser (local storage). The register's shared notes are stored on the site's server with no personal information beyond the name you choose to write.
 
 ### Stuck?
 

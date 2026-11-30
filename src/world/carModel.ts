@@ -1,4 +1,4 @@
-import { useGLTF } from '@react-three/drei'
+import { useModel } from './loadModel.ts'
 import { useMemo } from 'react'
 import { Mesh, MeshStandardMaterial, type Object3D } from 'three'
 
@@ -9,7 +9,7 @@ export const CAR_MODEL = '/assets/models/hero_car.glb'
  * cabin draw through the bodywork; this copy is drawn opaque, with the glass cut out by alpha.
  */
 export function useOpaqueCar(): Object3D {
-  const { scene } = useGLTF(CAR_MODEL)
+  const { scene } = useModel(CAR_MODEL)
   return useMemo(() => {
     const copy = scene.clone(true)
     copy.traverse((node) => {

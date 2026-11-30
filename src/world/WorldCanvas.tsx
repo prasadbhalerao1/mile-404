@@ -24,6 +24,8 @@ import { carTelemetry } from './telemetry.ts'
 import { teleport } from './teleport.ts'
 import { Town } from './Town.tsx'
 import { Arrived, Warmup } from './Warmup.tsx'
+import { useCanRender } from './warmState.ts'
+import { supportKtx2 } from './loadModel.ts'
 import { Residents, type Haunt } from './haunt/Residents.tsx'
 import { BackDoor } from './haunt/BackDoor.tsx'
 import { Scares } from './haunt/Scares.tsx'
@@ -87,6 +89,8 @@ export interface WorldCanvasProps {
   /** Who is out in the streets (see haunt/Residents.tsx). */
   readonly haunt: Haunt
   readonly escalation: number
+  /** A continued run: night is already here, not falling. */
+  readonly instantNight?: boolean
   /** The 404 only: the broken path, and every broken road this browser has found. */
   readonly lostRoad?: string
   readonly roads?: readonly string[]
@@ -100,9 +104,9 @@ export interface WorldCanvasProps {
   readonly island: boolean
 }
 
-export default function WorldCanvas({ roadName, onStop, onWrap, input, night, front, haunt, escalation, lostRoad = '', roads = [], film, filmNight, anchor, island }: WorldCanvasProps) {
+export default function WorldCanvas({ roadName, onStop, onWrap, input, night, front, haunt, escalation, instantNight = false, lostRoad = '', roads = [], film, filmNight, anchor, island }: WorldCanvasProps) {
   // Night falls over 40 s in Act III; in the film it is instant, and the reveal rewinds in 5 s.
-  const duration = film ? (filmNight ? 0.01 : 5) : night ? 40 : 4
+  const duration = film ? (filmNight ? 0.01 : 5) : instantNight && night ? 0.01 : night ? 40 : 4
   useEffect(() => {
     input.attach()
     return () => input.detach()
@@ -114,10 +118,14 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
   }, [])
 
   const { dpr } = useQuality()
+  const canRender = useCanRender()
   const camera = useMemo(() => ({ fov: 34, near: 0.1, far: 600, position: [12, 22, -104] as [number, number, number] }), [])
 
   return (
     <Canvas
+      // Nothing is drawn until the town is compiled: the film covers the screen meanwhile, and the
+      // warm-up gets the whole main thread. Then the world starts already running.
+      frameloop={canRender ? 'always' : 'never'}
       shadows="percentage"
       dpr={Math.min(window.devicePixelRatio || 1, dpr)}
       camera={camera}
@@ -130,6 +138,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
         renderer.toneMapping = ACESFilmicToneMapping
         renderer.toneMappingExposure = 0.9
         await renderer.init()
+        supportKtx2(renderer)
         return renderer
       }}
       aria-hidden="true"

@@ -35,11 +35,12 @@ export function Warmup() {
     warmup.running = true
     const renderer = gl as unknown as WebGPURenderer
     void (async () => {
-      // Objects hidden until later (night pieces, the red line) are compiled too.
+      // Like a game's shader precache: compile everything before it is first seen, but in small
+      // batches with a frame between them, so the film playing over this stays smooth. Hidden
+      // and off-camera objects are included (compiling skips what the camera would cull).
       const hidden: Object3D[] = []
-      // And everything outside the gate camera's view: compiling skips what the camera would cull,
-      // which is most of the town. (The same idea as rendering the scene into a cube camera.)
       const culled: Object3D[] = []
+      const meshes: Object3D[] = []
       scene.traverse((object) => {
         if (!object.visible) {
           hidden.push(object)
@@ -49,26 +50,46 @@ export function Warmup() {
           culled.push(object)
           object.frustumCulled = false
         }
+        if ((object as Mesh).isMesh) meshes.push(object)
       })
-      try {
-        await renderer.compileAsync(scene, camera)
-        const seen = new Set<Texture>()
-        scene.traverse((object) => {
-          const mesh = object as Mesh
-          if (!mesh.material) return
-          for (const material of [mesh.material].flat()) {
-            for (const texture of textures(material)) {
-              if (seen.has(texture)) continue
-              seen.add(texture)
-              renderer.initTexture(texture)
-            }
+      const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()))
+      const textureList: Texture[] = []
+      const seen = new Set<Texture>()
+      for (const object of meshes) {
+        for (const material of [(object as Mesh).material].flat()) {
+          for (const texture of textures(material as Material)) {
+            if (seen.has(texture)) continue
+            seen.add(texture)
+            textureList.push(texture)
           }
-        })
+        }
+      }
+      const BATCHES = 16
+      const total = BATCHES + Math.ceil(textureList.length / 6)
+      let step = 0
+      try {
+        // One batch visible at a time. Nothing is drawn while this runs (the canvas does not render
+        // until the town is warm, see WorldCanvas), so the toggling is never seen.
+        const size = Math.ceil(meshes.length / BATCHES)
+        for (let i = 0; i < BATCHES; i++) {
+          const batch = new Set(meshes.slice(i * size, (i + 1) * size))
+          for (const mesh of meshes) mesh.visible = batch.has(mesh)
+          await renderer.compileAsync(scene, camera)
+          warmup.setProgress(++step / total)
+          if (!warmup.priority) await frame()
+        }
+        for (const mesh of meshes) mesh.visible = true
+        for (let i = 0; i < textureList.length; i += 6) {
+          for (const texture of textureList.slice(i, i + 6)) renderer.initTexture(texture)
+          warmup.setProgress(++step / total)
+          if (!warmup.priority) await frame()
+        }
       } catch {
         // A renderer that cannot precompile still draws; it just compiles as it goes.
       } finally {
         for (const object of hidden) object.visible = false
         for (const object of culled) object.frustumCulled = true
+        warmup.setProgress(1)
         warmup.finish()
       }
     })()
