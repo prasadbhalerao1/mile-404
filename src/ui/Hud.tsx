@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { audio } from '../audio/engine.ts'
 import { isTouch } from './pointer.ts'
 import type { Stop } from '../world/town.ts'
@@ -19,6 +19,15 @@ interface HudProps {
 /** The in-world HUD: the clipboard, the parking prompt, sound and volume. */
 export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, onRadio }: HudProps) {
   const [volume, setVolume] = useState(() => Math.round(audio.masterVolume * 100))
+  // The help bar wraps to several lines on a phone: keep the HUD below it, however tall it gets.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.help-bar, .town-bar')
+    if (!bar) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--bar-height', `${bar.offsetHeight}px`))
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [])
   return (
     <div className="hud">
       {objective && (

@@ -20,7 +20,7 @@
   }
 
   .hud-clipboard {
-    top: 48px;
+    top: calc(var(--bar-height, 40px) + 8px);
     width: min(220px, 40vw);
     padding: 14px 12px 8px;
     font-size: 0.8rem;
@@ -45,7 +45,7 @@
   }
 
   .hud-controls {
-    top: 48px;
+    top: calc(var(--bar-height, 40px) + 8px);
   }
 
   .hud-volume {
