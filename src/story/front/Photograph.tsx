@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { synth } from '../../audio/synth.ts'
 import { show } from './show.ts'
 import './photograph.css'
 
@@ -8,6 +9,11 @@ import './photograph.css'
  */
 export function Photograph() {
   const [src] = useState(() => show.photo)
+  // POP 1,215: the jingle's fourth note finally plays, 64 years late and a little flat.
+  useEffect(() => {
+    const timer = window.setTimeout(() => synth.fourthNote(), 600)
+    return () => window.clearTimeout(timer)
+  }, [])
   return (
     <div className="photograph" role="img" aria-label="A 1961 photograph of Hollow Mile's grand opening. The crowd is smiling. In the front row is a black Cadillac.">
       <figure className="photograph__print">

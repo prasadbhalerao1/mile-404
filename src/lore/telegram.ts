@@ -8,6 +8,8 @@ export const TELEGRAM_TIMES = {
   drive: 8.5,
   /** The radio needle drifts to 40.4 by itself, and June reads the road report. */
   radio: 24.5,
+  /** Three splice cuts on the dark road: someone closer in each. */
+  montage: 30,
   /** The car rolls to a stop in the lot; the headlights die. */
   stopped: 33,
   /** Headlights flicker back: someone at the edge of the light, facing the town. */
@@ -39,3 +41,24 @@ export const BARRICADE_LINES = ['MILE 404', 'CLOSED 1961']
 
 /** Mile markers counting down toward the turn. */
 export const MILE_MARKERS = ['407', '406', '405'] as const
+
+/** Sounds the captions describe, which the picture contradicts: silent viewers get their own dread. */
+export const SOUND_CAPTIONS = {
+  jingle: '[THE JINGLE · FOURTH NOTE OMITTED]',
+  applause: '[APPLAUSE — THE STREET IS EMPTY]',
+  radio: '[THE RADIO TUNES ITSELF]',
+  engine: '[ENGINE OFF · ENGINE STILL RUNNING]',
+  footsteps: '[FOOTSTEPS STOP BEHIND THE CAR]',
+  window: '[SOMEONE AT THE WINDOW IS BREATHING]',
+} as const
+
+/** The 404 gate around the telegram slip, and the dark car after the film. */
+export const GATE = {
+  waiting: 'A transmission is waiting for you.',
+  counting: (n: number): string => `RECEIVING IN ${n} STOP`,
+  /** Seconds before the countdown starts, and its length. */
+  idleSeconds: 12,
+  countSeconds: 5,
+  soundOn: 'Sound on',
+  ignition: 'Turn the key',
+} as const

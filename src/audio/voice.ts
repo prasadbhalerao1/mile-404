@@ -43,6 +43,8 @@ class VoicePlayer {
   play(id: LineId, { phone = false }: { phone?: boolean } = {}): Promise<void> {
     this.stop()
     const caption = LINE_TEXT[id]
+    // A sound caption still counting down must not wipe the line off the screen.
+    window.clearTimeout(this.clearTimer)
     this.emit(caption)
     const readingTime = Math.max(2200, caption.length * 65)
 

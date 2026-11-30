@@ -4,8 +4,12 @@ import { Player, type PlayerRef } from '@remotion/player'
 import { useEffect, useRef, useState } from 'react'
 import { audio } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
+import { synth } from '../audio/synth.ts'
 import { voice } from '../audio/voice.ts'
-import { TELEGRAM_TIMES as T, firstTelegram, secondTelegram } from '../lore/telegram.ts'
+import { GATE, SOUND_CAPTIONS, TELEGRAM_TIMES as T, firstTelegram, secondTelegram } from '../lore/telegram.ts'
+import { frequencyFor } from '../lore/transmission.ts'
+import { reducedMotion } from '../world/haunt/scares.ts'
+import { carTelemetry } from '../world/telemetry.ts'
 import { SCARE_WARNING } from '../lore/scares.ts'
 import { END, film } from '../world/film/drive.ts'
 import { teleport } from '../world/teleport.ts'
@@ -13,9 +17,10 @@ import { Telegram } from './Telegram.tsx'
 import { freezeFilmAudio, preloadFilmAudio } from '../film/filmAudio.ts'
 import { DURATION, FPS, TitleSequence } from '../film/TitleSequence.tsx'
 import './intro.css'
+import './ruin.css'
 
 // The homepage plays 'film' then 'title'; a 404 plays The Telegram: 'telegram' → 'drive' → 'ending' → 'window' → 'blink'.
-type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'telegram' | 'drive' | 'ending' | 'window' | 'blink' | 'done'
+type Phase = 'gate' | 'film' | 'newsreel' | 'silence' | 'june' | 'title' | 'telegram' | 'drive' | 'ending' | 'window' | 'blink' | 'ignition' | 'done'
 
 interface IntroProps {
   readonly roadName: string
@@ -67,6 +72,19 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   // Downloads count for 70%, compiling for 30%: shown as a hairline, never as a wait.
   const readiness = Math.min(1, (progress / 100) * 0.7 + compiled * 0.3)
   const [holding, setHolding] = useState(false)
+  // The 404 gate: how close the figure down the street has come, the lamp's legal blinks, and
+  // the countdown that receives the telegram anyway for a visitor who never clicks.
+  const [step, setStep] = useState(0)
+  const [blink, setBlink] = useState(false)
+  const [countdown, setCountdown] = useState<number | null>(null)
+  const [keyboard, setKeyboard] = useState(false)
+  // The Telegram's splice cuts: a 90 ms black frame, during which a figure is placed nearer.
+  const [splice, setSplice] = useState(false)
+  // The first seconds after tuning in: the needle sweeps with the static and locks.
+  const [locking, setLocking] = useState(false)
+  const ignite = useRef<(() => void) | null>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const startRef = useRef<(sound: boolean) => void>(() => undefined)
 
   // The film's sound, fetched into seekable blobs while the visitor reads the gate.
   useEffect(() => {
@@ -84,6 +102,91 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   }, [])
 
   useEffect(() => onPhase(phase), [phase, onPhase])
+
+  // The figure in the ruined street never moves while watched: only while the tab is hidden, or
+  // during the lamp's brief blinks, is it somewhere nearer.
+  useEffect(() => {
+    if (phase !== 'gate') return
+    const lost = variant === 'lost'
+    const nearer = (): void => setStep((s) => Math.min(3, s + 1))
+    const onVisibility = (): void => {
+      if (document.hidden) nearer()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    const onKey = (): void => setKeyboard(true)
+    window.addEventListener('keydown', onKey, { once: true })
+    let timer = 0
+    if (lost && !reducedMotion()) {
+      const flicker = (): void => {
+        setBlink(true)
+        nearer()
+        window.setTimeout(() => setBlink(false), 130)
+        timer = window.setTimeout(flicker, 7000 + Math.random() * 3000)
+      }
+      timer = window.setTimeout(flicker, 6500)
+    }
+    // The headlight beam follows the pointer across the street (one write per frame at most).
+    let frame = 0
+    const onMove = (event: PointerEvent): void => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const el = root.current
+        if (!el) return
+        el.style.setProperty('--bx', `${event.clientX}px`)
+        el.style.setProperty('--by', `${event.clientY}px`)
+        el.style.setProperty('--tx', `${(event.clientX / window.innerWidth - 0.5) * 2}`)
+        el.style.setProperty('--ty', `${(event.clientY / window.innerHeight - 0.5) * 2}`)
+      })
+    }
+    window.addEventListener('pointermove', onMove)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointermove', onMove)
+      window.clearTimeout(timer)
+      cancelAnimationFrame(frame)
+    }
+  }, [phase, variant])
+
+  // Nobody clicked: after a while the telegram is received anyway, silently, with captions. Never
+  // while the visitor is reading or using the help bar, and never under reduced motion.
+  useEffect(() => {
+    if (phase !== 'gate' || variant !== 'lost' || reducedMotion()) return
+    let left = GATE.idleSeconds + GATE.countSeconds
+    const timer = window.setInterval(() => {
+      if (document.hidden) return
+      const bar = document.querySelector('.help-bar')
+      if (bar?.matches(':hover, :focus-within')) {
+        left = GATE.idleSeconds + GATE.countSeconds
+        setCountdown(null)
+        return
+      }
+      left--
+      if (left <= GATE.countSeconds) setCountdown(Math.max(0, left))
+      if (left <= 0) {
+        window.clearInterval(timer)
+        startRef.current(false)
+      }
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [phase, variant])
+
+  // The dark driver's seat: any key, click or tap turns the key.
+  useEffect(() => {
+    if (phase !== 'ignition') return
+    const turn = (event: Event): void => {
+      if (event instanceof KeyboardEvent && (event.ctrlKey || event.metaKey || event.altKey || event.key === 'Tab')) return
+      if (event.target instanceof Element && event.target.closest('.help-bar')) return
+      ignite.current?.()
+    }
+    window.addEventListener('keydown', turn)
+    window.addEventListener('pointerdown', turn)
+    return () => {
+      window.removeEventListener('keydown', turn)
+      window.removeEventListener('pointerdown', turn)
+    }
+  }, [phase])
 
   // The films play through Remotion's own audio tags: the master volume and mute reach them here.
   useEffect(() => {
@@ -140,6 +243,20 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       film.headlights = 1
       teleport(END.x, END.z, END.heading)
     }
+    if (variant === 'lost') {
+      // A white bloom of headlight, then the dark driver's seat: the engine is dead until the
+      // visitor turns the key. One input, and the car is theirs.
+      film.headlights = 0
+      setPhase('ignition')
+      await new Promise<void>((resolve) => {
+        ignite.current = resolve
+      })
+      ignite.current = null
+      synth.crank()
+      ;[0.7, 0, 0.3, 1].forEach((level, i) => window.setTimeout(() => (film.headlights = level), 650 + i * 110))
+      await wait(1100)
+      film.headlights = 1
+    }
     setLeaving(true)
     window.setTimeout(() => {
       setPhase('done')
@@ -151,8 +268,13 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     // The one user gesture: the AudioContext must be created and resumed right here.
     audio.unlock()
     onSound(sound)
-    if (sound) soundscape.tuneIn()
+    if (sound) {
+      soundscape.tuneIn()
+      synth.calibrate()
+    }
     setWithSound(sound)
+    setLocking(true)
+    window.setTimeout(() => setLocking(false), 2600)
     const step = async (next: Phase, action: () => Promise<void>): Promise<boolean> => {
       if (cancelled.current) return false
       setPhase(next)
@@ -169,6 +291,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       await untilWarm(10000)
       if (!(await step('title', async () => {
         soundscape.jingle()
+        voice.caption(SOUND_CAPTIONS.jingle, 2200)
         await wait(2200)
       }))) return
       void finish()
@@ -183,6 +306,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     await untilWarm(10000)
     if (!(await step('title', async () => {
       soundscape.jingle()
+      voice.caption(SOUND_CAPTIONS.jingle, 1800)
       await wait(1800)
       await voice.play('N1')
       await voice.play('N2')
@@ -222,14 +346,33 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       film.startedAt += performance.now() - held
     }
     if (!(await cue(T.drive, () => setPhase('drive')))) return
+    if (!(await cue(T.radio - 1.5, () => voice.caption(SOUND_CAPTIONS.radio, 1400)))) return
     if (!(await cue(T.radio - 0.6, () => setDial('on')))) return
     if (!(await cue(T.radio, () => {
       setDial('tuned')
       void voice.play('J1')
     }))) return
+    // The montage: three splice cuts on the dark road, someone closer in each.
+    const nearer = (metres: number | null): void => {
+      setSplice(true)
+      synth.splice()
+      const { x, z, heading } = carTelemetry
+      film.figure = metres === null ? null : { x: x + Math.sin(heading) * metres, z: z + Math.cos(heading) * metres, yaw: heading + Math.PI }
+      window.setTimeout(() => setSplice(false), 90)
+    }
+    if (!(await cue(T.montage, () => {
+      synth.riser(T.stopped - T.montage)
+      nearer(40)
+    }))) return
+    if (!(await cue(T.montage + 1, () => nearer(22)))) return
+    if (!(await cue(T.montage + 2, () => nearer(9)))) return
+    if (!(await cue(T.stopped - 0.3, () => nearer(null)))) return
     if (!(await cue(T.stopped, () => {
+      // The riser slams into absolute zero as the lights die.
+      audio.vacuum(1.6)
       film.headlights = 0
       setDial('off')
+      voice.caption(SOUND_CAPTIONS.engine, 1500)
     }))) return
     if (!(await cue(T.figure, () => {
       film.headlights = 1
@@ -239,14 +382,18 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       film.headlights = 0
       film.figure = null
     }))) return
+    if (!(await cue(T.figure + 1.2, () => voice.caption(SOUND_CAPTIONS.footsteps, 1800)))) return
     if (!(await cue(T.ending, () => {
       setPhase('ending')
       telegraph(0.45)
     }))) return
+    if (!(await cue(T.window - 1.8, () => audio.vacuum(1.8)))) return
     if (!(await cue(T.window, () => {
       film.headlights = 1
       film.figure = window_
       setPhase('window')
+      synth.tap()
+      voice.caption(SOUND_CAPTIONS.window, 1500)
     }))) return
     if (!(await cue(T.done - 0.35, () => setPhase('blink')))) return
     if (!(await cue(T.done, () => {
@@ -255,24 +402,64 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     void finish()
   }
 
+  useEffect(() => {
+    startRef.current = (sound) => void start(sound)
+  })
+
   if (phase === 'done') return null
 
+  const scene = variant === 'lost' ? 'ruin' : 'town'
+
+  const turnOnSound = (): void => {
+    audio.unlock()
+    onSound(true)
+    setWithSound(true)
+  }
+
   return (
-    <div className={`intro intro--${phase}${leaving ? ' intro--leaving' : ''}`}>
+    <div ref={root} className={`intro intro--${phase}${leaving ? ' intro--leaving' : ''}${keyboard ? ' is-keyboard' : ''}`}>
+      {phase === 'gate' && (
+        // The town behind the gate, out of focus until the visitor reaches for the dial: at golden
+        // hour on the homepage, ruined and dark behind the 404's telegram.
+        <div className={`ruin ruin--${variant === 'lost' ? 'lost' : 'town'}`} aria-hidden="true">
+          <img className="ruin__layer ruin__layer--blur" src={`/gate/${scene}-blur.webp`} alt="" decoding="async" fetchPriority="low" />
+          <img className="ruin__layer ruin__layer--beam" src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
+          <img className="ruin__layer ruin__layer--sharp" src={`/gate/${scene}.webp`} alt="" decoding="async" fetchPriority="low" />
+          {variant === 'lost' && <svg className="ruin__figure" data-step={step} viewBox="0 0 40 110">
+            <ellipse cx="20" cy="14" rx="11" ry="2.2" fill="#050404" />
+            <path d="M13 14 L14 5 Q20 3 26 5 L27 14 Z" fill="#050404" />
+            <ellipse cx="20" cy="19.5" rx="5" ry="6" fill="#cfc8b8" opacity="0.55" />
+            <path d="M20 25 C12 25 8 29 7 36 L5 70 L10 72 L12 50 L13 80 L27 80 L28 50 L30 72 L35 70 L33 36 C32 29 28 25 20 25 Z" fill="#050404" />
+            <path d="M14 80 L14 106 L19 106 L20 84 L21 106 L26 106 L26 80 Z" fill="#050404" />
+          </svg>}
+          <i className="ruin__lamp" />
+          <i className="ruin__fog" />
+          <i className="ruin__fog ruin__fog--far" />
+          <i className="ruin__vignette" />
+          <i className={`ruin__dark${blink ? ' is-on' : ''}`} />
+          <i className="ruin__bar ruin__bar--top" />
+          <i className="ruin__bar ruin__bar--bottom" />
+        </div>
+      )}
       {phase === 'gate' && (
         <div className={`gate gate--${variant === 'lost' ? 'slip' : 'radio'}`}>
           {variant === 'lost' ? (
             // The 404: a telegram that could not be delivered.
-            <div className="slip">
-              <p className="slip__head">Western Union · Hollow Mile · 17 Nov 1961</p>
-              <p className="slip__body">
-                404 · <span>{roadName}</span> does not exist
-              </p>
-              <p className="slip__stamp" aria-hidden="true">
-                Undeliverable
-              </p>
-              <p className="slip__note">{SCARE_WARNING}</p>
-              <i className="slip__tear" style={{ transform: `scaleX(${readiness})` }} aria-hidden="true" />
+            <div className="slip-hold">
+              <div className="slip">
+                <p className="slip__head">Western Union · Hollow Mile · 17 Nov 1961</p>
+                <p className="slip__body">
+                  404 · <span>{roadName}</span> does not exist
+                </p>
+                <p className="slip__freq">
+                  Freq {frequencyFor(roadName).toFixed(1)} · No carrier
+                </p>
+                <p className="slip__stamp" aria-hidden="true">
+                  Undeliverable
+                </p>
+                <p className="slip__note">{SCARE_WARNING}</p>
+                <i className="slip__tear" style={{ transform: `scaleX(${readiness})` }} aria-hidden="true" />
+              </div>
             </div>
           ) : (
             // The homepage: the town's name over a radio dial.
@@ -297,8 +484,14 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
                 <u className="gate__fill" style={{ transform: `scaleX(${readiness})` }} />
               </span>
             )}
+            {variant === 'lost' && <i className="gate__morse" aria-hidden="true" />}
             <span className="gate__label">{variant === 'lost' ? 'Receive' : resume ? `Continue · ${resume.label}` : 'Tune in · 40.4'}</span>
           </button>
+          {variant === 'lost' && (
+            <p className="gate__waiting" role="status">
+              {countdown === null ? GATE.waiting : GATE.counting(countdown)}
+            </p>
+          )}
           {resume && (
             <p className="intro__small">
               Or{' '}
@@ -326,14 +519,17 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       )}
       {phase === 'film' && (
         <div className="intro__film">
-          <Player
-            ref={player}
-            component={TitleSequence}
-            durationInFrames={DURATION}
-            fps={FPS}
-            {...PLAYER_SETTINGS}
-            initiallyMuted={!withSound}
-          />
+          {/* Projected smaller than the screen, the newsreel opens out to full frame as it becomes the town. */}
+          <div className="film-frame">
+            <Player
+              ref={player}
+              component={TitleSequence}
+              durationInFrames={DURATION}
+              fps={FPS}
+              {...PLAYER_SETTINGS}
+              initiallyMuted={!withSound}
+            />
+          </div>
         </div>
       )}
       {phase === 'telegram' && <Telegram lines={firstTelegram()} />}
@@ -362,7 +558,22 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
             <p className="intro__pop">Pop. 1,214 · You are here</p>
           </div>
         ))}
-      {phase !== 'gate' && !leaving && (
+      {locking && <i className="intro__lock" aria-hidden="true" />}
+      {splice && <i className="intro__splice" aria-hidden="true" />}
+      {phase === 'ignition' && (
+        <div className="ignition">
+          <i className="ignition__bloom" aria-hidden="true" />
+          <button type="button" className="ignition__key" onClick={() => ignite.current?.()} autoFocus>
+            {GATE.ignition}
+          </button>
+        </div>
+      )}
+      {!withSound && phase !== 'gate' && phase !== 'ignition' && !leaving && (
+        <button type="button" className="intro__sound" onClick={turnOnSound}>
+          {GATE.soundOn}
+        </button>
+      )}
+      {phase !== 'gate' && phase !== 'ignition' && !leaving && (
         <button type="button" className="intro__skip" onClick={() => void finish()}>
           Skip intro
         </button>

@@ -39,6 +39,8 @@ export interface LoopOptions {
 class AudioEngine {
   private ctx: AudioContext | null = null
   private master!: GainNode
+  /** Between master and limiter: the vacuum before a scare pulls everything to absolute zero. */
+  private hush!: GainNode
   private buses = new Map<Bus, GainNode>()
   private duckers = new Map<Bus, GainNode>()
   private walls = new Map<Bus, BiquadFilterNode>()
@@ -64,7 +66,8 @@ class AudioEngine {
       limiter.attack.value = 0.003
       limiter.release.value = 0.25
       this.master = ctx.createGain()
-      this.master.connect(limiter).connect(ctx.destination)
+      this.hush = ctx.createGain()
+      this.master.connect(this.hush).connect(limiter).connect(ctx.destination)
       this.analyser = ctx.createAnalyser()
       this.analyser.fftSize = 2048
       limiter.connect(this.analyser)
@@ -152,6 +155,27 @@ class AudioEngine {
   setBus(bus: Bus, level: number, seconds = 1): void {
     const gain = this.buses.get(bus)
     if (gain) this.ramp(gain.gain, level, seconds)
+  }
+
+  /** The bus a procedural sound (src/audio/synth.ts) plays into. */
+  input(bus: Bus): GainNode | null {
+    return this.buses.get(bus) ?? null
+  }
+
+  /**
+   * Weaponised silence: every bus to absolute zero in 120 ms, held, then back at once, so whatever
+   * plays next lands out of a vacuum.
+   */
+  vacuum(holdSeconds: number): void {
+    const ctx = this.ctx
+    if (!ctx) return
+    const g = this.hush.gain
+    const t = ctx.currentTime
+    g.cancelScheduledValues(t)
+    g.setValueAtTime(g.value, t)
+    g.linearRampToValueAtTime(0, t + 0.12)
+    g.setValueAtTime(0, t + holdSeconds)
+    g.linearRampToValueAtTime(1, t + holdSeconds + 0.04)
   }
 
   /** Inside a building: the town outside goes dull behind the walls. */

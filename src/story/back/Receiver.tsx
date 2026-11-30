@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio, type Loop } from '../../audio/engine.ts'
+import { synth } from '../../audio/synth.ts'
 import { voice } from '../../audio/voice.ts'
 import { BAND, FRAGMENTS, RECEIVER, frequencyFor } from '../../lore/transmission.ts'
 import type { Suggestion } from '../../routing/suggest.ts'
@@ -79,8 +80,13 @@ export function Receiver({ road, index, suggestion }: ReceiverProps) {
           setLocked(true)
           noise?.fade(0.03, 0.8)
           carrier?.fade(0.12, 0.8)
-          setFound(recordFragment(fragment))
-          void voice.play(FRAGMENTS[fragment]!.line).then(() => setHeard(true))
+          const found = recordFragment(fragment)
+          setFound(found)
+          void voice.play(FRAGMENTS[fragment]!.line).then(() => {
+            setHeard(true)
+            // All five: a ghost of the fourth note, the one the town is still waiting for.
+            if (found.length >= FRAGMENTS.length) synth.fourthNote(1, 0.18)
+          })
         }
       } else {
         live.current.since = 0

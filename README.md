@@ -36,6 +36,9 @@ The brief: *"A missing URL is the last frequency of a station that went silent. 
 6. **Haunted, not just dark.** Townspeople who never move while seen (one more comes out every minute), a wheelchair that is always facing you, a rocking chair and a carousel that move only when you look away, a payphone that starts ringing, five one-time scares that wait 40 seconds before the first (with a warning on the gate and a reduced-motion alternative).
 7. **Secrets for the curious.** The tab title changes while you look away. The developer console holds a telegram. Some words in a broken path (`help`, `june`, `exit`, `home`, `1961`, `room`, `admin`, `leave`) get an answer from the town a minute in.
 
+8. **A gate that is already the place.** The undeliverable slip sits over the ruined street, out of focus; a pointer headlight reveals the graffiti, reaching for Receive racks the street into focus, and a figure down the road comes nearer only while the visitor isn't looking (tab hidden, or a lamp blink). If nobody clicks, the telegram is received anyway, silently with captions.
+9. **The film ends on a dead engine.** A headlight flash, the dark driver's seat, *Turn the key*.
+
 You never have to do any of it: the plain message, your path, a "did you mean" link and **Road home** are in the HTML before any JavaScript runs, and stay on screen throughout.
 
 ## How it meets the brief
@@ -127,6 +130,8 @@ See [docs/AUDIO_DESIGN.md](docs/AUDIO_DESIGN.md).
 - **Spatial sound:** sources are placed in the town with equal-power panners. Each one only exists while the car is within earshot.
 - **Engine sound:** a four-gear automatic gearbox model crossfades an idle recording and an under-load recording, and the filter opens with the throttle.
 - **Nightfall:** the cicadas cut out in 60 ms. The whole town holds silent for thirteen seconds: a bell nobody rang, June, the announcer. Then the night.
+- **Procedural sound** (`src/audio/synth.ts`, no recordings): a left-to-right static sweep that calibrates headphones on Tune in, the 17:17 clock under the ruined town (it hurries near a townsperson and stops while one is on screen), a starter motor, a fingernail tap on glass, projector splices, a riser, and the jingle's missing fourth note, which plays only at the ending.
+- **Weaponised silence:** before each of the 404's scares every bus is held at absolute zero for 1.5 s (a gain between master and limiter), and the sting lands from behind the camera.
 - **Captions and controls:** every spoken line and every story sound has a caption. Sound is off until the visitor opts in, and mute and volume apply to everything, including the film.
 
 ### The shared guestbook

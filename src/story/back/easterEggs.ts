@@ -1,5 +1,6 @@
 import { voice } from '../../audio/voice.ts'
 import { CONSOLE_TELEGRAM, HIDDEN_TITLES, pathAnswer } from '../../lore/scares.ts'
+import { windowVisit } from '../../world/haunt/visit.ts'
 
 /**
  * Small things the 404 does for visitors who poke at it: the tab keeps talking while they look
@@ -9,8 +10,16 @@ import { CONSOLE_TELEGRAM, HIDDEN_TITLES, pathAnswer } from '../../lore/scares.t
 export function startEasterEggs(path: string): () => void {
   const title = document.title
   let turn = 0
+  let away = 0
+  let visited = false
   const onVisibility = (): void => {
     document.title = document.hidden ? HIDDEN_TITLES[turn++ % HIDDEN_TITLES.length]! : title
+    if (document.hidden) away = performance.now()
+    // Gone more than 8 s: when they come back, someone is at the driver's window. Once a visit.
+    else if (!visited && away && performance.now() - away > 8000) {
+      visited = true
+      windowVisit()
+    }
   }
   document.addEventListener('visibilitychange', onVisibility)
 

@@ -148,11 +148,21 @@ Type any address that isn't one of the five real pages and the server answers **
 
 If you stay, you have come into Hollow Mile the back way, after it died.
 
+### The gate
+
+Before the film, an undeliverable Western Union slip with your road and its radio frequency (`FREQ 41.0 · NO CARRIER`), stamped **UNDELIVERABLE**. Behind it, out of focus, the ruined main street. Move the pointer and a headlight beam shows the graffiti the blur hides (**TURN BACK**, **NOT HERE**, **IT KNOWS**). Reach for **Receive** and the whole street comes into focus. A lamp beside it blinks **404** in morse.
+
+Somebody is standing down the street. They never move while you watch. When the street lamp blinks, or when you switch tabs, they are somewhere nearer.
+
+If you don't click, after about 12 seconds the slip counts down (*RECEIVING IN 5 STOP*) and the film plays silently with captions, with a **Sound on** button in the corner. Hovering or using the help bar pauses the countdown. With reduced motion, nothing starts by itself.
+
 ### The film: *The Telegram* (about 45 seconds)
 
-A Western Union telegram types itself out, stop by stop, while your car is driven down an interstate at night, through a barricade, onto a road with no number. It ends:
+With sound on, static sweeps from your left ear to your right as the needle locks on the station. A Western Union telegram types itself out, stop by stop, while your car is driven down an interstate at night, through a barricade, onto a road with no number. Three splices flicker past on the dark road, and in each someone is standing closer. The lights die, and so does every sound. It ends:
 
 > **YOU WEREN'T SUPPOSED TO BE HERE STOP**
+
+Then a flash of headlight, and the dark driver's seat. The engine is dead: **turn the key** (any key, click or tap) and the car is yours.
 
 ### Where you arrive
 
@@ -190,7 +200,7 @@ After a while, the payphone outside the gas station starts to ring. Answer it. A
 
 ### The scares
 
-The 404 warns you before it starts. Nothing happens in your first forty seconds, and never two things close together. Each happens once:
+The 404 warns you before it starts. Nothing happens in your first forty seconds, and never two things close together. Before each one, every sound in the town stops dead for a second and a half. Each happens once:
 
 - **The motel stretch.** Your headlights stutter, and for a moment someone is standing in the road.
 - **The crossroads.** Every light in town goes out. Breathing, very close. The headlights flash once, and they are standing all around the car.
@@ -213,7 +223,10 @@ Hollow Mile keeps the addresses you came in on, in your own browser:
 
 - **Tune slowly** on the homepage's WHM dial, from 39.9 up through 40.1 and 40.3 to 40.4, and June says something she shouldn't.
 - **WHM 40.7** carries another Hollow Mile: June in Hindi and in Japanese.
-- **Look away from a 404 tab.** Its title changes while you're gone: *Come back. · We kept your room. · You left the engine running.*
+- **Look away from a 404 tab.** Its title changes while you're gone: *Come back. · We kept your room. · You left the engine running.* Stay away more than eight seconds and, when you come back, someone is standing at your driver's window. They are gone the next time the lights blink.
+- **Listen to the clock** under the ruined town. It never keeps good time, it hurries when one of them is near, and it stops dead while one of them is on screen.
+- **The jingle has three notes.** The fourth never played in 1961. Finish the homepage story, or find all five fragments on the 404 radio, and you'll hear it.
+- **Watch silently.** The captions describe sounds the picture doesn't agree with.
 - **Open the developer console** on a 404 page. There is a telegram waiting.
 - **Type a word into the address bar on purpose.** Broken addresses containing *help*, *june*, *exit*, *home*, *1961*, *room*, *admin* or *leave* get an answer from the town, a minute after you arrive.
 - **/200** is still a 404. The town finds that funny.

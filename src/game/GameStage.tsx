@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useOfflineReady } from '../app/offline.ts'
 import { whenEngaged } from '../app/whenEngaged.ts'
 import { soundscape } from '../audio/soundscape.ts'
+import { synth } from '../audio/synth.ts'
 import { voice } from '../audio/voice.ts'
 import { Intro, type IntroPhase } from '../intro/Intro.tsx'
 import { startEasterEggs } from '../story/back/easterEggs.ts'
@@ -197,6 +198,13 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
       window.clearInterval(lot)
       window.clearInterval(clock)
     }
+  }, [lost, playing])
+
+  // The 17:17 clock under the ruined town, from the moment the visitor has the wheel.
+  useEffect(() => {
+    if (!lost || !playing) return
+    synth.heartbeat(true)
+    return () => synth.heartbeat(false)
   }, [lost, playing])
 
   // The 404's easter eggs: the path is only matched against fixed words, never shown.

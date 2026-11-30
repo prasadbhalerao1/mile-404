@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Frustum, Matrix4, Object3D, Sphere, Vector3, type InstancedMesh } from 'three'
+import { synth } from '../../audio/synth.ts'
 import { carTelemetry } from '../telemetry.ts'
 import { FRONTAGE, buildingAt, roomDoorZ } from '../town.ts'
 import { figureGeometry, type FigureKind } from './figures.ts'
@@ -97,10 +98,16 @@ export function Residents({ haunt, escalation }: ResidentsProps) {
     }
 
     const counts: Record<FigureKind, number> = { man: 0, woman: 0, child: 0 }
+    // The clock under the town listens too: it stops while one of them is in view and near.
+    let locked = false
+    let near = Infinity
     const place = (index: number, station: Station): void => {
       const mesh = meshes.current[station.kind]
       if (!mesh) return
       const visible = seen(station.x, station.z)
+      const d = Math.hypot(station.x - carTelemetry.x, station.z - carTelemetry.z)
+      near = Math.min(near, d)
+      if (visible && d < 30 && frustum.containsPoint(sphere.center.set(station.x, 1, station.z))) locked = true
       // Only turned while unseen: nobody ever watches one of them move.
       let yaw = STATE.yaw.get(index)
       if (yaw === undefined || !visible) {
@@ -115,6 +122,7 @@ export function Residents({ haunt, escalation }: ResidentsProps) {
     }
     cast.forEach((station, index) => place(index, station))
     if (haunt !== 'off' && f.placed) place(MAX, { x: f.x, z: f.z, kind: 'man', face: 'car' })
+    synth.gaze(locked, near)
 
     for (const kind of Object.keys(counts) as FigureKind[]) {
       const mesh = meshes.current[kind]

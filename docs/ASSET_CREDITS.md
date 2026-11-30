@@ -114,3 +114,4 @@ All are used under CC BY 4.0 with the attribution above. Changes, made with the 
 - **Buildings:** ground planes, terrain, trees, parking lots and fences removed (`clean_model.py`); the motel's own roadside sign cut off above the roof (`cut_above.py`). Fitted and turned to the town plan in code; repeated storefronts are mirrored.
 - **Townspeople:** the two figures are used for their silhouettes only: animation and rig baked out, textures dropped, geometry merged and recoloured dark with a pale blank head.
 - **The billboard:** its original advert is painted over in code with a plain weathered finish; our own lit panel covers the face.
+- **The 404 gate backdrop** (`public/gate/ruin*.webp`): a frame rendered from our own 404 town (the models above, under the same licences), graded and blurred with sharp. The figure on the gate is our own drawn SVG silhouette.

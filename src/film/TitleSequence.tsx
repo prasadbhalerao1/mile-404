@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { filmAudio } from './filmAudio.ts'
+import { SOUND_CAPTIONS } from '../lore/telegram.ts'
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, random, useCurrentFrame } from 'remotion'
 
 // The homepage intro as a title sequence: archival, typographic, driven by sound.
@@ -179,13 +180,14 @@ export function TitleSequence() {
       <Sequence from={310}>
         <Audio src={VOICE('R2')} />
       </Sequence>
-      <Sequence from={300}>
+      {/* 17:17: the tick, then from 17.6 s nothing at all until the static (dead air, 1.4 s). */}
+      <Sequence from={300} durationInFrames={228}>
         <Audio src={SFX('drone')} volume={0.4} />
       </Sequence>
       <Sequence from={427}>
         <Audio src={SFX('stamp')} />
       </Sequence>
-      <Sequence from={480} durationInFrames={90}>
+      <Sequence from={480} durationInFrames={48}>
         <Audio src={SFX('tick')} volume={0.7} />
       </Sequence>
       <Sequence from={570}>
@@ -200,6 +202,9 @@ export function TitleSequence() {
       </Sequence>
       <Sequence from={315} durationInFrames={140}>
         <Caption>And the old roads? Why, they'll simply… fade away.</Caption>
+      </Sequence>
+      <Sequence from={460} durationInFrames={100}>
+        <Caption>{SOUND_CAPTIONS.applause}</Caption>
       </Sequence>
       <Sequence from={670} durationInFrames={190}>
         <Caption>WHM, forty point four. Road report… All roads open.</Caption>
