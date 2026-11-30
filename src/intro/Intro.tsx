@@ -2,7 +2,7 @@ import { useProgress } from '@react-three/drei'
 import { useWarmProgress, warmup } from '../world/warmState.ts'
 import { Player, type PlayerRef } from '@remotion/player'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
-import { audio } from '../audio/engine.ts'
+import { audio, type Loop } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { synth } from '../audio/synth.ts'
 import { voice } from '../audio/voice.ts'
@@ -93,6 +93,30 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   // The spot the headlight is holding, and the timer that lets it go.
   const [looking, setLooking] = useState<string | null>(null)
   const held = useRef(0)
+  // The 404 gate's own night, once the visitor asks for sound: wind, a low drone, the 17:17 clock.
+  const [gateSoundOn, setGateSoundOn] = useState(false)
+  const gateSound = useRef(false)
+  const gateBed = useRef<Loop[]>([])
+  const stopGateBed = (seconds: number): void => {
+    for (const loop of gateBed.current) loop.stop(seconds)
+    gateBed.current = []
+    synth.heartbeat(false)
+  }
+  const toggleGateSound = (): void => {
+    const on = !gateSound.current
+    gateSound.current = on
+    setGateSoundOn(on)
+    audio.unlock()
+    onSound(on)
+    if (!on) return stopGateBed(0.6)
+    gateBed.current = [
+      audio.loop('/audio/world/wind.mp3', { bus: 'ambience', level: 0.32 }),
+      audio.loop('/audio/world/drone-night.mp3', { bus: 'music', level: 0.2 }),
+      audio.loop('/audio/world/hiss.mp3', { bus: 'ambience', level: 0.05 }),
+    ]
+    synth.heartbeat(true)
+  }
+  useEffect(() => () => stopGateBed(0.3), [])
   const [blink, setBlink] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [keyboard, setKeyboard] = useState(false)
@@ -203,7 +227,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       if (left <= GATE.countSeconds) setCountdown(Math.max(0, left))
       if (left <= 0) {
         window.clearInterval(timer)
-        startRef.current(false)
+        startRef.current(gateSound.current)
       }
     }, 1000)
     return () => window.clearInterval(timer)
@@ -319,6 +343,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   const start = async (sound: boolean, continuing = false): Promise<void> => {
     // The one user gesture: the AudioContext must be created and resumed right here.
     audio.unlock()
+    // The gate's night slips away under the film's first seconds: a crossfade, never a cut.
+    stopGateBed(1.4)
     setGateOut(true)
     window.setTimeout(() => setGateOut(false), 900)
     onSound(sound)
@@ -533,6 +559,16 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
           <i className="ruin__bar ruin__bar--top" />
           <i className="ruin__bar ruin__bar--bottom" />
         </div>
+      )}
+      {phase === 'gate' && variant === 'lost' && (
+        <button type="button" className="gate-sound" aria-pressed={gateSoundOn} onClick={toggleGateSound}>
+          <i className="gate-sound__bars" aria-hidden="true">
+            <b />
+            <b />
+            <b />
+          </i>
+          {gateSoundOn ? GATE.soundIsOn : GATE.soundIsOff}
+        </button>
       )}
       {(phase === 'gate' || gateOut) && <GateClock stopped={variant === 'lost'} out={phase !== 'gate'} />}
       {(phase === 'gate' || gateOut) && (

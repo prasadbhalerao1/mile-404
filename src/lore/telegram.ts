@@ -63,6 +63,8 @@ export const GATE = {
   idleSeconds: 12,
   countSeconds: 5,
   soundOn: 'Sound on',
+  soundIsOn: 'Sound on',
+  soundIsOff: 'Sound off · turn on',
   /** Things to look at in the ruined street behind the 404's telegram, at their place in the frame (%). */
   spots: [
     { id: 'paint', x: 28, y: 24, label: 'TURN BACK', caption: '[Fresh paint. It was not there a minute ago.]' },
