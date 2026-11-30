@@ -6,7 +6,7 @@ export const SCARE_WARNING = 'Contains sudden scares, loud sounds and brief flas
 export const SCARE_CAPTIONS = {
   headlights: '[Someone is standing in the road.]',
   blackout: '[Every light in town goes out. Breathing, very close.]',
-  face: '[A face, pressed to the glass.]',
+  face: '[A face, pressed to the glass. No eyes, no mouth.]',
   faceReduced: '[A pale face at the diner window, pressed to the glass. Then it is gone.]',
   roof: '[Something lands on the roof of the car.]',
   radio: '[Every car radio in the lot, at once, at full volume.]',

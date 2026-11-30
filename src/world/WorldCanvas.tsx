@@ -1,5 +1,5 @@
 import { Environment } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo } from 'react'
 import { ACESFilmicToneMapping } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
@@ -128,6 +128,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
         <color attach="background" args={[HAZE]} />
         <Lighting night={night || filmNight} duration={duration} />
         <LoadingIsland at={anchor} visible={island} />
+        {import.meta.env.DEV && <DevProbe />}
         <Suspense fallback={null}>
           <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />
           <Ground />
@@ -141,7 +142,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
           {front && <Welcome />}
           <Ambient />
           {haunt === 'back' && <BackDoor roadName={roadName} road={lostRoad} roads={roads} />}
-          {haunt === 'back' && <Scares />}
+          {haunt === 'back' && <Scares active={film === null} />}
           {haunt === 'back' && (
             // The 404's own scans load on their own, so nothing waits on them.
             <Suspense fallback={null}>
@@ -161,4 +162,13 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
         <Cinematic />
     </Canvas>
   )
+}
+
+/** Development only: the scene, for inspecting from the browser console. */
+function DevProbe() {
+  const scene = useThree((state) => state.scene)
+  useEffect(() => {
+    Object.assign(window, { hollowScene: scene })
+  }, [scene])
+  return null
 }

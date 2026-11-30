@@ -1,18 +1,16 @@
 // The bridge between the 404's scares in the world and the flash overlay on the page.
 
-type Listener = () => void
-
 export const reducedMotion = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export const scareFlash = {
-  listeners: new Set<Listener>(),
-  /** The pale face, for a fifth of a second. */
-  face(): void {
-    for (const listener of this.listeners) listener()
+  darkListeners: new Set<(dark: boolean) => void>(),
+  /** The whole town goes black (the crossroads blackout), or comes back. */
+  dark(on: boolean): void {
+    for (const listener of this.darkListeners) listener(on)
   },
-  on(listener: Listener): () => void {
-    this.listeners.add(listener)
-    return () => this.listeners.delete(listener)
+  onDark(listener: (dark: boolean) => void): () => void {
+    this.darkListeners.add(listener)
+    return () => this.darkListeners.delete(listener)
   },
 }

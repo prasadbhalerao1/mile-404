@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { MeshStandardMaterial, type Group } from 'three'
+import { MeshStandardMaterial, Vector3, type Group } from 'three'
 import { audio } from '../../audio/engine.ts'
 import { voice } from '../../audio/voice.ts'
 import { SCARE_CAPTIONS } from '../../lore/scares.ts'
@@ -41,6 +41,8 @@ const GAP_MS = 25_000
 /** Standing still this long in the dark earns a knock on the window. */
 const IDLE_MS = 32_000
 const RING = 8
+const SCRATCH_DIR = new Vector3()
+const SCRATCH_POS = new Vector3()
 const W = (name: string): string => `/audio/world/${name}.mp3`
 
 const STATE = {
@@ -50,6 +52,15 @@ const STATE = {
   active: null as { id: ScareId; at: number; x: number; z: number; heading: number } | null,
   still: { since: 0, x: 0, z: 0 },
   speed: 0,
+  /** During the blackout: whether the one headlight flash is on. */
+  lit: false,
+  /** The diner face is drawn in the lens (false under reduced motion). */
+  faceShown: false,
+  /** Frames drawn since the scare began, and the blackout's flash: every beat lasts at least a few
+   * frames, so a slow device can't skip it between two of them. */
+  frames: 0,
+  flashFrames: 0,
+  flashDone: false,
   prev: { x: 0, z: 0 },
 }
 
@@ -58,6 +69,14 @@ function lamps(level: number): void {
 }
 
 function begin(id: ScareId, now: number): void {
+  // Whatever was running is over: never leave the town dark or the lamps out.
+  scareFlash.dark(false)
+  STATE.lit = false
+  STATE.frames = 0
+  STATE.flashFrames = 0
+  STATE.flashDone = false
+  lamps(1)
+  film.headlights = 1
   STATE.active = { id, at: now, x: carTelemetry.x, z: carTelemetry.z, heading: carTelemetry.heading }
   STATE.last = now
   STATE.fired.add(id)
@@ -71,16 +90,14 @@ function begin(id: ScareId, now: number): void {
     case 'blackout':
       lamps(0)
       film.headlights = 0
+      scareFlash.dark(true)
       void audio.play(W('breath'), 'effects', 0.85)
       voice.caption(SCARE_CAPTIONS.blackout, 5200)
       break
     case 'face':
-      if (reduced) {
-        voice.caption(SCARE_CAPTIONS.faceReduced)
-      } else {
-        scareFlash.face()
-        voice.caption(SCARE_CAPTIONS.face)
-      }
+      // Reduced motion: no face in the lens, the caption tells it instead.
+      voice.caption(reduced ? SCARE_CAPTIONS.faceReduced : SCARE_CAPTIONS.face)
+      STATE.faceShown = !reduced
       void audio.play(W('stinger'), 'effects', 1)
       shake.amount = Math.max(shake.amount, 0.3)
       break
@@ -108,17 +125,25 @@ function begin(id: ScareId, now: number): void {
 /** One material for every figure here, so a flash of light can catch them all at once. */
 const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: '#cfc8b8', emissiveIntensity: 0 })
 
-/** Seconds each scare holds the stage before the town gives the lights back. */
-const LENGTH: Record<ScareId, number> = { headlights: 1.4, blackout: 5.4, face: 0.6, roof: 3, radio: 2.5, knock: 4 }
+// Development only: read the state and fire any scare by hand.
+if (import.meta.env.DEV) Object.assign(window, { hollowScares: STATE, hollowScare: (id: ScareId) => begin(id, performance.now()) })
 
-export function Scares() {
+/** Seconds each scare holds the stage before the town gives the lights back. */
+const LENGTH: Record<ScareId, number> = { headlights: 1.4, blackout: 5.4, face: 0.9, roof: 3, radio: 2.5, knock: 4 }
+
+/** `active`: the visitor is driving (the film is over). The 40 s settle counts from then. */
+export function Scares({ active }: { active: boolean }) {
   const stranger = useRef<Group>(null)
   const ring = useRef<Group>(null)
   const geometry = useMemo(() => ({ man: figureGeometry('man'), woman: figureGeometry('woman') }), [])
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const now = performance.now()
-    if (!STATE.armedAt) STATE.armedAt = now + SETTLE_MS
+    if (!active) return
+    if (!STATE.armedAt) {
+      STATE.armedAt = now + SETTLE_MS
+      STATE.still = { since: now, x: carTelemetry.x, z: carTelemetry.z }
+    }
     const { x, z } = carTelemetry
     const moved = Math.hypot(x - STATE.prev.x, z - STATE.prev.z)
     STATE.speed += (moved / Math.max(delta, 1e-3) - STATE.speed) * Math.min(1, delta * 4)
@@ -126,43 +151,63 @@ export function Scares() {
     STATE.prev.z = z
     if (moved > 0.02 || film.active) STATE.still = { since: now, x, z }
 
-    const active = STATE.active
+    const current = STATE.active
     const one = stranger.current
     const all = ring.current
     if (one) one.position.y = -100
     if (all) all.position.y = -100
     material.emissiveIntensity = 0
 
-    if (active) {
-      const t = (now - active.at) / 1000
-      if (active.id === 'headlights') {
+    if (current) {
+      const t = (now - current.at) / 1000
+      const early = (seconds: number): boolean => t < seconds || STATE.frames <= 3
+      STATE.frames++
+      if (current.id === 'headlights') {
         // The lights stutter; in the second they come back, it is standing there. Then nothing.
-        film.headlights = t < 0.55 ? 1 : t < 1.1 ? (Math.random() > 0.5 ? 1 : 0.05) : 1
-        if (one && t < 0.55) {
+        const standing = early(0.55)
+        film.headlights = standing ? 1 : t < 1.1 ? (Math.random() > 0.5 ? 1 : 0.05) : 1
+        if (one && standing) {
           const live = { x: carTelemetry.x + Math.sin(carTelemetry.heading) * 7.5, z: carTelemetry.z + Math.cos(carTelemetry.heading) * 7.5 }
           one.position.set(live.x, 0, live.z)
           one.rotation.y = carTelemetry.heading + Math.PI
           material.emissiveIntensity = 0.12
         }
-      } else if (active.id === 'blackout') {
+      } else if (current.id === 'blackout') {
         // Dark, breathing; at 3.2 s the headlights flash once and they are all round the car.
-        const flash = t > 3.2 && t < 3.45
+        let flash = false
+        if (t > 3.2 && !STATE.flashDone) {
+          STATE.flashFrames++
+          flash = STATE.flashFrames <= 3 || t < 3.45
+          STATE.flashDone = !flash
+        }
         film.headlights = flash ? 1 : 0
+        if (flash !== STATE.lit) {
+          STATE.lit = flash
+          scareFlash.dark(!flash)
+        }
         if (all && flash) {
-          all.position.set(active.x, 0, active.z)
+          all.position.set(current.x, 0, current.z)
           material.emissiveIntensity = 0.3
         }
         if (t > LENGTH.blackout) lamps(1)
-      } else if (active.id === 'knock') {
+      } else if (current.id === 'face' && STATE.faceShown && one && early(0.5)) {
+        // One of them, pressed against the lens: the blank head fills the frame.
+        camera.getWorldDirection(SCRATCH_DIR)
+        const head = SCRATCH_POS.copy(camera.position).addScaledVector(SCRATCH_DIR, 0.75)
+        one.position.set(head.x, head.y - 1.68, head.z)
+        one.rotation.y = Math.atan2(-SCRATCH_DIR.x, -SCRATCH_DIR.z)
+        material.emissiveIntensity = t < 0.1 || (t > 0.22 && t < 0.32) ? 0.55 : 0.15
+      } else if (current.id === 'knock') {
         // Beside the driver's door, facing in, until the visitor drives away.
         if (one && t < LENGTH.knock) {
-          one.position.set(active.x + Math.cos(active.heading) * 1.6, 0, active.z - Math.sin(active.heading) * 1.6)
-          one.rotation.y = active.heading - Math.PI / 2
+          one.position.set(current.x + Math.cos(current.heading) * 1.6, 0, current.z - Math.sin(current.heading) * 1.6)
+          one.rotation.y = current.heading - Math.PI / 2
         }
       }
-      if (t > LENGTH[active.id]) {
+      if (t > LENGTH[current.id]) {
         film.headlights = 1
         lamps(1)
+        if (current.id === 'blackout') scareFlash.dark(false)
         STATE.active = null
       }
       return

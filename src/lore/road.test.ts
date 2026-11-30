@@ -28,3 +28,14 @@ describe('road names', () => {
     expect(road(`/${'x'.repeat(200)}`)).toBe(`${'X'.repeat(21)}… ROAD`)
   })
 })
+
+import { helpLanguage } from './help.ts'
+
+describe('helpLanguage', () => {
+  it('picks the first preferred language with a translation, and none for English', () => {
+    expect(helpLanguage(['ja-JP', 'en'])).toBe('ja')
+    expect(helpLanguage(['en-GB', 'es'])).toBeNull()
+    expect(helpLanguage(['xx', 'hi-IN'])).toBe('hi')
+    expect(helpLanguage(['xx'])).toBeNull()
+  })
+})
