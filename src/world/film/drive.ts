@@ -86,6 +86,8 @@ export function poseAt(t: number): Pose {
  */
 export const film = {
   active: false,
+  /** Set while the opening is rehearsed under the gate; the real film clears it when it starts. */
+  rehearsal: false,
   startedAt: 0,
   /** 0 to 1: the headlights die and flicker on cue. */
   headlights: 1,

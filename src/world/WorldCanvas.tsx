@@ -25,7 +25,7 @@ import { carTelemetry } from './telemetry.ts'
 import { teleport } from './teleport.ts'
 import { Town } from './Town.tsx'
 import { Arrived, Warmup } from './Warmup.tsx'
-import { useCanRender } from './warmState.ts'
+import { useCanRender, useRoadRehearsing } from './warmState.ts'
 import { preloadModel, supportKtx2 } from './loadModel.ts'
 import { Residents, type Haunt } from './haunt/Residents.tsx'
 import { BackDoor, ForbiddenParking } from './haunt/BackDoor.tsx'
@@ -131,13 +131,15 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
 
   const { dpr, tier } = useQuality()
   const canRender = useCanRender()
+  const rehearsing = useRoadRehearsing()
   const camera = useMemo(() => ({ fov: 34, near: 0.1, far: 600, position: [12, 22, -104] as [number, number, number] }), [])
   const ruined = haunt === 'back'
 
   return (
     <Canvas
-      // The opening can draw independently while the full town is downloading.
-      frameloop={(opening ? openingRunning : canRender) ? 'always' : 'never'}
+      // The opening can draw independently while the full town is downloading, and is rehearsed
+      // under the gate before the film needs it.
+      frameloop={(opening ? openingRunning || rehearsing : canRender) ? 'always' : 'never'}
       shadows={tier !== 'low' ? 'percentage' : false}
       dpr={Math.min(window.devicePixelRatio || 1, dpr)}
       camera={camera}

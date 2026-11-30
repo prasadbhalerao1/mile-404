@@ -82,11 +82,12 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const prepareTown = useCallback(() => startTransition(() => setTownWanted(true)), [])
   useEffect(() => {
     let live = true
-    void whenEngaged(3500).then(() => live && setWorldWanted(true))
+    // The 404 starts its road sooner: the telegram shows the signal coming in.
+    void whenEngaged(lost ? 800 : 3500).then(() => live && setWorldWanted(true))
     return () => {
       live = false
     }
-  }, [])
+  }, [lost])
   const [phase, setPhase] = useState<IntroPhase | null>(null)
   const [stop, setStop] = useState<Stop | null>(null)
   const [open, setOpen] = useState<PlaceId | null>(null)

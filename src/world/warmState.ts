@@ -39,6 +39,9 @@ export const warmup = {
     arrived.add(part)
     for (const listener of listeners) listener()
   },
+  arrivedPart(part: (typeof PARTS)[number]): boolean {
+    return arrived.has(part)
+  },
   get allArrived(): boolean {
     return PARTS.every((part) => arrived.has(part))
   },
@@ -51,10 +54,20 @@ export const warmup = {
 /** Completion of the independent road scene, before the town or Rapier are needed. */
 export const roadOpening = {
   ready: false,
+  /** True while the opening shot is drawn once under the gate, so the film's first frame is never the GPU's first. */
+  rehearsing: false,
   listeners: new Set<() => void>(),
   arrive(): void {
     this.ready = true
     for (const listener of this.listeners) listener()
+  },
+  rehearse(on: boolean): void {
+    this.rehearsing = on
+    for (const listener of this.listeners) listener()
+  },
+  subscribe(listener: () => void): () => void {
+    roadOpening.listeners.add(listener)
+    return () => roadOpening.listeners.delete(listener)
   },
   wait(cap: number): Promise<void> {
     if (this.ready) return Promise.resolve()
@@ -87,4 +100,19 @@ export function useWarmProgress(): number {
 /** Whether the world may be drawn: compiled, or released early by a hold that couldn't wait. */
 export function useCanRender(): boolean {
   return useSyncExternalStore(warmup.subscribe, () => warm || released)
+}
+
+/** Whether the road opening has been rehearsed and is ready to film. */
+export function useRoadReady(): boolean {
+  return useSyncExternalStore(roadOpening.subscribe, () => roadOpening.ready)
+}
+
+/** Whether the opening is being drawn under the gate right now. */
+export function useRoadRehearsing(): boolean {
+  return useSyncExternalStore(roadOpening.subscribe, () => roadOpening.rehearsing)
+}
+
+/** Whether the town's models have all loaded and mounted (compiling comes later, at the hand-over). */
+export function useTownArrived(): boolean {
+  return useSyncExternalStore(warmup.subscribe, () => warmup.arrivedPart('town'))
 }

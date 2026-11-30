@@ -1,5 +1,5 @@
 import { useProgress } from '@react-three/drei'
-import { roadOpening, useWarmProgress, warmup } from '../world/warmState.ts'
+import { roadOpening, useRoadReady, useTownArrived, useWarmProgress, warmup } from '../world/warmState.ts'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { audio, type Loop } from '../audio/engine.ts'
 import { soundscape } from '../audio/soundscape.ts'
@@ -76,6 +76,18 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
   const compiled = useWarmProgress()
   // Downloads count for 70%, compiling for 30%: shown as a hairline, never as a wait.
   const readiness = Math.min(1, (progress / 100) * 0.7 + compiled * 0.3)
+  // The 404's signal: the opening rehearsed under the gate, then the town loaded behind it. Shown on
+  // the telegram as it comes in; it only ever moves forward.
+  const roadReady = useRoadReady()
+  const townArrived = useTownArrived()
+  const signalRaw = roadReady ? 0.5 + (townArrived ? 0.5 : (progress / 100) * 0.45) : (progress / 100) * 0.45
+  const [signal, setSignal] = useState(0)
+  const clear = variant !== 'lost' || roadReady
+  const clearRef = useRef(clear)
+  const signalRef = useRef(0)
+  const [eta, setEta] = useState<number | null>(null)
+  // Receive pressed before the signal was clear: the film starts the moment it is.
+  const [pending, setPending] = useState<boolean | null>(null)
   const [holding, setHolding] = useState(false)
   // The 404 gate: how close the figure down the street has come, the lamp's legal blinks, and
   // the countdown that receives the telegram anyway for a visitor who never clicks.
@@ -145,6 +157,46 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
   }, [])
 
   useEffect(() => onPhase(phase), [phase, onPhase])
+
+  // Read by the half-second tick below; never a render per loaded file.
+  const rawRef = useRef(0)
+  useEffect(() => {
+    clearRef.current = clear
+    rawRef.current = signalRaw
+  })
+
+  // The town follows the road: it loads behind the gate once the opening is ready, not during the film.
+  useEffect(() => {
+    if (variant === 'lost' && roadReady) onPrepareTown()
+  }, [variant, roadReady, onPrepareTown])
+
+  // Time left, from this device's own pace over the last few seconds: never a promise made up front.
+  useEffect(() => {
+    if (variant !== 'lost' || phase !== 'gate') return
+    const samples: { t: number; p: number }[] = []
+    const timer = window.setInterval(() => {
+      const now = performance.now()
+      signalRef.current = Math.max(signalRef.current, Math.min(1, rawRef.current))
+      setSignal(signalRef.current)
+      samples.push({ t: now, p: signalRef.current })
+      while (samples.length > 1 && now - samples[0]!.t > 4000) samples.shift()
+      const first = samples[0]!
+      const rate = (signalRef.current - first.p) / ((now - first.t) / 1000)
+      setEta(signalRef.current < 0.99 && samples.length > 3 && rate > 0.004 ? Math.max(1, Math.ceil((1 - signalRef.current) / rate)) : null)
+    }, 500)
+    return () => window.clearInterval(timer)
+  }, [variant, phase])
+
+  // A Receive that came early: start as soon as the signal is clear, or after 8 seconds regardless.
+  useEffect(() => {
+    if (pending === null) return
+    if (clear) {
+      startRef.current(pending)
+      return
+    }
+    const timer = window.setTimeout(() => startRef.current(pending), 8000)
+    return () => window.clearTimeout(timer)
+  }, [pending, clear])
 
   // The gate sits below the page's top bar, which wraps to several lines on a phone.
   useEffect(() => {
@@ -229,6 +281,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
         setCountdown(null)
         return
       }
+      // The countdown never starts before the signal is clear.
+      if (!clearRef.current && left <= GATE.countSeconds + 1) return
       left--
       if (left <= GATE.countSeconds) setCountdown(Math.max(0, left))
       if (left <= 0) {
@@ -377,6 +431,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
    * same clock the car, the camera and the set read, so picture and sound never drift apart.
    */
   const playTelegram = async (): Promise<void> => {
+    film.rehearsal = false
+    film.figure = null
     film.startedAt = performance.now()
     film.active = true
     film.headlights = 1
@@ -450,6 +506,15 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
   useEffect(() => {
     startRef.current = (sound) => void start(sound)
   })
+
+  /** Receive, or wait for the signal: an early press shows the hold and starts the film when clear. */
+  const receive = (sound: boolean): void => {
+    if (!clear) {
+      setPending(sound)
+      return
+    }
+    void start(sound, Boolean(resume))
+  }
 
   if (phase === 'done') return null
 
@@ -589,6 +654,15 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
                   Undeliverable
                 </p>
                 <p className="slip__note">{SCARE_WARNING}</p>
+                <p className={`slip__signal${clear ? ' is-clear' : ''}`} aria-hidden="true">
+                  {clear
+                    ? GATE.signal.clear
+                    : pending !== null
+                      ? GATE.signal.hold
+                      : GATE.signal.receiving(Math.round(signal * 100), eta)}
+                  <i className="slip__signal-bar" style={{ transform: `scaleX(${clear ? 1 : signal})` }} />
+                </p>
+                <p className="visually-hidden" role="status">{clear ? GATE.signal.clear : ''}</p>
                 <i className="slip__tear" style={{ transform: `scaleX(${readiness})` }} aria-hidden="true" />
               </div>
               {/* The teleprinter's tape, still feeding out from under the slip. */}
@@ -611,9 +685,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
             type="button"
             className="intro__tune gate__dial"
             onPointerUp={(event) => {
-              if (event.pointerType === 'touch') void start(true, Boolean(resume))
+              if (event.pointerType === 'touch') receive(true)
             }}
-            onClick={() => void start(true, Boolean(resume))}
+            onClick={() => receive(true)}
           >
             {variant !== 'lost' && (
               <span className="gate__scale" aria-hidden="true">
@@ -656,7 +730,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, onPrepareTo
             </p>
           )}
           <p className="intro__small">
-            Best with sound. Or <button type="button" onClick={() => void start(false, Boolean(resume))}>watch silently</button>, with captions.
+            Best with sound. Or <button type="button" onClick={() => receive(false)}>watch silently</button>, with captions.
           </p>
         </div>
       )}

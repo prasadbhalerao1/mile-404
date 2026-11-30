@@ -1076,3 +1076,40 @@
   .route-strip { animation: none; transition: none; }
   .marker__lit { transition: none; }
 }
+
+/* ---------- The signal: the 404's loading, typed on the slip like the rest of it ---------- */
+.slip__signal {
+  position: absolute;
+  right: clamp(18px, 3.4vw, 34px);
+  bottom: clamp(14px, 2.4vh, 24px);
+  margin: 0;
+  padding-bottom: 5px;
+  font-family: var(--font-record);
+  font-size: var(--step--2);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(43 38 32 / 0.62);
+  white-space: nowrap;
+}
+
+.slip__signal-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #8f2a22;
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.slip__signal.is-clear { color: #8f2a22; }
+.slip__signal.is-clear .slip__signal-bar { opacity: 0.35; }
+
+@media (max-width: 600px) {
+  .slip__signal { position: static; display: inline-block; margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slip__signal-bar { transition: none; }
+}

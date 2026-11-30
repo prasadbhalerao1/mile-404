@@ -84,6 +84,12 @@ export const GATE = {
   clockFrom: 41,
   stopped: 'Stopped',
   ignition: 'Turn the key',
+  /** The 404's loading, as the telegram receives it: real progress, and time left at this device's pace. */
+  signal: {
+    receiving: (percent: number, seconds: number | null): string => `Receiving ${percent}%${seconds ? ` · about ${seconds} sec` : ''}`,
+    hold: 'Still tuning · one moment',
+    clear: 'Signal clear',
+  },
   /** The mile marker standing in the foreground of the 404's street. */
   marker: { word: 'MILE', number: '404' },
   /** The road map strip in the 404's bottom matte. */
