@@ -90,6 +90,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   // The things in the street the visitor has looked at, and whether the figure is (for now) gone.
   const [seen, setSeen] = useState<string[]>([])
   const [figureGone, setFigureGone] = useState(false)
+  // The spot the headlight is holding, and the timer that lets it go.
+  const [looking, setLooking] = useState<string | null>(null)
+  const held = useRef(0)
   const [blink, setBlink] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [keyboard, setKeyboard] = useState(false)
@@ -159,7 +162,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     // The headlight beam follows the pointer across the street (one write per frame at most).
     let frame = 0
     const onMove = (event: PointerEvent): void => {
-      if (frame) return
+      // While a looked-at spot holds the headlight, the pointer doesn't steal it back.
+      if (frame || held.current) return
       frame = requestAnimationFrame(() => {
         frame = 0
         const el = root.current
@@ -454,7 +458,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
   }
 
   return (
-    <div ref={root} className={`intro intro--${phase}${leaving ? ' intro--leaving' : ''}${keyboard ? ' is-keyboard' : ''}`}>
+    <div ref={root} className={`intro intro--${phase}${looking ? ' is-looking' : ''}${leaving ? ' intro--leaving' : ''}${keyboard ? ' is-keyboard' : ''}`}>
       {(phase === 'gate' || gateOut) && (
         // The town behind the gate, out of focus until the visitor reaches for the dial: at golden
         // hour on the homepage, ruined and dark behind the 404's telegram.
@@ -473,8 +477,17 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
                     className={`spot${seen.includes(spot.id) ? ' is-seen' : ''}`}
                     style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
                     aria-label={spot.label}
-                    onClick={() => {
-                      voice.caption(spot.caption, 4200)
+                    onClick={(event) => {
+                      // The headlight swings onto what the visitor looked at and holds it, sharp.
+                      const box = event.currentTarget.getBoundingClientRect()
+                      root.current?.style.setProperty('--bx', `${box.left + box.width / 2}px`)
+                      root.current?.style.setProperty('--by', `${box.top + box.height / 2}px`)
+                      window.clearTimeout(held.current)
+                      held.current = window.setTimeout(() => {
+                        held.current = 0
+                        setLooking(null)
+                      }, 5200)
+                      setLooking(spot.id)
                       setSeen((list) => (list.includes(spot.id) ? list : [...list, spot.id]))
                       if (spot.id === 'lamp') {
                         setBlink(true)
@@ -485,6 +498,11 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
                     }}
                   >
                     <span className="spot__label">{spot.label}</span>
+                    {looking === spot.id && (
+                      <span className={`spot__note${spot.x > 60 ? ' spot__note--left' : ''}`} role="status">
+                        {spot.caption}
+                      </span>
+                    )}
                   </button>
                 ))}
               </span>
@@ -546,7 +564,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
                   </div>
                 </dl>
                 <p className="slip__body">
-                  <Teleprinter text={GATE.message(roadName, frequencyFor(roadName).toFixed(1))} delay={900} onDone={() => setPrinted(true)} />
+                  <Teleprinter text={GATE.message(roadName, frequencyFor(roadName).toFixed(1)) + (seen.length >= GATE.spots.length ? GATE.allSeen : '')} delay={900} onDone={() => setPrinted(true)} />
                 </p>
                 <p className="slip__stamp" aria-hidden="true">
                   Undeliverable

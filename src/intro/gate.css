@@ -639,3 +639,68 @@
   border-width: 2px;
   border-color: rgb(255 222 178 / 0.95);
 }
+
+/* What the visitor looked at: a note pinned beside the ring, in the headlight. */
+.spot__note {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  width: max-content;
+  max-width: min(260px, 40vw);
+  padding: 8px 12px;
+  border-radius: 3px;
+  background: rgb(233 223 198 / 0.95);
+  color: #2b2620;
+  font-family: var(--font-record);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.55);
+  translate: 0 -50%;
+  rotate: -1deg;
+  animation: note-in 0.35s var(--ease-out) both;
+  pointer-events: none;
+}
+
+.spot__note--left {
+  left: auto;
+  right: calc(100% + 6px);
+  rotate: 1deg;
+}
+
+@keyframes note-in {
+  from { opacity: 0; translate: 0 -40%; }
+}
+
+/* Held in the headlight: the beam widens and the street around the spot comes sharp. */
+.intro.is-looking .ruin__layer--beam {
+  -webkit-mask-image: radial-gradient(circle min(30vmax, 420px) at var(--bx, 58%) var(--by, 30%), #000 0%, #000 30%, rgb(0 0 0 / 0.6) 50%, transparent 72%);
+  mask-image: radial-gradient(circle min(30vmax, 420px) at var(--bx, 58%) var(--by, 30%), #000 0%, #000 30%, rgb(0 0 0 / 0.6) 50%, transparent 72%);
+}
+
+/* Laptops at 100% zoom: the screen is short, so the telegram sizes by height too. */
+.gate--slip .slip-hold {
+  width: min(clamp(300px, 34vw, 760px), 92vw, calc((100vh - var(--bar-height, 60px)) * 0.95));
+}
+
+@media (max-height: 820px) {
+  .gate--slip .slip {
+    padding: clamp(12px, 2.2vh, 22px) clamp(16px, 2.6vw, 28px) clamp(14px, 2.4vh, 24px);
+    font-size: clamp(0.82rem, 0.5rem + 0.9vh, 1rem);
+  }
+  .gate--slip .slip__body {
+    font-size: clamp(0.95rem, 0.55rem + 1.3vh, 1.3rem);
+    min-height: 0;
+    padding-top: 8px;
+  }
+  .slip__brand { font-size: clamp(1rem, 0.5rem + 1.6vh, 1.5rem); }
+  .slip__fields { margin: 8px 0 10px; gap: 3px 18px; }
+  .slip__mast { padding-bottom: 6px; }
+  .gate--slip .gate__dial { margin-top: var(--space-s); }
+  .gate__waiting { margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot__note { animation: none; }
+}

@@ -69,6 +69,8 @@ export const GATE = {
     { id: 'bureau', x: 76, y: 52, label: 'The tourism bureau', caption: "[The bureau's lights are on. It closed in 1961.]" },
     { id: 'lamp', x: 34, y: 79, label: 'The street lamp', caption: '[It hums. Hollow Mile was cut off from the grid in 1961.]' },
   ],
+  /** Printed onto the telegram once the visitor has looked at everything in the street. */
+  allSeen: ' You looked stop. Now receive stop.',
   figureGone: '[Nobody there. There was somebody there.]',
   /** The teleprinter's tape under the 404 slip, repeating. */
   tape: '404 · ROUTE NOT FOUND · STOP · NO CARRIER · STOP · RETURN TO SENDER · STOP · ',
