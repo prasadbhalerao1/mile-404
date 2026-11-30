@@ -11,7 +11,8 @@ function metered(): boolean {
   return Boolean(connection?.saveData) || /(^|-)(2g|3g)$/.test(connection?.effectiveType ?? '')
 }
 
-export function whenEngaged(): Promise<void> {
+/** `fallback`: ms after which it resolves anyway (normal connections only). */
+export function whenEngaged(fallback = FALLBACK_MS): Promise<void> {
   return new Promise((resolve) => {
     let timer = 0
     const go = (): void => {
@@ -20,7 +21,7 @@ export function whenEngaged(): Promise<void> {
       resolve()
     }
     for (const name of EVENTS) window.addEventListener(name, go, { capture: true, passive: true })
-    if (!metered()) timer = window.setTimeout(go, FALLBACK_MS)
+    if (!metered()) timer = window.setTimeout(go, fallback)
     else {
       // Waiting on the visitor: say so, rather than seeming to load forever.
       for (const boot of document.querySelectorAll('.boot')) boot.textContent = 'Tap or press any key to tune in'

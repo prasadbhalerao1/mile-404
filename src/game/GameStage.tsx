@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useOfflineReady } from '../app/offline.ts'
+import { whenEngaged } from '../app/whenEngaged.ts'
 import { soundscape } from '../audio/soundscape.ts'
 import { voice } from '../audio/voice.ts'
 import { Intro, type IntroPhase } from '../intro/Intro.tsx'
@@ -73,6 +74,16 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   const supported = useMemo(() => canRender3D(), [])
 
   const [playing, setPlaying] = useState(false)
+  // The gate and the film are ready at once; the 3D world (the heavy part) starts loading on the
+  // visitor's first movement, tap or key, or after a few seconds, long before the film needs it.
+  const [worldWanted, setWorldWanted] = useState(false)
+  useEffect(() => {
+    let live = true
+    void whenEngaged(3500).then(() => live && setWorldWanted(true))
+    return () => {
+      live = false
+    }
+  }, [])
   const [phase, setPhase] = useState<IntroPhase | null>(null)
   const [stop, setStop] = useState<Stop | null>(null)
   const [open, setOpen] = useState<PlaceId | null>(null)
@@ -221,7 +232,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
   return (
     <section className="stage" aria-label="Hollow Mile, a town you can drive around">
       <Suspense fallback={<div className="stage-void" />}>
-        <WorldCanvas
+        {(worldWanted || playing) && <WorldCanvas
           roadName={roadName}
           input={input}
           onStop={setStop}
@@ -241,7 +252,7 @@ export function GameStage({ roadName, startAt, lost = false }: GameStageProps) {
           filmNight={!playing && (lost || phase !== 'title')}
           anchor={anchor}
           island={!playing && (phase === null || phase === 'gate')}
-        />
+        />}
       </Suspense>
 
       {!playing ? (
