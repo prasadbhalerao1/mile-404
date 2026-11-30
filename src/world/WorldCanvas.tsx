@@ -1,3 +1,4 @@
+import { DynamicResolution } from './DynamicResolution.tsx'
 import { Environment } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
@@ -146,6 +147,7 @@ export default function WorldCanvas({ roadName, onStop, onWrap, input, night, fr
         <color attach="background" args={[HAZE]} />
         <Lighting night={night || filmNight} duration={duration} />
         <LoadingIsland at={anchor} visible={island} />
+        <DynamicResolution />
         {import.meta.env.DEV && <DevProbe />}
         <Suspense fallback={null}>
           <Environment files={`${HDRI}.hdr`} environmentIntensity={0.75} />

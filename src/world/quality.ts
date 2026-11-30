@@ -53,7 +53,7 @@ export const ADAPT = {
   /** Seconds of history the frame rate is judged over. */
   window: 4,
   /** Below this, sustained over the window, the tier steps down. */
-  poor: 42,
+  poor: 50,
   /** Above this, sustained for `recover` seconds, it may step back up. */
   good: 57,
   recover: 25,

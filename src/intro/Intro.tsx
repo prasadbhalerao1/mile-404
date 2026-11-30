@@ -143,6 +143,7 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     tuneIn.current?.focus()
     return () => {
       cancelled.current = true
+      window.clearTimeout(held.current)
       voice.stop()
     }
   }, [])
@@ -193,14 +194,15 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     const onMove = (event: PointerEvent): void => {
       // While a looked-at spot holds the headlight, the pointer doesn't steal it back.
       if (frame || held.current) return
+      const { clientX, clientY } = event
       frame = requestAnimationFrame(() => {
         frame = 0
         const el = root.current
         if (!el) return
-        el.style.setProperty('--bx', `${event.clientX}px`)
-        el.style.setProperty('--by', `${event.clientY}px`)
-        el.style.setProperty('--tx', `${(event.clientX / window.innerWidth - 0.5) * 2}`)
-        el.style.setProperty('--ty', `${(event.clientY / window.innerHeight - 0.5) * 2}`)
+        el.style.setProperty('--bx', `${clientX}px`)
+        el.style.setProperty('--by', `${clientY}px`)
+        el.style.setProperty('--tx', `${(clientX / window.innerWidth - 0.5) * 2}`)
+        el.style.setProperty('--ty', `${(clientY / window.innerHeight - 0.5) * 2}`)
       })
     }
     window.addEventListener('pointermove', onMove)
