@@ -81,7 +81,7 @@
 .receiver__dial {
   width: 100%;
   accent-color: #ff5c61;
-  min-height: 32px;
+  min-height: 44px;
 }
 
 .receiver__fine {
@@ -122,7 +122,7 @@
 }
 
 .receiver__fragments li {
-  opacity: 0.45;
+  opacity: 0.72;
 }
 
 .receiver__fragments li.is-found {
@@ -130,7 +130,9 @@
 }
 
 .receiver__home {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-top: 10px;
   padding: 10px 14px;
   border-radius: 6px;

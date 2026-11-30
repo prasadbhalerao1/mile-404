@@ -165,7 +165,7 @@ export function Scares({ active }: { active: boolean }) {
       if (current.id === 'headlights') {
         // The lights stutter; in the second they come back, it is standing there. Then nothing.
         const standing = early(0.55)
-        film.headlights = standing ? 1 : t < 1.1 ? (Math.random() > 0.5 ? 1 : 0.05) : 1
+        film.headlights = standing || reducedMotion() ? 1 : t < 1.1 ? (Math.random() > 0.5 ? 1 : 0.05) : 1
         if (one && standing) {
           const live = { x: carTelemetry.x + Math.sin(carTelemetry.heading) * 7.5, z: carTelemetry.z + Math.cos(carTelemetry.heading) * 7.5 }
           one.position.set(live.x, 0, live.z)
@@ -175,7 +175,8 @@ export function Scares({ active }: { active: boolean }) {
       } else if (current.id === 'blackout') {
         // Dark, breathing; at 3.2 s the headlights flash once and they are all round the car.
         let flash = false
-        if (t > 3.2 && !STATE.flashDone) {
+        // Reduced motion: no strobe. The dark simply lifts at the end.
+        if (t > 3.2 && !STATE.flashDone && !reducedMotion()) {
           STATE.flashFrames++
           flash = STATE.flashFrames <= 3 || t < 3.45
           STATE.flashDone = !flash

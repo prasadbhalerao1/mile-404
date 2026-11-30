@@ -176,7 +176,9 @@ function draw(canvas: HTMLCanvasElement | null, t: number, s: number, still: boo
   const phase = still ? 0 : t * 6
   for (let x = 0; x <= width; x += 3) {
     const clean = Math.sin(x * 0.06 + phase) * height * 0.32 * s
-    const noise = (Math.random() - 0.5) * height * 0.8 * (1 - s) * (still ? 0.4 : 1)
+    // Reduced motion: a fixed jagged line, not fresh noise every frame.
+    const grain = still ? Math.sin(x * 12.9898) * 0.5 : Math.random() - 0.5
+    const noise = grain * height * 0.8 * (1 - s) * (still ? 0.4 : 1)
     const y = height / 2 + clean + noise
     if (x === 0) g.moveTo(x, y)
     else g.lineTo(x, y)

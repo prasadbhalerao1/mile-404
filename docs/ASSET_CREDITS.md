@@ -24,6 +24,7 @@ All from [Poly Haven](https://polyhaven.com), released CC0 (https://polyhaven.co
 | vintage_radio_transceiver | Model | https://polyhaven.com/a/vintage_radio_transceiver | June's radio at WHM |
 | mid_century_lounge_chair | Model | https://polyhaven.com/a/mid_century_lounge_chair | The two chairs in Room 404 |
 | covered_car | Model | https://polyhaven.com/a/covered_car | The car under a tarp in the motel lot |
+| metal_trash_can | Model | https://polyhaven.com/a/metal_trash_can | The town's trash cans (physical props) |
 | Rockingchair_01 | Model | https://polyhaven.com/a/Rockingchair_01 | The rocking chair on the 404 motel walkway |
 | wheelchair_01 | Model | https://polyhaven.com/a/wheelchair_01 | The wheelchair that faces the car (404) |
 | vintage_suitcase | Model | https://polyhaven.com/a/vintage_suitcase | Abandoned luggage on Main Street (404) |

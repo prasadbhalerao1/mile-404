@@ -40,12 +40,12 @@ export function Hud({ objective, stop, notice, soundOn, onToggleSound, onEnter, 
 
       <div className="hud-controls">
         {onRadio && (
-          <button type="button" className="hud-button hud-button--radio" onClick={onRadio}>
-            📻 Car radio <kbd>R</kbd>
+          <button type="button" className="hud-button hud-button--radio" onClick={onRadio} aria-keyshortcuts="R">
+            <span aria-hidden="true">📻</span> Car radio <kbd aria-hidden="true">R</kbd>
           </button>
         )}
-        <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound}>
-          {soundOn ? '🔊 Sound on' : '🔇 Sound off'}
+        <button type="button" className="hud-button" aria-pressed={soundOn} onClick={onToggleSound} aria-keyshortcuts="M">
+          <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span> {soundOn ? 'Sound on' : 'Sound off'}
         </button>
         <label className="hud-volume">
           <span className="hud-volume__label">Volume</span>

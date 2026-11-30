@@ -19,12 +19,12 @@
       .help-bar__actions { margin-left: auto; }
       .help-bar__actions:empty { display: none; }
       .help-bar__actions:not(:empty) + .help-bar__home { margin-left: 8px; }
-      .help-bar__back { padding: 6px 12px; border: 2px solid rgb(241 233 214 / 0.5); border-radius: 4px; background: transparent; color: #f1e9d6; font: inherit; cursor: pointer; }
+      .help-bar__back { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 2px solid rgb(241 233 214 / 0.5); border-radius: 4px; background: transparent; color: #f1e9d6; font: inherit; cursor: pointer; }
       .help-bar__back:focus-visible { outline: 3px solid #d7a94a; outline-offset: 2px; }
       .help-bar__translated { flex-basis: 100%; opacity: 0.85; font-size: 0.9rem; }
       .help-bar a { color: #f1e9d6; }
       .help-bar code { font-family: 'Courier New', monospace; word-break: break-all; }
-      .help-bar__home { margin-left: auto; padding: 6px 12px; border: 2px solid #f1e9d6; border-radius: 4px;
+      .help-bar__home { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 6px 12px; border: 2px solid #f1e9d6; border-radius: 4px;
         font-weight: 700; text-decoration: none; white-space: nowrap; }
       .help-bar__home:focus-visible, .help-bar a:focus-visible { outline: 3px solid #d7a94a; outline-offset: 2px; }
       .boot { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; font: 0.85rem 'Courier New', monospace; letter-spacing: 0.3em; text-transform: uppercase; color: #f1e9d6; opacity: 0.6; }

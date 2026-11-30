@@ -21,5 +21,9 @@ export function whenEngaged(): Promise<void> {
     }
     for (const name of EVENTS) window.addEventListener(name, go, { capture: true, passive: true })
     if (!metered()) timer = window.setTimeout(go, FALLBACK_MS)
+    else {
+      // Waiting on the visitor: say so, rather than seeming to load forever.
+      for (const boot of document.querySelectorAll('.boot')) boot.textContent = 'Tap or press any key to tune in'
+    }
   })
 }

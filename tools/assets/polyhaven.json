@@ -152,6 +152,10 @@
     {
       "id": "rubber_duck_toy",
       "use": "404 easter egg: a toy by the water tower"
+    },
+    {
+      "id": "metal_trash_can",
+      "use": "The town's trash cans (loose, physical)"
     }
   ]
 }

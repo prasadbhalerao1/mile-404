@@ -81,15 +81,17 @@ function PropSet({ kind, geometry, material }: { kind: PropKind; geometry: Buffe
 export function PhysicalProps() {
   const crate = useGLTF(model('wooden_crate_01'))
   const barrel = useGLTF(model('Barrel_01'))
+  const can = useGLTF(model('metal_trash_can'))
   const sets = useMemo(() => {
     const painted = new MeshStandardMaterial({ vertexColors: true, roughness: 0.65 })
-    const kinds: PropKind[] = ['cone', 'can', 'mailbox', 'fence']
+    const kinds: PropKind[] = ['cone', 'mailbox', 'fence']
     return [
       ...kinds.map((kind) => ({ kind, geometry: procedural(kind), material: painted as Material })),
       { kind: 'crate' as const, ...pair(fitted(crate.scene, 'crate')) },
       { kind: 'barrel' as const, ...pair(fitted(barrel.scene, 'barrel')) },
+      { kind: 'can' as const, ...pair(fitted(can.scene, 'can')) },
     ]
-  }, [crate.scene, barrel.scene])
+  }, [crate.scene, barrel.scene, can.scene])
   return (
     <group>
       {sets.map((set) => (
