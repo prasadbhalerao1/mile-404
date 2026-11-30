@@ -8,6 +8,11 @@ An entry for the [haX.baby Hack404](https://hax.baby/hack404) hackathon, theme *
 
 ![The 404: a billboard lights up with the visitor's broken URL](public/og.jpg)
 
+| | |
+|---|---|
+| ![Bell's Diner on Main Street](docs/screenshots/01-bells-diner.jpg) | ![The Milepost Motel at the crossroads](docs/screenshots/02-milepost-motel.jpg) |
+| ![The 404: the billboard with the visitor's URL](docs/screenshots/03-the-billboard.jpg) | ![The 404: the same Main Street, ruined](docs/screenshots/04-ruined-main-street.jpg) |
+
 ## The idea
 
 On 17 November 1961 Interstate 40 opened and bypassed the small towns on Route 66. Maps were reprinted, signs came down, and places that still existed became unreachable: a 404 in the physical world.
