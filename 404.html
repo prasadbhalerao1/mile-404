@@ -16,6 +16,11 @@
         backdrop-filter: blur(6px); color: #f1e9d6; font-size: 0.95rem; line-height: 1.4; }
       .help-bar h1 { margin: 0; font-size: 1rem; font-weight: 700; }
       .help-bar p { margin: 0; }
+      .help-bar__actions { margin-left: auto; }
+      .help-bar__actions:empty { display: none; }
+      .help-bar__actions:not(:empty) + .help-bar__home { margin-left: 8px; }
+      .help-bar__back { padding: 6px 12px; border: 2px solid rgb(241 233 214 / 0.5); border-radius: 4px; background: transparent; color: #f1e9d6; font: inherit; cursor: pointer; }
+      .help-bar__back:focus-visible { outline: 3px solid #d7a94a; outline-offset: 2px; }
       .help-bar__translated { flex-basis: 100%; opacity: 0.85; font-size: 0.9rem; }
       .help-bar a { color: #f1e9d6; }
       .help-bar code { font-family: 'Courier New', monospace; word-break: break-all; }
@@ -37,6 +42,7 @@
         <code id="arrival-route">This address</code> doesn't exist.
         <span id="help-suggestion">Try the <a href="/map">visitor map</a>.</span>
       </p>
+      <span id="help-back" class="help-bar__actions"></span>
       <a href="/" class="help-bar__home">Road home →</a>
     </header>
     <main id="root"></main>

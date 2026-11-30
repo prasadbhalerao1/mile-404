@@ -49,6 +49,9 @@ function scoreToken(token: string, keyword: string): number {
   return 0.9 - distance / (keyword.length + 2)
 }
 
+/** Below this a match is a coincidence ("test" is two edits from "guest"), not a typo. */
+const MIN_CONFIDENCE = 0.65
+
 export function suggestRoute(segments: readonly string[]): Suggestion | null {
   const tokens = tokenize(segments)
   let best: Suggestion | null = null
@@ -57,7 +60,7 @@ export function suggestRoute(segments: readonly string[]): Suggestion | null {
     for (const token of tokens) {
       for (const keyword of route.keywords) {
         const confidence = scoreToken(token, keyword)
-        if (confidence > (best?.confidence ?? 0)) best = { route, confidence }
+        if (confidence >= MIN_CONFIDENCE && confidence > (best?.confidence ?? 0)) best = { route, confidence }
       }
     }
   }

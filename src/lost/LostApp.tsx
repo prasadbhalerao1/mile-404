@@ -34,15 +34,27 @@ function Translated() {
   )
 }
 
+/** "Back" beside "Road home", but only when there is somewhere to go back to. */
+function GoBack() {
+  if (window.history.length < 2) return null
+  return (
+    <button type="button" className="help-bar__back" onClick={() => window.history.back()}>
+      ← Go back
+    </button>
+  )
+}
+
 export function LostApp({ arrival }: LostAppProps) {
   const slot = document.getElementById('help-suggestion')
   if (slot) slot.textContent = ''
   const bar = document.getElementById('lost')
+  const back = document.getElementById('help-back')
 
   return (
     <>
       {slot && createPortal(<Suggestion arrival={arrival} />, slot)}
       {bar && createPortal(<Translated />, bar)}
+      {back && createPortal(<GoBack />, back)}
       <GameStage roadName={roadName(arrival.segments)} lost />
     </>
   )

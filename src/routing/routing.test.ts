@@ -69,3 +69,11 @@ describe('suggestions', () => {
     expect(suggestRoute(['qwzx', '9f8a7'])).toBeNull()
   })
 })
+
+describe('suggestRoute confidence floor', () => {
+  it('ignores coincidences but keeps real typos', () => {
+    expect(suggestRoute(['back', 'test'])).toBeNull()
+    expect(suggestRoute(['motell'])?.route.path).toBe('/motel')
+    expect(suggestRoute(['mapp'])?.route.path).toBe('/map')
+  })
+})
