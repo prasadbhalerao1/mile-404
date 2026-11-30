@@ -173,6 +173,11 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     document.addEventListener('visibilitychange', onVisibility)
     const onKey = (): void => setKeyboard(true)
     window.addEventListener('keydown', onKey, { once: true })
+    // Any touch of the page counts as the gesture browsers require, so a film that starts by itself
+    // can start with its sound. Nothing plays until the film does.
+    const allow = (): void => audio.unlock()
+    window.addEventListener('pointerdown', allow, { once: true })
+    window.addEventListener('keydown', allow, { once: true })
     let timer = 0
     if (lost && !reducedMotion()) {
       const flicker = (): void => {
@@ -202,6 +207,8 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', allow)
+      window.removeEventListener('keydown', allow)
       window.removeEventListener('pointermove', onMove)
       window.clearTimeout(timer)
       cancelAnimationFrame(frame)
@@ -227,7 +234,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       if (left <= GATE.countSeconds) setCountdown(Math.max(0, left))
       if (left <= 0) {
         window.clearInterval(timer)
-        startRef.current(gateSound.current)
+        // The film always asks for sound; if the browser still won't allow it (nobody has touched
+        // the page yet), the Sound on button stays in the corner for one tap.
+        startRef.current(true)
       }
     }, 1000)
     return () => window.clearInterval(timer)
@@ -352,7 +361,9 @@ export function Intro({ roadName, variant, onSound, onDone, onPhase, resume }: I
       soundscape.tuneIn()
       synth.calibrate()
     }
-    setWithSound(sound)
+    // Asked for sound, but the browser hasn't allowed it yet: offer the Sound on button instead.
+    setWithSound(sound && audio.context?.state === 'running')
+    window.setTimeout(() => setWithSound(sound && audio.context?.state === 'running'), 400)
     setLocking(true)
     window.setTimeout(() => setLocking(false), 2600)
     const step = async (next: Phase, action: () => Promise<void>): Promise<boolean> => {
